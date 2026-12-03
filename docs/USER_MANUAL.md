@@ -1,6 +1,6 @@
 # Sungas ERPNext Operations Manual
 
-> **Version:** v1.3 — June 2026
+> **Version:** v1.3.1 — December 2026 (adds §12.7 LMD receipt price, §12.8 draft invoices)
 > **Audience:** Cashiers, Outlet Managers, Sales Managers, Approvers (Plant Manager / Head of Sales / Head of Operations / Head of Finance), Accountants, Inventory Officers, System Administrators.
 > **Scope:** Daily operations, POS Awesome, pricing tier engine + price change request workflow, sequential variance approval workflow (Wave D-1), variance JE handling, FIRS receipt compliance, role-based access. Covers everything live in production as of the date above. Roadmap items are explicitly flagged in §13.
 
@@ -651,13 +651,28 @@ Then `bench restart` and try again.
 
 **Fix:** The Plant Manager receives the outstanding Stock Entry / Purchase Receipt (or Finance corrects the count). The cashier then closes again. Nothing is lost: the receipts stay as they are until the close goes through.
 
-### 12.7 LMD till receipts (POS Profile "LMD - Ikeja") — patch 0069
+### 12.7 LMD till receipts (POS Profiles "LMD - Ikeja", "LMD - Oworo") — patches 0069, posa-0049
 
 **What it is:** Last-Mile Delivery posts here. Each rider trip is a POS Opening Shift (user `lmd-bot@sungas.org`), each delivery a POS Invoice (PO No = LMD order code; rider and trip in Remarks), each trip close one POS Closing Shift → one consolidated Sales Invoice. Squad pays into **1442 - GTBank Squad Holding**, ALAT into **1443 - Wema ALAT Holding**.
 
 **Differences from a shop till:** an LMD receipt is never refused for stock — the gas is already delivered and paid. If it is above stock available now, the Plant Manager and Finance get a bell "Stock case at Ikeja" and should receive the outstanding stock. LMD receipts show **Filled** (not Awaiting Fill): the cylinder was filled and QA/QC passed before dispatch, so they do not appear on the filler screen.
 
 **Do not** cancel or edit LMD receipts by hand; LMD shows each one on **Admin → LMD till in ERPNext** and retries failed ones.
+
+**Tills (Dec 2026):** `LMD - Ikeja` and `LMD - Oworo`. Only `lmd-bot@sungas.org` should sell on them — walk-in sales belong on the plant's own `POS - <plant>` till.
+
+**Receipt price = the price the customer paid (posa-0049).** LMD quotes from the LPG Outlet Price Tier at the moment the customer is priced; that is the sale price, even if the tier changes before delivery. Each LMD line carries **LMD Paid Rate**, and the receipt carries **LMD Priced At (Territory)**, **LMD Priced From** and **LMD Paid At**. On an `LMD - ` till the line keeps the paid rate when that rate *was* the tier price of that territory at some moment between quote and payment (checked against the tier's change history). So:
+- a price change after payment does not change the receipt — no discount line, no Finance case;
+- a cross-plant delivery (e.g. Oworo-priced order delivered by an Ikeja rider) posts on the rider's trip till (`LMD - Ikeja`, the plant the cylinder left) at the Oworo price;
+- only a paid rate ERPNext never had in that window prices at today's tier; LMD then balances the receipt to the amount paid (a Grand Total discount or uplift with the note "price paid honoured") and raises a Finance case **ERP price changed after payment** (LMD desk → Payment cases & refunds → **Mark reviewed**).
+
+**One receipt per order.** A failed submit leaves one draft that LMD reuses on the next retry (since 28 Nov). A receipt the owner has replaced is listed on the LMD order; LMD will not post again until that receipt is cancelled in ERPNext.
+
+### 12.8 Draft POS Invoices that never completed (patch 0070)
+
+A **Draft** POS Invoice posts nothing — no sale, stock or money — and the till close ignores it. Typical sources: a sale parked/held at the counter and never finished; a double click that saved a draft just before the real receipt; an LMD receipt whose submit was refused (the draft stays until deleted).
+
+**Who can delete drafts:** System Manager, LPG Head of Finance, Accounts Manager, LPG Plant Manager (patch 0070). ERPNext never deletes a submitted invoice — cancel it first (System Manager / Administrator). Before deleting a counter draft, the store confirms whether the customer paid; if so, complete the sale instead.
 
 ---
 
