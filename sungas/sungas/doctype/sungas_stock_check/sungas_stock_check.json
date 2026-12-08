@@ -33,7 +33,7 @@
    "fieldname": "result",
    "fieldtype": "Select",
    "label": "Result",
-   "options": "OK\nVariance",
+   "options": "OK\nVariance\nMissing",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "read_only": 1
@@ -173,7 +173,7 @@
    "fieldname": "cause",
    "fieldtype": "Select",
    "label": "Cause",
-   "options": "\nMeter / reading error\nLeak or loss\nUnrecorded sale or delivery\nUnrecorded receipt\nOther"
+   "options": "\nMeter / reading error\nLeak or loss\nUnrecorded sale or delivery\nUnrecorded receipt\nOther\nCheck not done"
   },
   {
    "fieldname": "finding",

@@ -17,7 +17,9 @@
   "sec_dec",
   "decided_by",
   "decided_on",
-  "decision_note"
+  "decision_note",
+  "reversal_reference",
+  "escalated"
  ],
  "fields": [
   {
@@ -105,6 +107,18 @@
    "fieldname": "decision_note",
    "fieldtype": "Small Text",
    "label": "Finance note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_reference",
+   "fieldtype": "Data",
+   "label": "Terminal Reversal / Refund Reference",
+   "description": "Required to approve a receipt paid by POS terminal or transfer."
+  },
+  {
+   "fieldname": "escalated",
+   "fieldtype": "Check",
+   "label": "Sent to Deputy",
    "read_only": 1
   }
  ],

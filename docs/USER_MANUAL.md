@@ -680,6 +680,19 @@ A **Draft** POS Invoice posts nothing — no sale, stock or money — and the ti
 
 ---
 
+### 12.10 Reconciliation: Rev 8 decisions (patch 0072)
+
+- **Cash deposit agent:** Cash Lodgement > *Lodged Through* = Cash deposit agent requires the agent's name, phone and deposit reference (no fee field). Lodging less than the cash due is alerted as a **SHORTAGE**.
+- **Deposit slip:** up to 5 MB (else "Retake the photo"); larger than 1600 px is reduced. Finance presses **Reject slip** (status *Slip Rejected*); the Plant Manager presses **Attach new slip** within 1 working day, else the Heads are alerted.
+- **Cashier unavailable / refused to sign:** after 48 hours the Plant Manager, his deputy or the Treasury desk records it, with a witness; the lock (any till) lifts.
+- **Cancellation requests:** pending past 2 hours (07:00-21:00) -> deputy + Head of Finance; shown on the till close (no block); POS terminal / transfer receipts need the reversal or refund reference to approve; weekly report by cashier on the review day.
+- **Low tank:** trading-day average (sales, no supply received), last 14 checks; alert on the change from above to below the reorder level.
+- **Missing stock check:** from *Missing Stock Check Cases From* (Close Policy), a plant that traded without a check gets a case (*Result: Missing*) for the Plant Manager; Head of Operations after 24 hours; listed in the 08:00 briefing. No block.
+- **Settings (Sungas Close Policy):** Weekly Finance Review Day (Monday), cancellation response hours (2) and deputy, slip resubmit working days (1), missing-check start date and escalation hours (24).
+- **Go-live checklist:** Finance confirms only till rounding posts to *7206 - Cash Rounding Income*; then switch the till rounding to it.
+
+---
+
 ## 13. Known Gaps vs. Full Spec (Build Roadmap)
 
 The following items from the agreed operations protocol are **not yet implemented** and are tracked for upcoming waves:

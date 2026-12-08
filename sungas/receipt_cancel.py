@@ -62,7 +62,7 @@ def request(invoice: str, reason: str) -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
-def decide(name: str, approve: int = 1, note: str = "") -> dict:
+def decide(name: str, approve: int = 1, note: str = "", reversal_reference: str = "") -> dict:
     if not can_decide():
         frappe.throw(_("Only Finance approves receipt cancellations."), frappe.PermissionError)
     doc = frappe.get_doc(CR, name)
@@ -80,6 +80,12 @@ def decide(name: str, approve: int = 1, note: str = "") -> dict:
             status = "Expired"
             note = (note + " " if note else "") + "Receipt was already closed into the day's sales; record a return."
         elif inv.docstatus == 1:
+            ref = (reversal_reference or doc.get("reversal_reference") or "").strip()
+            if _non_cash(inv) and not ref:
+                frappe.throw(_("This receipt was paid by POS terminal or transfer. Enter the terminal reversal or refund "
+                               "reference before approving."))
+            if ref:
+                doc.db_set("reversal_reference", ref)
             inv.flags.ignore_permissions = True
             inv.add_comment("Info", f"Cancelled on request {name} ({doc.reason}) approved by {frappe.session.user}.")
             inv.cancel()
@@ -90,3 +96,70 @@ def decide(name: str, approve: int = 1, note: str = "") -> dict:
     msg = {"Approved": _("{0} is cancelled."), "Declined": _("Request declined; {0} stays valid."),
            "Expired": _("{0} was already closed into the day's sales; record a return instead.")}[status]
     return {"status": status, "message": msg.format(doc.pos_invoice), "link": get_url_to_form(CR, name)}
+
+
+# ---------------------------------------------------------------- Patch 0072 (Rev 8 U4)
+def _non_cash(inv) -> bool:
+    return any(flt(p.amount) and frappe.get_cached_value("Mode of Payment", p.mode_of_payment, "type") != "Cash"
+               for p in inv.payments or [])
+
+
+def _policy(field, default):
+    return frappe.db.get_single_value("Sungas Close Policy", field) or default
+
+
+def sweep_pending() -> dict:
+    """Hourly, 07:00-21:00: a request pending past the response time -> deputy + Head of Finance (once)."""
+    from frappe.utils import add_to_date
+
+    now = now_datetime()
+    if not 7 <= now.hour < 21:
+        return {"escalated": 0}
+    hours = flt(_policy("cancel_response_hours", 2))
+    cutoff = add_to_date(now, hours=-hours)
+    deputy = _policy("cancel_deputy", None)
+    hof = set(frappe.get_all("Has Role", filters={"role": "LPG Head of Finance", "parenttype": "User"}, pluck="parent"))
+    to = sorted(({deputy} if deputy else set()) | hof - {"Administrator"})
+    n = 0
+    for r in frappe.get_all(CR, filters={"status": "Pending", "escalated": 0, "creation": ["<", cutoff]},
+                            fields=["name", "pos_invoice", "amount", "pos_profile"]):
+        _bell(to, f"OVERDUE {hours:g} h: cancel receipt {r.pos_invoice} (NGN {flt(r.amount):,.2f}) at {r.pos_profile}?", r.name)
+        frappe.db.set_value(CR, r.name, "escalated", 1, update_modified=False)
+        n += 1
+    frappe.db.commit()
+    return {"escalated": n}
+
+
+def closing_notice(doc, method=None):
+    """POS Closing Shift validate: a pending request does not block the close, but it shows on it."""
+    pending = frappe.get_all(CR, filters={"status": "Pending", "pos_profile": doc.pos_profile}, pluck="pos_invoice")
+    if pending:
+        frappe.msgprint(_("Cancellation requests still waiting for Finance: {0}. The close continues; if Finance approves "
+                          "after the close, the receipt is returned instead.").format(", ".join(pending)),
+                        title=_("Pending cancellation requests"), indicator="orange")
+
+
+def weekly_report() -> dict:
+    """Daily job; on the review day (Sungas Close Policy) send last week's cancellations by cashier to the Head of Finance."""
+    from frappe.utils import add_days, getdate, nowdate
+
+    today = getdate(nowdate())
+    if today.strftime("%A") != _policy("weekly_review_day", "Monday"):
+        return {"sent": 0}
+    start, end = add_days(today, -7), add_days(today, -1)
+    rows = frappe.db.sql(
+        f"""select requested_by, status, count(*) n, sum(amount) amt from `tab{CR}`
+            where date(creation) between %s and %s group by requested_by, status order by requested_by""",
+        (start, end), as_dict=True)
+    if not rows:
+        return {"sent": 0}
+    body = "".join(f"<tr><td>{frappe.utils.escape_html(r.requested_by)}</td><td>{r.status}</td>"
+                   f"<td style='text-align:right'>{r.n}</td><td style='text-align:right'>{flt(r.amt):,.2f}</td></tr>" for r in rows)
+    html = (f"<p>Receipt cancellation requests {start} to {end}, by cashier.</p><table border='1' cellspacing='0' "
+            f"style='border-collapse:collapse'><tr><th>Cashier</th><th>Outcome</th><th>Count</th><th>NGN</th></tr>{body}</table>")
+    to = sorted(set(frappe.get_all("Has Role", filters={"role": "LPG Head of Finance", "parenttype": "User"}, pluck="parent"))
+                - {"Administrator"})
+    if to:
+        frappe.sendmail(recipients=[frappe.db.get_value("User", u, "email") or u for u in to],
+                        subject=f"[SCL] Receipt cancellations by cashier, week to {end}", message=html, now=False)
+    return {"sent": len(to)}

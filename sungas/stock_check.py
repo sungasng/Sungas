@@ -136,8 +136,10 @@ def run_check(plant, day):
 def reorder_level(plant) -> tuple[float, float]:
     """(level in force, average daily usage). Usage = dispensed + loaded from the tank, last 14 checks."""
     ps = frappe.get_doc(PS, plant)
-    days = frappe.get_all(SC, filters={"plant": plant}, fields=["dispensed_kg", "tank_out_kg"],
-                          order_by="check_date desc", limit=14)
+    # Patch 0072 (Rev 8 U5): trading days only -- skip no-sales days, receipt days and missing checks.
+    days = frappe.get_all(SC, filters={"plant": plant, "result": ["!=", "Missing"], "dispensed_kg": [">", 0],
+                                       "received_kg": ["<=", 0]},
+                          fields=["dispensed_kg", "tank_out_kg"], order_by="check_date desc", limit=14)
     avg = sum(flt(r.dispensed_kg) + flt(r.tank_out_kg) for r in days) / len(days) if days else 0.0
     auto = flt(ps.get("days_of_cover") or 3) * avg
     frappe.db.set_value(PS, plant, {"avg_daily_kg": avg, "auto_reorder_kg": auto}, update_modified=False)
@@ -147,7 +149,11 @@ def reorder_level(plant) -> tuple[float, float]:
 def low_tank_check(reading):
     level, avg = reorder_level(reading.plant)
     tank = flt(reading.total_tank_kg)
-    if not level or tank >= level or frappe.db.get_value(PS, reading.plant, "last_low_alert") == getdate(reading.reading_date):
+    low = bool(level) and tank < level
+    # Alert on a change of state (OK -> low), not every day the tank stays low.
+    was_low = frappe.db.get_value(PS, reading.plant, "low_tank_state")
+    frappe.db.set_value(PS, reading.plant, "low_tank_state", int(low), update_modified=False)
+    if not low or was_low:
         return
     frappe.db.set_value(PS, reading.plant, "last_low_alert", reading.reading_date, update_modified=False)
     from sungas.utils import whatsapp
@@ -259,11 +265,78 @@ def hourly():
 
 
 def daily():
-    """Re-run yesterday's checks (late close readings, back-dated stock entries)."""
+    """Re-run yesterday's checks (late close readings, back-dated stock entries); missing checks become cases."""
     y = add_days(nowdate(), -1)
     for p in frappe.get_all(PR, filters={"reading_date": y, "reading_type": "Day close", "docstatus": 1}, pluck="plant"):
         run_check(p, y)
+    missing_checks(y)
+    escalate_missing()
     frappe.db.commit()
+
+
+# ---------------------------------------------------------------- missing check (Patch 0072, Rev 8)
+def _traded(plant, day) -> bool:
+    wh = frappe.db.get_value(PS, plant, "warehouse")
+    profiles = frappe.get_all("POS Profile", filters={"warehouse": wh}, pluck="name")
+    return bool(profiles) and bool(frappe.db.exists("POS Invoice", {"pos_profile": ["in", profiles], "posting_date": day,
+                                                                    "docstatus": 1}))
+
+
+def missing_checks(day) -> list:
+    """A plant that traded but has no stock check for the day: not allowed, does not block the next close --
+    it opens a stock case for the Plant Manager (escalates to the Head of Operations) and shows in the 08:00 briefing."""
+    out = []
+    start = frappe.db.get_single_value("Sungas Close Policy", "missing_check_start")
+    if not start or getdate(day) < getdate(start):
+        return out
+    for p in frappe.get_all(PS, pluck="name"):
+        if frappe.db.exists(SC, {"plant": p, "check_date": day}) or not _traded(p, day):
+            continue
+        doc = frappe.get_doc({"doctype": SC, "plant": p, "check_date": day, "result": "Missing", "case_status": W_PM,
+                              "waiting_since": now_datetime(), "cause": "Check not done"})
+        doc.flags.ignore_permissions = True
+        doc.insert()
+        _tell(doc, f"No stock check at {p.replace(' - SCL', '')} for {frappe.utils.formatdate(day)}: the day-open or "
+                   f"day-close reading is missing. Enter the readings, or write what happened and send for approval.")
+        out.append(doc.name)
+    return out
+
+
+def escalate_missing() -> int:
+    from frappe.utils import add_to_date
+    from sungas.utils.bell import ring
+
+    hours = int(frappe.db.get_single_value("Sungas Close Policy", "missing_check_escalate_hours") or 24)
+    n = 0
+    for r in frappe.get_all(SC, filters={"result": "Missing", "case_status": W_PM,
+                                          "waiting_since": ["<", add_to_date(now_datetime(), hours=-hours)]},
+                            fields=["name", "plant", "check_date"]):
+        subject = f"ESCALATED: no stock check at {r.plant.replace(' - SCL', '')} for {r.check_date} ({r.name})"
+        if frappe.db.exists("Notification Log", {"subject": subject}):
+            continue
+        hoo = sorted(set(frappe.get_all("Has Role", filters={"role": "LPG Head of Operations", "parenttype": "User"},
+                                        pluck="parent")) - {"Administrator"})
+        ring(hoo, subject, f"<p>{subject}. Still with the Plant Manager after {hours} hours.</p>", SC, r.name)
+        n += 1
+    return n
+
+
+def briefing_section(user, roles) -> str:
+    """08:00 briefing: open missing-check cases, per plant the user sees."""
+    from frappe.utils import escape_html
+    from sungas.scheduled_jobs.briefing_figures import outlets_for
+
+    whs = outlets_for(user, roles)
+    if whs is not None and not whs:
+        return ""
+    rows = []
+    for r in frappe.get_all(SC, filters={"result": "Missing", "case_status": ["in", [W_PM, W_HOO]]},
+                            fields=["name", "plant", "check_date"], order_by="check_date"):
+        wh = frappe.db.get_value(PS, r.plant, "warehouse")
+        if whs is None or wh in whs:
+            rows.append(f"<li>{escape_html(r.plant.replace(' - SCL', ''))}: no stock check for "
+                        f"{frappe.utils.formatdate(r.check_date)} ({r.name})</li>")
+    return f"<h4>Missing stock checks</h4><ul>{''.join(rows)}</ul>" if rows else ""
 
 
 # ---------------------------------------------------------------- install

@@ -84,13 +84,16 @@ frappe.ui.form.on("POS Variance Investigation", {
 		// Patch 0060: System Manager acts at any step only if he holds no case role himself.
 		const admin = frappe.user.has_role("System Manager") && !["LPG Plant Manager", "LPG Head of Operations", "LPG Head of Finance"].some((r) => frappe.user.has_role(r));
 		const pm = frappe.user.has_role("LPG Plant Manager") || admin;
-		if (pm && !d.cashier_signed_by && !d.cashier_unavailable) {
+		// Patch 0072: also the PM's deputy and the Treasury desk (the server checks who may).
+		const recorder = pm || frappe.user.has_role("LPG Head of Finance") || frappe.user.has_role("Accounts Manager") || frappe.user.has_role("Accounts User");
+		if (recorder && !d.cashier_signed_by && !d.cashier_unavailable) {
 			frm.add_custom_button(__("Record cashier unavailable"), () =>
 				frappe.prompt([
+					{ fieldname: "kind", fieldtype: "Select", label: __("What happened"), options: "Unavailable\nRefused to sign", default: "Unavailable", reqd: 1 },
 					{ fieldname: "witness", fieldtype: "Data", label: __("Witness (full name)"), reqd: 1 },
 					{ fieldname: "reason", fieldtype: "Small Text", label: __("Why she could not give a statement"), reqd: 1 },
 				], (v) => frappe.call({ method: "sungas.overrides.pvi_rules.record_unavailable",
-					args: { name: d.name, witness: v.witness, reason: v.reason }, callback: () => frm.reload_doc() }),
+					args: { name: d.name, witness: v.witness, reason: v.reason, kind: v.kind }, callback: () => frm.reload_doc() }),
 				__("Cashier unavailable (after 48 hours)")));
 		}
 		if (pm && d.case_status === "Waiting for Plant Manager") {

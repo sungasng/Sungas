@@ -28,6 +28,8 @@
 |---|---|---|
 | posa-0049 | LMD till receipt keeps the price the customer paid (tier price of the pricing plant between quote and payment); fields lmd_price_territory / lmd_priced_from / lmd_priced_to / lmd_paid_rate | ✅ On GitHub + live |
 | 0070 | Draft POS Invoices deletable by System Manager, LPG Head of Finance, Accounts Manager, LPG Plant Manager; manual §12.7 / §12.8; Operations Manual v1.2.2 Part L | ⏳ Awaiting push + deploy (permission already live) |
+| 0072 | Rev 8 BA decisions: cash deposit agent (R1), slip 5 MB / 1600 px + Treasury reject / resubmit (R7), unavailable or refused to sign by PM / deputy / Treasury (U1), cancellation 2 h response + deputy, shown on close, reversal reference, weekly report by cashier (U4), trading-day reorder average + change-of-state low tank (U5), missing stock check case (from a start date) + 08:00 briefing; Close Policy settings incl. Monday review day; Operations Manual v1.2.3 Part M | ⏳ Awaiting push + deploy |
+| Go-live | Finance confirms only till rounding posts to 7206 - Cash Rounding Income, then switch till rounding to 7206 (U9) | ⏳ Go-live checklist |
 | 0071 | Variance cases (Inter-Outlet, Transit Loss): a Plant Manager sees only her plant's, plus cases assigned to or raised by her; manual §12.9 | ⏳ Awaiting push + deploy |
 | posa-0050 / posa-0051 | Till belongs to the user (login refresh, unassigned till refused) · closed shift goes to the POS Awesome page, shift closed elsewhere detected | 0050 ✅ Live (8 Dec) · 0051 ⏳ Awaiting push + deploy |
 

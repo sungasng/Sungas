@@ -268,6 +268,8 @@ doc_events = {
             'sungas.overrides.pos_closing_shift.compute_variance_severity',
             # Patch 0043 -- a recount on a big difference must name the witnessing Plant Manager.
             'sungas.shift_controls.validate_count',
+            # Patch 0072 -- pending cancellation requests show on the close (do not block it).
+            'sungas.receipt_cancel.closing_notice',
         ],
         'before_submit': [
             'sungas.overrides.pos_closing_shift.validate_variance',
@@ -378,6 +380,8 @@ scheduler_events = {
         # Patch 0043 -- cash not lodged by next working day -> PM; +1 -> Heads + IC; bank match > 3 days -> Finance.
         "sungas.shift_controls.sweep",
         # Patch 0045 -- cashier statement reminders (24 h) / PM may record unavailable (48 h).
+        # Patch 0072 -- receipt cancellations by cashier, sent on the weekly review day (Sungas Close Policy).
+        "sungas.receipt_cancel.weekly_report",
     ],
     # Wave P-2: GIT Ageing. Hourly. Opens ToDo on Draft Material Receipt
     # SEs that have been sitting in GIT past Sungas Procurement Policy
@@ -390,6 +394,8 @@ scheduler_events = {
         "sungas.variance_case.digest_tick",
         # Patch 0057 -- missing plant readings (09:00 day-open / 22:00 day-close) -> Plant Manager.
         "sungas.stock_check.hourly",
+        # Patch 0072 -- cancellation request pending past the Finance response time -> deputy + Head of Finance.
+        "sungas.receipt_cancel.sweep_pending",
         "sungas.scheduled_jobs.git_ageing.run",
         # Patch 0019 -- close reconciled trips, flag trips open > 24h to HoO.
         "sungas.overrides.trip_auto_close.sweep",

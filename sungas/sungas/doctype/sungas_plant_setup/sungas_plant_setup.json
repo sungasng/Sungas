@@ -97,6 +97,12 @@
    "fieldtype": "Date",
    "label": "Last low-tank alert",
    "read_only": 1
+  },
+  {
+   "fieldname": "low_tank_state",
+   "fieldtype": "Check",
+   "label": "Below reorder level (last check)",
+   "read_only": 1
   }
  ],
  "field_order": [
@@ -113,7 +119,8 @@
   "reorder_cb",
   "avg_daily_kg",
   "auto_reorder_kg",
-  "last_low_alert"
+  "last_low_alert",
+  "low_tank_state"
  ],
  "permissions": [
   {

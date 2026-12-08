@@ -164,6 +164,13 @@ def validate_lodgement(doc):
         if doc.plant not in user_plants(frappe.session.user):
             frappe.throw(_("Only the Plant Manager of {0} or Finance can record this lodgement.").format(doc.plant))
     doc.difference = flt(flt(doc.lodged_amount) - flt(doc.cash_to_lodge), 2)
+    if doc.get("lodged_via") == "Cash deposit agent":
+        missing = [lbl for f, lbl in (("deposit_agent_name", "agent name"), ("deposit_agent_phone", "agent phone"),
+                                      ("deposit_agent_reference", "agent's deposit reference"))
+                   if not (doc.get(f) or "").strip()]
+        if missing:
+            frappe.throw(_("Cash lodged through a deposit agent: enter the {0}.").format(", ".join(missing)))
+    check_slip(doc)
     if doc.docstatus == 0 and doc.lodgement_date:
         if getdate(doc.lodgement_date) > getdate(nowdate()):
             frappe.throw(_("Date Lodged cannot be in the future."))
@@ -173,6 +180,84 @@ def validate_lodgement(doc):
         acc = frappe.db.get_value("Account", doc.bank_account, ["account_type", "company", "is_group"], as_dict=True)
         if not acc or acc.account_type != "Bank" or acc.company != doc.company or acc.is_group:
             frappe.throw(_("Pick a bank account of {0}.").format(doc.company))
+
+
+SLIP_MAX_MB, SLIP_MAX_PX = 5, 1600
+
+
+def check_slip(doc):
+    """Patch 0072 (Rev 8 R7): slip photo up to 5 MB; larger than 1600 px is reduced in place."""
+    url = doc.get("deposit_slip")
+    if not url or (not doc.is_new() and url == doc.get_db_value("deposit_slip")):
+        return
+    f = frappe.db.get_value("File", {"file_url": url}, ["name", "file_size"], as_dict=True)
+    if not f:
+        return
+    if flt(f.file_size) > SLIP_MAX_MB * 1024 * 1024:
+        frappe.throw(_("The slip photo is larger than {0} MB. Retake the photo (closer, in good light) and attach it again.")
+                     .format(SLIP_MAX_MB), title=_("Retake the photo"))
+    try:
+        from io import BytesIO
+
+        from PIL import Image, ImageOps
+
+        fd = frappe.get_doc("File", f.name)
+        img = Image.open(BytesIO(fd.get_content()))
+        if max(img.size) <= SLIP_MAX_PX:
+            return
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img.thumbnail((SLIP_MAX_PX, SLIP_MAX_PX))
+        buf = BytesIO()
+        img.save(buf, "JPEG", quality=85)
+        with open(fd.get_full_path(), "wb") as out:
+            out.write(buf.getvalue())
+        frappe.db.set_value("File", f.name, "file_size", len(buf.getvalue()), update_modified=False)
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "sungas.shift_controls slip resize")
+
+
+@frappe.whitelist(methods=["POST"])
+def reject_slip(name: str, reason: str) -> dict:
+    """Treasury desk: the slip is unclear -> Plant Manager attaches a clearer one within N working days."""
+    from sungas.receipt_cancel import can_decide
+
+    if not can_decide():
+        frappe.throw(_("Only the Treasury and Plant Cash Control desk (Finance) can reject a slip."), frappe.PermissionError)
+    if not (reason or "").strip():
+        frappe.throw(_("Say what is wrong with the slip."))
+    doc = frappe.get_doc(LODGEMENT, name)
+    if doc.docstatus != 1 or doc.status != "In Transit":
+        frappe.throw(_("Only a lodgement In Transit (not yet matched) can have its slip rejected."))
+    days = int(frappe.db.get_single_value("Sungas Close Policy", "slip_resubmit_working_days") or 1)
+    due, d = getdate(nowdate()), 0
+    while d < days:
+        due = add_days(due, 1)
+        d += due.weekday() < 5
+    doc.db_set({"status": "Slip Rejected", "slip_rejected_reason": reason.strip(), "slip_resubmit_by": due, "escalation": 0})
+    _ring([doc.plant_manager], _("Deposit slip rejected - {0}").format(doc.name),
+          _("<p>Finance could not accept the slip for {0}: {1}. Attach a clearer photo by {2}.</p>")
+          .format(doc.name, escape_html(reason.strip()), frappe.utils.formatdate(due)), doc.name)
+    return {"status": "Slip Rejected", "due": str(due)}
+
+
+@frappe.whitelist(methods=["POST"])
+def resubmit_slip(name: str, deposit_slip: str) -> dict:
+    doc = frappe.get_doc(LODGEMENT, name)
+    if doc.status != "Slip Rejected":
+        frappe.throw(_("This slip was not rejected."))
+    from sungas.lpg_fill import user_plants
+
+    if frappe.session.user != doc.plant_manager and doc.plant not in user_plants(frappe.session.user):
+        frappe.throw(_("Only the Plant Manager of {0} can attach the new slip.").format(doc.plant))
+    doc.deposit_slip = deposit_slip
+    check_slip(doc)
+    doc.db_set({"deposit_slip": deposit_slip, "status": "In Transit", "slip_resubmit_by": None})
+    from sungas.lpg_fill import role_users
+
+    _ring(role_users(FINANCE), _("New deposit slip - {0}").format(doc.name),
+          _("<p>{0} attached a new slip for {1}. Previous reason: {2}</p>").format(
+              escape_html(frappe.session.user), doc.name, escape_html(doc.slip_rejected_reason or "")), doc.name)
+    return {"status": "In Transit"}
 
 
 def before_submit_lodgement(doc):
@@ -206,7 +291,9 @@ def on_submit_lodgement(doc):
     cc = frappe.db.get_value("POS Profile", doc.pos_profile, "cost_center")
     amt = flt(doc.lodged_amount, 2)
     plant = (doc.plant or "").replace(" - SCL", "")
-    remark = f"{doc.name}: {plant} cash of shift {doc.shift_date} ({doc.closing_shift}), teller {doc.teller_no}"
+    via = (f", agent {doc.deposit_agent_name} {doc.deposit_agent_phone} ref {doc.deposit_agent_reference}"
+           if doc.get("lodged_via") == "Cash deposit agent" else "")
+    remark = f"{doc.name}: {plant} cash of shift {doc.shift_date} ({doc.closing_shift}), teller {doc.teller_no}{via}"
     j1 = _je(doc, [{"account": transit, "debit_in_account_currency": amt, "cost_center": cc},
                    {"account": till, "credit_in_account_currency": amt, "cost_center": cc}], remark, submit=True)
     j2 = _je(doc, [{"account": doc.bank_account, "debit_in_account_currency": amt, "cost_center": cc},
@@ -219,8 +306,9 @@ def on_submit_lodgement(doc):
                                                           escape_html(doc.bank_account), escape_html(doc.teller_no),
                                                           doc.lodgement_date, j2), doc.name)
     if abs(flt(doc.difference)) >= 1:
+        kind = _("SHORTAGE") if flt(doc.difference) < 0 else _("difference")
         _ring(role_users(HEADS) + [doc.plant_manager],
-              _("Cash lodgement difference {0:+,.0f} at {1}").format(flt(doc.difference), plant),
+              _("Cash lodgement {0} {1:+,.0f} at {2}").format(kind, flt(doc.difference), plant),
               _("<p>{0}: cash to lodge {1:,.2f}, lodged {2:,.2f}. Reason: {3}</p>").format(
                   doc.name, flt(doc.cash_to_lodge), amt, escape_html(doc.remarks or "")), doc.name)
 
@@ -286,6 +374,14 @@ def sweep() -> dict:
                                                                    r.lodgement_date, r.bank_journal), r.name)
         frappe.db.set_value(LODGEMENT, r.name, "escalation", 3, update_modified=False)
         out["finance"] += 1
+    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 1, "status": "Slip Rejected", "escalation": 0,
+                                                 "slip_resubmit_by": ["<", today]},
+                            fields=["name", "plant", "plant_manager", "slip_resubmit_by"]):
+        _ring(role_users(HEADS) + [r.plant_manager], _("New deposit slip overdue - {0}").format(r.name),
+              _("<p>{0} ({1}): the clearer slip was due by {2}.</p>").format(r.name, escape_html(r.plant or ""),
+                                                                           r.slip_resubmit_by), r.name)
+        frappe.db.set_value(LODGEMENT, r.name, "escalation", 1, update_modified=False)
+        out["escalated"] += 1
     frappe.db.commit()
     return out
 

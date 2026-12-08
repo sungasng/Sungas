@@ -109,12 +109,24 @@ def sign_statement(name: str) -> dict:
     return {"ok": True}
 
 
+def can_record_unavailable(doc, user) -> bool:
+    """Patch 0072 (Rev 8 U1): the Plant Manager, his standing deputy or the Treasury and Plant Cash Control desk."""
+    from sungas.overrides.closing_approval_alerts import approvers
+    from sungas.receipt_cancel import can_decide
+
+    if is_plant_manager(doc, user) or "LPG Head of Operations" in frappe.get_roles(user) or can_decide(user):
+        return True
+    return user in approvers(frappe._dict(pos_profile=doc.pos_profile), "Pending Plant Manager")
+
+
 @frappe.whitelist(methods=["POST"])
-def record_unavailable(name: str, witness: str, reason: str) -> dict:
+def record_unavailable(name: str, witness: str, reason: str, kind: str = "Unavailable") -> dict:
     doc = frappe.get_doc(DT, name)
     user = frappe.session.user
-    if not is_plant_manager(doc, user) and "LPG Head of Operations" not in frappe.get_roles(user):
-        frappe.throw(_("Only the Plant Manager of this till can record this."))
+    if kind not in ("Unavailable", "Refused to sign"):
+        frappe.throw(_("Choose Unavailable or Refused to sign."))
+    if not can_record_unavailable(doc, user):
+        frappe.throw(_("Only the Plant Manager of this till, his deputy or the Treasury desk can record this."))
     if doc.docstatus != 0 or doc.cashier_signed_by:
         frappe.throw(_("The cashier has already signed."))
     if get_datetime(doc.creation) > add_to_date(now_datetime(), hours=-UNAVAILABLE_HOURS):
@@ -123,7 +135,8 @@ def record_unavailable(name: str, witness: str, reason: str) -> dict:
     if not (witness or "").strip() or not (reason or "").strip() or witness.strip() == user:
         frappe.throw(_("Name a witness (not yourself) and the reason."))
     doc.flags.sungas_internal = True
-    doc.cashier_unavailable, doc.unavailable_witness, doc.unavailable_reason = 1, witness.strip(), reason.strip()
+    doc.cashier_unavailable, doc.unavailable_witness = 1, witness.strip()
+    doc.unavailable_reason = f"{kind} (recorded by {user}): {reason.strip()}"
     doc.save(ignore_permissions=True)
     from sungas.variance_case import advance_after_cashier
 

@@ -32,7 +32,15 @@
   "approver_role_primary",
   "approver_role_secondary",
   "column_break_app",
-  "max_shift_age_hours"
+  "max_shift_age_hours",
+  "rev8_section",
+  "weekly_review_day",
+  "cancel_response_hours",
+  "cancel_deputy",
+  "column_break_rev8",
+  "slip_resubmit_working_days",
+  "missing_check_start",
+  "missing_check_escalate_hours"
  ],
  "fields": [
   {
@@ -202,6 +210,54 @@
    "label": "Max Open Shift Age (Hours) Before Stale",
    "default": "24",
    "description": "POS shifts open longer than this are flagged by the stale-shift watchdog."
+  },
+  {
+   "fieldname": "rev8_section",
+   "fieldtype": "Section Break",
+   "label": "Reconciliation calendar and response times (Rev 8)"
+  },
+  {
+   "fieldname": "weekly_review_day",
+   "fieldtype": "Select",
+   "label": "Weekly Finance Review Day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday",
+   "default": "Monday",
+   "description": "Weekly exception reviews (receipt cancellations by cashier; later bank matching) cover the previous week and are sent on this day."
+  },
+  {
+   "fieldname": "cancel_response_hours",
+   "fieldtype": "Float",
+   "label": "Finance Response Time for Cancellation Requests (Hours)",
+   "default": "2",
+   "description": "A request still pending after this goes to the deputy below and the Head of Finance."
+  },
+  {
+   "fieldname": "cancel_deputy",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Deputy for Cancellation Requests"
+  },
+  {
+   "fieldname": "column_break_rev8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "slip_resubmit_working_days",
+   "fieldtype": "Int",
+   "label": "Working Days to Resubmit a Rejected Slip",
+   "default": "1"
+  },
+  {
+   "fieldname": "missing_check_start",
+   "fieldtype": "Date",
+   "label": "Missing Stock Check Cases From",
+   "description": "Leave empty until plants record readings every day. From this date, a plant that traded without a stock check gets a case."
+  },
+  {
+   "fieldname": "missing_check_escalate_hours",
+   "fieldtype": "Int",
+   "label": "Missing Stock Check: Hours Before Head of Operations",
+   "default": "24"
   }
  ],
  "index_web_pages_for_search": 1,
