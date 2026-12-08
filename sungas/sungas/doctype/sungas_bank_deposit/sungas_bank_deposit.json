@@ -1,0 +1,345 @@
+{
+ "actions": [],
+ "autoname": "BD-.YY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "creation": "2026-12-09 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "module": "Sungas",
+ "name": "Sungas Bank Deposit",
+ "owner": "Administrator",
+ "modified": "2026-12-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "fields": [
+  {
+   "fieldname": "plant",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Plant",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "plant_manager",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Plant Manager",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deposit_date",
+   "fieldtype": "Date",
+   "label": "Date Banked",
+   "reqd": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nIn Transit\nSlip Rejected\nBanked\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_cash",
+   "fieldtype": "Section Break",
+   "label": "Cash held by the Plant Manager"
+  },
+  {
+   "fieldname": "handovers",
+   "fieldtype": "Table",
+   "options": "Sungas Bank Deposit Handover",
+   "label": "Cash Handovers in this Deposit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "carried_in",
+   "fieldtype": "Currency",
+   "label": "Cash Held Back from Earlier Deposits",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_held",
+   "fieldtype": "Currency",
+   "label": "Total Cash Held",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_banked",
+   "fieldtype": "Currency",
+   "label": "Amount Banked",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "held_back",
+   "fieldtype": "Currency",
+   "label": "Held Back (kept at the plant)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "held_back_reason",
+   "fieldtype": "Small Text",
+   "label": "Why Cash Is Held Back",
+   "depends_on": "eval:flt(doc.held_back)>0",
+   "mandatory_depends_on": "eval:flt(doc.held_back)>=1"
+  },
+  {
+   "fieldname": "carried_to",
+   "fieldtype": "Link",
+   "options": "Sungas Bank Deposit",
+   "label": "Held-Back Cash Included In",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "section_bank",
+   "fieldtype": "Section Break",
+   "label": "Bank deposit"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "options": "Account",
+   "label": "Bank Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lodged_via",
+   "fieldtype": "Select",
+   "label": "Lodged Through",
+   "options": "Bank branch\nCash deposit agent",
+   "default": "Bank branch",
+   "reqd": 1
+  },
+  {
+   "fieldname": "deposit_agent_name",
+   "fieldtype": "Data",
+   "label": "Cash Deposit Agent Name",
+   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
+   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
+  },
+  {
+   "fieldname": "deposit_agent_phone",
+   "fieldtype": "Data",
+   "options": "Phone",
+   "label": "Cash Deposit Agent Phone",
+   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
+   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
+  },
+  {
+   "fieldname": "deposit_agent_reference",
+   "fieldtype": "Data",
+   "label": "Agent's Deposit Reference",
+   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
+   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
+  },
+  {
+   "fieldname": "col_c",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "teller_no",
+   "fieldtype": "Data",
+   "label": "Teller / Deposit Slip No.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "deposit_slip",
+   "fieldtype": "Attach Image",
+   "label": "Photo of Deposit Slip",
+   "reqd": 1,
+   "description": "Clear photo, up to 5 MB. Large photos are reduced to 1600 px."
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "section_acc",
+   "fieldtype": "Section Break",
+   "label": "Accounting (Finance)"
+  },
+  {
+   "fieldname": "bank_journal",
+   "fieldtype": "Link",
+   "options": "Journal Entry",
+   "label": "Draft Bank Posting",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "banked_on",
+   "fieldtype": "Date",
+   "label": "Matched to Bank Statement On",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "banked_by",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Matched By",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "col_d",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "slip_rejected_reason",
+   "fieldtype": "Small Text",
+   "label": "Slip Rejected - Reason",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "slip_rejected_reason"
+  },
+  {
+   "fieldname": "slip_resubmit_by",
+   "fieldtype": "Date",
+   "label": "New Slip Due By",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "slip_resubmit_by"
+  },
+  {
+   "fieldname": "escalation",
+   "fieldtype": "Int",
+   "label": "Escalation Level",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "options": "Sungas Bank Deposit",
+   "label": "Amended From",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "field_order": [
+  "plant",
+  "company",
+  "plant_manager",
+  "col_a",
+  "deposit_date",
+  "status",
+  "section_cash",
+  "handovers",
+  "carried_in",
+  "col_b",
+  "total_held",
+  "amount_banked",
+  "held_back",
+  "held_back_reason",
+  "carried_to",
+  "section_bank",
+  "bank_account",
+  "lodged_via",
+  "deposit_agent_name",
+  "deposit_agent_phone",
+  "deposit_agent_reference",
+  "col_c",
+  "teller_no",
+  "deposit_slip",
+  "remarks",
+  "section_acc",
+  "bank_journal",
+  "banked_on",
+  "banked_by",
+  "col_d",
+  "slip_rejected_reason",
+  "slip_resubmit_by",
+  "escalation",
+  "amended_from"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Plant Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Head of Operations",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Internal Control",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "COO",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "plant",
+ "links": []
+}

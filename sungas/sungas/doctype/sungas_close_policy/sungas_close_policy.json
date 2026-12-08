@@ -38,6 +38,7 @@
   "cancel_response_hours",
   "cancel_deputy",
   "column_break_rev8",
+  "max_cash_held",
   "slip_resubmit_working_days",
   "missing_check_start",
   "missing_check_escalate_hours"
@@ -240,6 +241,13 @@
   {
    "fieldname": "column_break_rev8",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_cash_held",
+   "fieldtype": "Currency",
+   "label": "Most Cash a Plant May Hold Back (NGN)",
+   "default": "50000",
+   "description": "A bank deposit may keep up to this at the plant (e.g. a float in the safe), with a reason. Finance is told."
   },
   {
    "fieldname": "slip_resubmit_working_days",

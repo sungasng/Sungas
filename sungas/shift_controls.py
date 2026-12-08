@@ -131,7 +131,7 @@ def create_lodgement(doc, method=None):
                          "company": doc.company, "cashier": doc.user, "plant_manager": pm,
                          "shift_date": getdate(doc.get("period_end_date") or nowdate()),
                          "counted_cash": counted, "opening_float": float_, "cash_to_lodge": to_lodge,
-                         "lodged_amount": to_lodge, "status": "Awaiting Lodgement"})
+                         "status": "Awaiting Handover"})
     cl.flags.ignore_permissions = cl.flags.ignore_mandatory = True
     cl.insert()
     doc.db_set("sungas_cash_lodgement", cl.name, update_modified=False)
@@ -143,13 +143,13 @@ def _ask_pm(cl, first=False):
 
     plant = (cl.plant or "").replace(" - SCL", "")
     who = frappe.db.get_value("User", cl.cashier, "full_name") or cl.cashier
-    _ring([cl.plant_manager], _("Lodge {0:,.0f} cash from {1}'s shift ({2})").format(flt(cl.cash_to_lodge), who, plant),
-          _("<p>Bank the cash and record the deposit on <b>{0}</b>: amount, bank, teller number and a photo of the "
-            "slip.</p>").format(cl.name), cl.name)
+    _ring([cl.plant_manager], _("Receive {0:,.0f} cash from {1}'s shift ({2})").format(flt(cl.cash_to_lodge), who, plant),
+          _("<p>Count the cash {1} hands over and confirm the amount you received on <b>{0}</b>. Then bank it with a "
+            "Bank Deposit (it can cover several handovers).</p>").format(cl.name, escape_html(who)), cl.name)
     _wa([cl.plant_manager], "sungas_approval_needed", {
         "approver_name": first_name(cl.plant_manager), "doc_label": f"Cash lodgement {cl.name}",
         "summary": f"{plant}: NGN {flt(cl.cash_to_lodge):,.0f} from {who}'s shift of {cl.shift_date}",
-        "state": "bank it and record the teller no. + slip photo", "link": doc_url(LODGEMENT, cl.name)},
+        "state": "count the cash handed over and confirm what you received", "link": doc_url(LODGEMENT, cl.name)},
         ref=f"CL:{cl.name}:{'new' if first else 'remind'}")
 
 
@@ -164,13 +164,6 @@ def validate_lodgement(doc):
         if doc.plant not in user_plants(frappe.session.user):
             frappe.throw(_("Only the Plant Manager of {0} or Finance can record this lodgement.").format(doc.plant))
     doc.difference = flt(flt(doc.lodged_amount) - flt(doc.cash_to_lodge), 2)
-    if doc.get("lodged_via") == "Cash deposit agent":
-        missing = [lbl for f, lbl in (("deposit_agent_name", "agent name"), ("deposit_agent_phone", "agent phone"),
-                                      ("deposit_agent_reference", "agent's deposit reference"))
-                   if not (doc.get(f) or "").strip()]
-        if missing:
-            frappe.throw(_("Cash lodged through a deposit agent: enter the {0}.").format(", ".join(missing)))
-    check_slip(doc)
     if doc.docstatus == 0 and doc.lodgement_date:
         if getdate(doc.lodgement_date) > getdate(nowdate()):
             frappe.throw(_("Date Lodged cannot be in the future."))
@@ -216,55 +209,13 @@ def check_slip(doc):
         frappe.log_error(frappe.get_traceback(), "sungas.shift_controls slip resize")
 
 
-@frappe.whitelist(methods=["POST"])
-def reject_slip(name: str, reason: str) -> dict:
-    """Treasury desk: the slip is unclear -> Plant Manager attaches a clearer one within N working days."""
-    from sungas.receipt_cancel import can_decide
-
-    if not can_decide():
-        frappe.throw(_("Only the Treasury and Plant Cash Control desk (Finance) can reject a slip."), frappe.PermissionError)
-    if not (reason or "").strip():
-        frappe.throw(_("Say what is wrong with the slip."))
-    doc = frappe.get_doc(LODGEMENT, name)
-    if doc.docstatus != 1 or doc.status != "In Transit":
-        frappe.throw(_("Only a lodgement In Transit (not yet matched) can have its slip rejected."))
-    days = int(frappe.db.get_single_value("Sungas Close Policy", "slip_resubmit_working_days") or 1)
-    due, d = getdate(nowdate()), 0
-    while d < days:
-        due = add_days(due, 1)
-        d += due.weekday() < 5
-    doc.db_set({"status": "Slip Rejected", "slip_rejected_reason": reason.strip(), "slip_resubmit_by": due, "escalation": 0})
-    _ring([doc.plant_manager], _("Deposit slip rejected - {0}").format(doc.name),
-          _("<p>Finance could not accept the slip for {0}: {1}. Attach a clearer photo by {2}.</p>")
-          .format(doc.name, escape_html(reason.strip()), frappe.utils.formatdate(due)), doc.name)
-    return {"status": "Slip Rejected", "due": str(due)}
-
-
-@frappe.whitelist(methods=["POST"])
-def resubmit_slip(name: str, deposit_slip: str) -> dict:
-    doc = frappe.get_doc(LODGEMENT, name)
-    if doc.status != "Slip Rejected":
-        frappe.throw(_("This slip was not rejected."))
-    from sungas.lpg_fill import user_plants
-
-    if frappe.session.user != doc.plant_manager and doc.plant not in user_plants(frappe.session.user):
-        frappe.throw(_("Only the Plant Manager of {0} can attach the new slip.").format(doc.plant))
-    doc.deposit_slip = deposit_slip
-    check_slip(doc)
-    doc.db_set({"deposit_slip": deposit_slip, "status": "In Transit", "slip_resubmit_by": None})
-    from sungas.lpg_fill import role_users
-
-    _ring(role_users(FINANCE), _("New deposit slip - {0}").format(doc.name),
-          _("<p>{0} attached a new slip for {1}. Previous reason: {2}</p>").format(
-              escape_html(frappe.session.user), doc.name, escape_html(doc.slip_rejected_reason or "")), doc.name)
-    return {"status": "In Transit"}
-
-
 def before_submit_lodgement(doc):
-    if flt(doc.lodged_amount) <= 0:
-        frappe.throw(_("Enter the amount lodged."))
+    if flt(doc.lodged_amount) < 0 or (flt(doc.lodged_amount) == 0 and not (doc.remarks or "").strip()):
+        frappe.throw(_("Enter the cash you received."))
+    if not doc.lodgement_date:
+        doc.lodgement_date = nowdate()
     if abs(flt(doc.difference)) >= 1 and not (doc.remarks or "").strip():
-        frappe.throw(_("Lodged {0:,.2f} but the shift cash to lodge is {1:,.2f}. Type the reason in Remarks.")
+        frappe.throw(_("You received {0:,.2f} but the shift cash to hand over is {1:,.2f}. Type the reason in Remarks.")
                      .format(flt(doc.lodged_amount), flt(doc.cash_to_lodge)))
 
 
@@ -280,6 +231,8 @@ def _je(doc, lines, remark, submit):
 
 
 def on_submit_lodgement(doc):
+    """Patch 0073: the Plant Manager confirms the cash he received; the cash moves from the till to cash held
+    (Cash in Transit) until a Bank Deposit banks it. A shortfall is flagged against the cashier."""
     from sungas.lpg_fill import _ensure_account, role_users
 
     mop = next((r.mode_of_payment for r in frappe.get_doc("POS Closing Shift", doc.closing_shift).payment_reconciliation
@@ -291,29 +244,27 @@ def on_submit_lodgement(doc):
     cc = frappe.db.get_value("POS Profile", doc.pos_profile, "cost_center")
     amt = flt(doc.lodged_amount, 2)
     plant = (doc.plant or "").replace(" - SCL", "")
-    via = (f", agent {doc.deposit_agent_name} {doc.deposit_agent_phone} ref {doc.deposit_agent_reference}"
-           if doc.get("lodged_via") == "Cash deposit agent" else "")
-    remark = f"{doc.name}: {plant} cash of shift {doc.shift_date} ({doc.closing_shift}), teller {doc.teller_no}{via}"
-    j1 = _je(doc, [{"account": transit, "debit_in_account_currency": amt, "cost_center": cc},
-                   {"account": till, "credit_in_account_currency": amt, "cost_center": cc}], remark, submit=True)
-    j2 = _je(doc, [{"account": doc.bank_account, "debit_in_account_currency": amt, "cost_center": cc},
-                   {"account": transit, "credit_in_account_currency": amt, "cost_center": cc}],
-             remark + " -- submit only after matching the bank statement", submit=False)
-    doc.db_set({"transit_journal": j1, "bank_journal": j2, "status": "In Transit", "escalation": 0})
-    _ring(role_users(FINANCE), _("Match cash lodgement {0}: {1:,.0f} at {2}").format(doc.name, amt, plant),
-          _("<p>{0} lodged {1:,.2f} ({2}, teller {3}, {4}). Match it to the downloaded bank statement, then submit the "
-            "draft bank posting <b>{5}</b>.</p>").format(escape_html(doc.plant_manager or ""), amt,
-                                                          escape_html(doc.bank_account), escape_html(doc.teller_no),
-                                                          doc.lodgement_date, j2), doc.name)
-    if abs(flt(doc.difference)) >= 1:
-        kind = _("SHORTAGE") if flt(doc.difference) < 0 else _("difference")
-        _ring(role_users(HEADS) + [doc.plant_manager],
-              _("Cash lodgement {0} {1:+,.0f} at {2}").format(kind, flt(doc.difference), plant),
-              _("<p>{0}: cash to lodge {1:,.2f}, lodged {2:,.2f}. Reason: {3}</p>").format(
-                  doc.name, flt(doc.cash_to_lodge), amt, escape_html(doc.remarks or "")), doc.name)
+    j1 = None
+    if amt > 0:
+        remark = f"{doc.name}: {plant} cash handed over from shift {doc.shift_date} ({doc.closing_shift}) to {doc.plant_manager}"
+        j1 = _je(doc, [{"account": transit, "debit_in_account_currency": amt, "cost_center": cc},
+                       {"account": till, "credit_in_account_currency": amt, "cost_center": cc}], remark, submit=True)
+    doc.db_set({"transit_journal": j1, "status": "With Plant Manager", "escalation": 0})
+    if flt(doc.difference) <= -1:
+        who = frappe.db.get_value("User", doc.cashier, "full_name") or doc.cashier
+        _ring(role_users(HEADS) + [doc.plant_manager, doc.cashier],
+              _("Cash handover SHORTAGE {0:,.0f} - {1} at {2}").format(-flt(doc.difference), who, plant),
+              _("<p>{0}: {1} handed over {2:,.2f}; the shift cash was {3:,.2f}. Reason: {4}</p>").format(
+                  doc.name, escape_html(who), amt, flt(doc.cash_to_lodge), escape_html(doc.remarks or "")), doc.name)
+    elif flt(doc.difference) >= 1:
+        _ring(role_users(HEADS) + [doc.plant_manager], _("Cash handover over by {0:,.0f} at {1}").format(flt(doc.difference), plant),
+              _("<p>{0}: received {1:,.2f}, shift cash {2:,.2f}. Reason: {3}</p>").format(
+                  doc.name, amt, flt(doc.cash_to_lodge), escape_html(doc.remarks or "")), doc.name)
 
 
 def on_cancel_lodgement(doc):
+    if doc.get("bank_deposit") and frappe.db.get_value("Sungas Bank Deposit", doc.bank_deposit, "docstatus") == 1:
+        frappe.throw(_("This cash is in Bank Deposit {0} - cancel that first.").format(doc.bank_deposit))
     if doc.bank_journal and frappe.db.get_value("Journal Entry", doc.bank_journal, "docstatus") == 1:
         frappe.throw(_("The bank posting {0} is already matched and submitted - cancel it first.").format(doc.bank_journal))
     if doc.bank_journal and frappe.db.exists("Journal Entry", doc.bank_journal):
@@ -327,12 +278,18 @@ def on_cancel_lodgement(doc):
 
 
 def journal_submitted(doc, method=None):
+    from sungas.bank_deposit import journal_submitted as deposit_banked
+
+    deposit_banked(doc)
     name = frappe.db.get_value(LODGEMENT, {"bank_journal": doc.name, "docstatus": 1})
     if name:
         frappe.db.set_value(LODGEMENT, name, {"status": "Banked", "banked_on": nowdate(), "banked_by": frappe.session.user})
 
 
 def journal_cancelled(doc, method=None):
+    from sungas.bank_deposit import journal_cancelled as deposit_unbanked
+
+    deposit_unbanked(doc)
     name = frappe.db.get_value(LODGEMENT, {"bank_journal": doc.name, "docstatus": 1})
     if name:
         frappe.db.set_value(LODGEMENT, name, {"status": "In Transit", "banked_on": None, "banked_by": None})
@@ -346,42 +303,38 @@ def sweep() -> dict:
 
     today = getdate(nowdate())
     out = {"reminded": 0, "escalated": 0, "finance": 0}
-    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 0, "status": "Awaiting Lodgement"},
+    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 0, "status": ["in", ["Awaiting Handover", "Awaiting Lodgement"]]},
                             fields=["name", "plant", "plant_manager", "shift_date", "cash_to_lodge", "escalation", "cashier"]):
         late = working_days(r.shift_date, today)
         plant = (r.plant or "").replace(" - SCL", "")
+        if late >= 1 and (r.escalation or 0) < 1:
+            _ring([r.plant_manager], _("Cash handover not confirmed - {0} {1:,.0f}").format(plant, flt(r.cash_to_lodge)),
+                  _("<p>{0}: confirm the cash you received from the shift of {1}.</p>").format(r.name, r.shift_date), r.name)
+            frappe.db.set_value(LODGEMENT, r.name, "escalation", 1, update_modified=False)
+            out["reminded"] += 1
+    # Patch 0073: cash received but not banked -- due 1 working day after the shift (BA R3).
+    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 1, "status": "With Plant Manager"},
+                            fields=["name", "plant", "plant_manager", "shift_date", "lodged_amount", "escalation"]):
+        late = working_days(r.shift_date, today)
+        plant = (r.plant or "").replace(" - SCL", "")
         if late >= 2 and (r.escalation or 0) < 2:
-            _ring(role_users(HEADS) + [r.plant_manager], _("ESCALATED: cash not lodged - {0} {1:,.0f}").format(plant, flt(r.cash_to_lodge)),
-                  _("<p>{0}: {1:,.2f} cash from the shift of {2} is still not lodged after {3} working days.</p>")
-                  .format(r.name, flt(r.cash_to_lodge), r.shift_date, late), r.name)
+            _ring(role_users(HEADS) + [r.plant_manager], _("ESCALATED: cash not banked - {0} {1:,.0f}").format(plant, flt(r.lodged_amount)),
+                  _("<p>{0}: {1:,.2f} cash from the shift of {2} is still not banked after {3} working days.</p>")
+                  .format(r.name, flt(r.lodged_amount), r.shift_date, late), r.name)
             frappe.db.set_value(LODGEMENT, r.name, "escalation", 2, update_modified=False)
             out["escalated"] += 1
         elif late >= 1 and (r.escalation or 0) < 1:
-            _ring([r.plant_manager], _("Cash not lodged yet - {0} {1:,.0f}").format(plant, flt(r.cash_to_lodge)),
-                  _("<p>{0}: bank the cash from the shift of {1} today and record the deposit.</p>").format(r.name, r.shift_date), r.name)
+            _ring([r.plant_manager], _("Cash not banked yet - {0} {1:,.0f}").format(plant, flt(r.lodged_amount)),
+                  _("<p>{0}: bank the cash from the shift of {1} today with a Bank Deposit.</p>").format(r.name, r.shift_date), r.name)
             _wa([r.plant_manager], "sungas_approval_overdue", {
-                "approver_name": first_name(r.plant_manager), "doc_label": f"Cash lodgement {r.name} (NGN {flt(r.cash_to_lodge):,.0f})",
+                "approver_name": first_name(r.plant_manager), "doc_label": f"Cash {r.name} (NGN {flt(r.lodged_amount):,.0f})",
                 "hours": str(late * 24), "waiting_on": "you to bank it", "link": doc_url(LODGEMENT, r.name)}, ref=f"CL:{r.name}:late")
             frappe.db.set_value(LODGEMENT, r.name, "escalation", 1, update_modified=False)
             out["reminded"] += 1
-    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 1, "status": "In Transit", "escalation": ["<", 3],
-                                                 "lodgement_date": ["<=", add_days(today, -BANK_MATCH_DAYS)]},
-                            fields=["name", "plant", "bank_journal", "lodged_amount", "lodgement_date"]):
-        _ring(role_users(FINANCE + ("Internal Control",)),
-              _("Lodgement not matched to the bank in {0} days - {1}").format(BANK_MATCH_DAYS, r.name),
-              _("<p>{0} ({1}, {2:,.2f}, lodged {3}) is still not matched. Check the bank statement and submit {4}, "
-                "or raise it with the Plant Manager.</p>").format(r.name, escape_html(r.plant or ""), flt(r.lodged_amount),
-                                                                   r.lodgement_date, r.bank_journal), r.name)
-        frappe.db.set_value(LODGEMENT, r.name, "escalation", 3, update_modified=False)
-        out["finance"] += 1
-    for r in frappe.get_all(LODGEMENT, filters={"docstatus": 1, "status": "Slip Rejected", "escalation": 0,
-                                                 "slip_resubmit_by": ["<", today]},
-                            fields=["name", "plant", "plant_manager", "slip_resubmit_by"]):
-        _ring(role_users(HEADS) + [r.plant_manager], _("New deposit slip overdue - {0}").format(r.name),
-              _("<p>{0} ({1}): the clearer slip was due by {2}.</p>").format(r.name, escape_html(r.plant or ""),
-                                                                           r.slip_resubmit_by), r.name)
-        frappe.db.set_value(LODGEMENT, r.name, "escalation", 1, update_modified=False)
-        out["escalated"] += 1
+    from sungas.bank_deposit import sweep as deposit_sweep
+
+    for k, v in deposit_sweep(today).items():
+        out[k] = out.get(k, 0) + v
     frappe.db.commit()
     return out
 
@@ -401,29 +354,40 @@ def briefing_section(user, roles) -> str:
     if whs is not None and not whs:
         return ""
     rows = {}
-    for r in frappe.get_all(LODGEMENT, filters={"docstatus": ["<", 2], "status": ["in", ["Awaiting Lodgement", "In Transit"]]},
+
+    def row(plant, date):
+        return rows.setdefault(plant, {"due": 0.0, "n_due": 0, "transit": 0.0, "n_transit": 0, "held": 0.0, "oldest": date})
+
+    for r in frappe.get_all(LODGEMENT, filters={"docstatus": ["<", 2], "status": ["in", ["Awaiting Handover", "Awaiting Lodgement",
+                                                                                          "With Plant Manager"]]},
                             fields=["plant", "status", "cash_to_lodge", "lodged_amount", "shift_date"]):
         if whs is not None and r.plant not in whs:
             continue
-        x = rows.setdefault(r.plant, {"due": 0.0, "n_due": 0, "transit": 0.0, "n_transit": 0, "oldest": r.shift_date})
-        if r.status == "Awaiting Lodgement":
-            x["due"] += flt(r.cash_to_lodge)
-            x["n_due"] += 1
-            x["oldest"] = min(x["oldest"], r.shift_date)
-        else:
-            x["transit"] += flt(r.lodged_amount)
+        x = row(r.plant, r.shift_date)
+        x["due"] += flt(r.lodged_amount if r.status == "With Plant Manager" else r.cash_to_lodge)
+        x["n_due"] += 1
+        x["oldest"] = min(x["oldest"], r.shift_date)
+    for r in frappe.get_all("Sungas Bank Deposit", filters={"docstatus": 1, "status": ["in", ["In Transit", "Slip Rejected", "Banked"]]},
+                            fields=["plant", "status", "amount_banked", "held_back", "carried_to", "deposit_date"]):
+        if whs is not None and r.plant not in whs:
+            continue
+        if r.status != "Banked":
+            x = row(r.plant, r.deposit_date)
+            x["transit"] += flt(r.amount_banked)
             x["n_transit"] += 1
+        if flt(r.held_back) and not r.carried_to:
+            row(r.plant, r.deposit_date)["held"] += flt(r.held_back)
     if not rows:
         return ""
     td = '<td style="text-align:right;padding:2px 8px">{0}</td>'
     body = "".join(f'<tr><td style="padding:2px 8px">{escape_html((p or "-").replace(" - SCL", ""))}</td>'
                    + td.format(x["n_due"]) + td.format(f'{x["due"]:,.0f}')
                    + td.format(frappe.utils.formatdate(x["oldest"]) if x["n_due"] else "-")
-                   + td.format(x["n_transit"]) + td.format(f'{x["transit"]:,.0f}') + "</tr>"
+                   + td.format(x["n_transit"]) + td.format(f'{x["transit"]:,.0f}') + td.format(f'{x["held"]:,.0f}') + "</tr>"
                    for p, x in sorted(rows.items(), key=lambda kv: -kv[1]["due"]))
     return ('<h4>Cash to bank</h4><table border="1" cellspacing="0" style="border-collapse:collapse;font-size:13px">'
-            '<tr><th style="text-align:left;padding:2px 8px">Plant</th><th>Shifts not lodged</th><th>NGN</th>'
-            '<th>Oldest shift</th><th>Lodged, not matched</th><th>NGN</th></tr>' + body + '</table>')
+            '<tr><th style="text-align:left;padding:2px 8px">Plant</th><th>Shifts not banked</th><th>NGN</th>'
+            '<th>Oldest shift</th><th>Deposits not matched</th><th>NGN</th><th>Held back at plant (NGN)</th></tr>' + body + '</table>')
 
 
 # -- Install ------------------------------------------------------------------------

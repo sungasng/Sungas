@@ -23,15 +23,12 @@
   "lodged_amount",
   "bank_account",
   "lodgement_date",
-  "lodged_via",
-  "deposit_agent_name",
-  "deposit_agent_phone",
-  "deposit_agent_reference",
   "col_c",
   "teller_no",
   "deposit_slip",
   "difference",
   "remarks",
+  "bank_deposit",
   "section_acc",
   "transit_journal",
   "bank_journal",
@@ -39,8 +36,6 @@
   "banked_on",
   "banked_by",
   "escalation",
-  "slip_rejected_reason",
-  "slip_resubmit_by",
   "amended_from"
  ],
  "fields": [
@@ -105,7 +100,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Awaiting Lodgement\nIn Transit\nSlip Rejected\nBanked\nCancelled",
+   "options": "Awaiting Handover\nWith Plant Manager\nIn Deposit\nBanked\nCancelled\nAwaiting Lodgement\nIn Transit",
    "default": "Awaiting Lodgement",
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -136,63 +131,36 @@
   {
    "fieldname": "cash_to_lodge",
    "fieldtype": "Currency",
-   "label": "Cash to Lodge",
+   "label": "Cash to Hand Over",
    "bold": 1,
    "read_only": 1
   },
   {
    "fieldname": "section_lodge",
    "fieldtype": "Section Break",
-   "label": "Bank deposit (Plant Manager)"
+   "label": "Cash received by the Plant Manager"
   },
   {
    "fieldname": "lodged_amount",
    "fieldtype": "Currency",
-   "label": "Amount Lodged",
-   "reqd": 1
+   "label": "Cash Received (counted by the Plant Manager)",
+   "reqd": 0
   },
   {
    "fieldname": "bank_account",
    "fieldtype": "Link",
    "label": "Bank Account",
    "options": "Account",
-   "reqd": 1
+   "reqd": 0,
+   "hidden": 1,
+   "depends_on": "eval:doc.status=='In Transit' || doc.teller_no"
   },
   {
    "fieldname": "lodgement_date",
    "fieldtype": "Date",
-   "label": "Date Lodged",
-   "reqd": 1
-  },
-  {
-   "fieldname": "lodged_via",
-   "fieldtype": "Select",
-   "label": "Lodged Through",
-   "options": "Bank branch\nCash deposit agent",
-   "default": "Bank branch",
-   "reqd": 1
-  },
-  {
-   "fieldname": "deposit_agent_name",
-   "fieldtype": "Data",
-   "label": "Cash Deposit Agent Name",
-   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
-   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
-  },
-  {
-   "fieldname": "deposit_agent_phone",
-   "fieldtype": "Data",
-   "label": "Cash Deposit Agent Phone",
-   "options": "Phone",
-   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
-   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
-  },
-  {
-   "fieldname": "deposit_agent_reference",
-   "fieldtype": "Data",
-   "label": "Agent's Deposit Reference",
-   "depends_on": "eval:doc.lodged_via=='Cash deposit agent'",
-   "mandatory_depends_on": "eval:doc.lodged_via=='Cash deposit agent'"
+   "label": "Received On",
+   "reqd": 0,
+   "default": "Today"
   },
   {
    "fieldname": "col_c",
@@ -202,25 +170,37 @@
    "fieldname": "teller_no",
    "fieldtype": "Data",
    "label": "Teller / Deposit Slip No.",
-   "reqd": 1
+   "reqd": 0,
+   "hidden": 1,
+   "depends_on": "eval:doc.status=='In Transit' || doc.teller_no"
   },
   {
    "fieldname": "deposit_slip",
    "fieldtype": "Attach Image",
    "label": "Photo of Deposit Slip",
-   "reqd": 1,
-   "description": "Clear photo, up to 5 MB. Large photos are reduced to 1600 px."
+   "reqd": 0,
+   "description": "Clear photo, up to 5 MB. Large photos are reduced to 1600 px.",
+   "hidden": 1,
+   "depends_on": "eval:doc.status=='In Transit' || doc.teller_no"
   },
   {
    "fieldname": "difference",
    "fieldtype": "Currency",
-   "label": "Difference (Lodged - To Lodge)",
+   "label": "Difference (Received - To Hand Over)",
    "read_only": 1
   },
   {
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks (required if there is a difference)"
+  },
+  {
+   "fieldname": "bank_deposit",
+   "fieldtype": "Link",
+   "options": "Sungas Bank Deposit",
+   "label": "Bank Deposit",
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "section_acc",
@@ -230,10 +210,11 @@
   {
    "fieldname": "transit_journal",
    "fieldtype": "Link",
-   "label": "Cash in Transit Journal",
+   "label": "Handover Journal (till cash -> cash held)",
    "options": "Journal Entry",
    "allow_on_submit": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 0
   },
   {
    "fieldname": "bank_journal",
@@ -241,7 +222,8 @@
    "label": "Draft Bank Posting",
    "options": "Journal Entry",
    "allow_on_submit": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 0
   },
   {
    "fieldname": "col_d",
@@ -269,22 +251,6 @@
    "hidden": 1,
    "allow_on_submit": 1,
    "read_only": 1
-  },
-  {
-   "fieldname": "slip_rejected_reason",
-   "fieldtype": "Small Text",
-   "label": "Slip Rejected - Reason",
-   "read_only": 1,
-   "allow_on_submit": 1,
-   "depends_on": "slip_rejected_reason"
-  },
-  {
-   "fieldname": "slip_resubmit_by",
-   "fieldtype": "Date",
-   "label": "New Slip Due By",
-   "read_only": 1,
-   "allow_on_submit": 1,
-   "depends_on": "slip_resubmit_by"
   },
   {
    "fieldname": "amended_from",

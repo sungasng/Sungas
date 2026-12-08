@@ -682,8 +682,11 @@ A **Draft** POS Invoice posts nothing — no sale, stock or money — and the ti
 
 ### 12.10 Reconciliation: Rev 8 decisions (patch 0072)
 
-- **Cash deposit agent:** Cash Lodgement > *Lodged Through* = Cash deposit agent requires the agent's name, phone and deposit reference (no fee field). Lodging less than the cash due is alerted as a **SHORTAGE**.
-- **Deposit slip:** up to 5 MB (else "Retake the photo"); larger than 1600 px is reduced. Finance presses **Reject slip** (status *Slip Rejected*); the Plant Manager presses **Attach new slip** within 1 working day, else the Heads are alerted.
+- **Cash handover (patch 0073):** each till close (shop, LMD rider, field officer) creates a *Cash Handover* (Sungas Cash Lodgement). The Plant Manager counts the cash handed to him, enters **Cash Received** and submits: the cash moves from the till to cash held. A shortfall is alerted as a **handover SHORTAGE** against the cashier (Heads, Plant Manager, cashier).
+- **Bank Deposit (patch 0073):** the Plant Manager banks the cash he holds with one *Sungas Bank Deposit* -> **Get cash not yet banked** (any number of handovers and days). He may hold back up to **₦50,000** (Close Policy *Most Cash a Plant May Hold Back*) with a reason; Finance and the Heads are told, it shows in the 08:00 briefing and is carried into the next deposit. Finance matches the draft bank posting to the statement and submits it -> the deposit and its handovers show *Banked*.
+- **Cash deposit agent:** on the Bank Deposit, *Lodged Through* = Cash deposit agent requires the agent's name, phone and deposit reference (no fee field).
+- **Deposit slip:** on the Bank Deposit, up to 5 MB (else "Retake the photo"); larger than 1600 px is reduced. Finance presses **Reject slip** (status *Slip Rejected*); the Plant Manager presses **Attach new slip** within 1 working day, else the Heads are alerted.
+- **Deadlines:** a handover not confirmed by the next working day reminds the Plant Manager; cash received but not banked: reminder after 1 working day, Heads after 2.
 - **Cashier unavailable / refused to sign:** after 48 hours the Plant Manager, his deputy or the Treasury desk records it, with a witness; the lock (any till) lifts.
 - **Cancellation requests:** pending past 2 hours (07:00-21:00) -> deputy + Head of Finance; shown on the till close (no block); POS terminal / transfer receipts need the reversal or refund reference to approve; weekly report by cashier on the review day.
 - **Low tank:** trading-day average (sales, no supply received), last 14 checks; alert on the change from above to below the reorder level.
