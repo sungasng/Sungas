@@ -135,6 +135,9 @@ permission_query_conditions = {
     "Weekly Engagement Plan": "sungas.engagement.plan_query",
     # Patch 0045: a cashier sees only her own variance investigations.
     "POS Variance Investigation": "sungas.overrides.pvi_rules.pvi_query",
+    # Patch 0071: a plant manager sees only variance cases of her own plant.
+    "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_query",
+    "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_query",
 }
 
 has_permission = {
@@ -143,6 +146,8 @@ has_permission = {
     "POS Invoice": "sungas.overrides.outlet_scope.pos_invoice_has_perm",
     "Weekly Engagement Plan": "sungas.engagement.plan_has_permission",
     "POS Variance Investigation": "sungas.overrides.pvi_rules.pvi_has_permission",
+    "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_has_permission",
+    "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_has_permission",
 }
 
 # (commented stub below kept intentionally for reference)

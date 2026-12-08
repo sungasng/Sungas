@@ -28,6 +28,8 @@
 |---|---|---|
 | posa-0049 | LMD till receipt keeps the price the customer paid (tier price of the pricing plant between quote and payment); fields lmd_price_territory / lmd_priced_from / lmd_priced_to / lmd_paid_rate | ✅ On GitHub + live |
 | 0070 | Draft POS Invoices deletable by System Manager, LPG Head of Finance, Accounts Manager, LPG Plant Manager; manual §12.7 / §12.8; Operations Manual v1.2.2 Part L | ⏳ Awaiting push + deploy (permission already live) |
+| 0071 | Variance cases (Inter-Outlet, Transit Loss): a Plant Manager sees only her plant's, plus cases assigned to or raised by her; manual §12.9 | ⏳ Awaiting push + deploy |
+| posa-0050 / posa-0051 | Till belongs to the user (login refresh, unassigned till refused) · closed shift goes to the POS Awesome page, shift closed elsewhere detected | 0050 ✅ Live (8 Dec) · 0051 ⏳ Awaiting push + deploy |
 
 | Item | Status |
 |---|---|

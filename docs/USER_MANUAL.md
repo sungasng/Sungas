@@ -674,6 +674,10 @@ A **Draft** POS Invoice posts nothing — no sale, stock or money — and the ti
 
 **Who can delete drafts:** System Manager, LPG Head of Finance, Accounts Manager, LPG Plant Manager (patch 0070). ERPNext never deletes a submitted invoice — cancel it first (System Manager / Administrator). Before deleting a counter draft, the store confirms whether the customer paid; if so, complete the sale instead.
 
+### 12.9 Variance cases: a Plant Manager sees only her plant's (patch 0071)
+
+**Inter-Outlet Variance Case:** a Plant Manager sees a case when her plant is the source or the destination. **Transit Loss Variance Case:** when her plant is the destination. Cases assigned to her or raised by her stay visible. Heads of Operations, Finance and Sales, Accounts Manager, Stock Manager, COO, Internal Control and System Manager see all cases. The *Variance Cases* count on **Sungas My Plant** follows the same rule.
+
 ---
 
 ## 13. Known Gaps vs. Full Spec (Build Roadmap)
