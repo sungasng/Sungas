@@ -220,9 +220,11 @@ def before_submit_lodgement(doc):
 
 
 def _je(doc, lines, remark, submit):
+    # A handover has no teller number; ERPNext refuses a reference date without a reference number.
+    ref = (doc.get("teller_no") or "").strip()
     je = frappe.get_doc({"doctype": "Journal Entry", "voucher_type": "Bank Entry" if not submit else "Journal Entry",
-                         "company": doc.company, "posting_date": doc.lodgement_date, "cheque_no": doc.teller_no,
-                         "cheque_date": doc.lodgement_date, "user_remark": remark, "accounts": lines})
+                         "company": doc.company, "posting_date": doc.lodgement_date, "cheque_no": ref or None,
+                         "cheque_date": doc.lodgement_date if ref else None, "user_remark": remark, "accounts": lines})
     je.flags.ignore_permissions = True
     je.insert()
     if submit:
