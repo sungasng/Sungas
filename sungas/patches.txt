@@ -9,3 +9,4 @@ sungas.patches.v2.delete_closing_approval_workflow
 sungas.patches.v1.pos_invoice_draft_delete
 sungas.patches.v2.cash_handover_statuses
 sungas.patches.v2.rev8_policy_defaults
+sungas.patches.v2.remove_unused_policy_fields

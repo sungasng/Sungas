@@ -28,9 +28,7 @@
   "column_break_git_1",
   "git_reviewer_role",
   "section_pr_receiving",
-  "hoi_cost_center",
-  "column_break_pr_1",
-  "pr_variance_threshold_pct"
+  "hoi_cost_center"
  ],
  "fields": [
   {
@@ -188,17 +186,6 @@
    "fieldtype": "Link",
    "label": "HO Procurement Cost Center",
    "options": "Cost Center"
-  },
-  {
-   "fieldname": "column_break_pr_1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "5",
-   "description": "Purchase Receipt qty/rate variance vs its Purchase Order (%). At or above this threshold, on_submit fires an in-app ToDo to the reviewer role for post-submit review. Leave 0 to DISABLE variance flagging.",
-   "fieldname": "pr_variance_threshold_pct",
-   "fieldtype": "Float",
-   "label": "PR Variance Threshold (%)"
   }
  ],
  "index_web_pages_for_search": 1,

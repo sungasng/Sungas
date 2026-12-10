@@ -2,7 +2,7 @@
 
 Every Sungas policy screen, each setting with its **current value on the live site**, what it does and who may change it. Values were read from the live site when this manual was built; check the screen itself before relying on a value. Changing a policy takes effect immediately for new documents.
 
-Each row says what the setting does at the plant, which process it drives (with the manual section) and who it affects. **Not in use** means nothing in the system reads the setting today: changing it has no effect until a patch uses it.
+Each row says what the setting does at the plant, which process it drives (with the manual section) and who it affects. 21 settings that nothing in the system read were removed from the policy screens in patch 0076 (December 2026); they are listed at the end of this Part.
 
 ### H.0 Which settings control each process
 
@@ -34,15 +34,12 @@ Month-end close gates: what must be clean before a period can be closed and how 
 | Critical Threshold (Shortage Absolute, NGN) | NGN 100,000.00 | A shortage of this much or more: the Variance Case also needs the Head of Finance after the Head of Operations. | Variance Case (J.7) | Head of Finance |
 | Critical Threshold (Percent of Expected) | 2% | Same, as % of expected (with the same minimum-expected floor). | Variance Case (J.7) | Head of Finance |
 | Critical Threshold (Overage Absolute, NGN) | NGN 50,000.00 | An overage of this much or more also goes to the Head of Finance. | Variance Case (J.7) | Head of Finance |
-| Require COO Sign-off on Critical Variance | Off | **Not in use** -- not read today (only named in an e-mail text). Critical cases stop at the Head of Finance; switching this on does not add the COO. | Variance Case (J.7) | COO |
 | Overage Warn Threshold (Absolute, NGN) | NGN 5,000.00 | An overage of this much or more: the cashier must type a reason. | Till close (J.6) | Cashier |
 | Overage Block Threshold (Absolute, NGN) | NGN 50,000.00 | An overage of this much or more: a Variance Case opens. | Till close (J.6) -> Variance Case (J.7) | Cashier, Plant Manager, Head of Operations |
 | Require Remarks When Variance Exceeds Warn Threshold | On | On = the reason at the warn level is compulsory. Off = optional. | Till close (J.6) | Cashier |
 | Cashier Recovery Account (Shortage) | 2608 - Cash Suspense - Cashier Recovery - SCL | Case outcome 'Charge the cashier' posts here -- the cashier owes this amount. | Variance Case (J.7) | Cashier, Finance |
 | Overage Suspense Account | 6224 - Cash Overage Suspense - SCL | Case outcome 'Keep as overage' posts here. | Variance Case (J.7) | Finance |
 | Shortage Write-Off Account | 9246 - Cash Shortage - Written Off - SCL | Case outcome 'Write off' (note required) posts here as an expense. | Variance Case (J.7) | Finance |
-| Overage Time-Barred Income Account | 7205 - Cash Overage - Time-Barred Income - SCL | **Not in use** -- not read today -- no job yet moves old overages to income. | Variance Case (J.7) | Finance |
-| Days Before Overage is Time-Barred | 30 | **Not in use** -- not read today (goes with the account above). | Variance Case (J.7) | Finance |
 | Primary Approver Role | Accounts Manager | Only users with this role (or the secondary role) are offered in the 'Variance Approved By' box on the close form. The Variance Case itself uses fixed roles (Plant Manager, LPG Head of Operations, LPG Head of Finance). | Till close (J.6) | Approvers |
 | Secondary Approver Role | LPG Head of Operations | Second role offered in 'Variance Approved By' (see above). | Till close (J.6) | Approvers |
 | IT Variance Suspense Account | 2609 - Stock Variance In Transit Recovery - SCL | A plant receives an inter-outlet transfer short above the Transit Variance Threshold: the missing value is parked here until the Inter-Outlet Variance Case is resolved. | Inter-outlet transfer + IOVC (Part A) | Plant Managers, Head of Operations |
@@ -50,7 +47,6 @@ Month-end close gates: what must be clean before a period can be closed and how 
 | IT Variance Employee Recoverable Account | 2610 - Staff Variance Recovery - SCL | IOVC or Transit Loss Case resolved as 'recover from staff': the named employee owes this. | Inter-outlet transfer + IOVC (Part A); Transit Loss Case (Part A) | Staff, HR, Finance |
 | Transit-Loss Suspense Account | 1609 - GIT - Transit Loss - SCL | A supplier delivery arrives short at the plant: the missing value moves here and a Transit Loss Case opens. | Transit Loss Case (Part A) | Plant Manager, Head of Operations |
 | Transit-Loss Write-off Account | 8600 - COS - Transit Loss (LPG) - SCL | Transit Loss Case resolved as Written Off posts here. | Transit Loss Case (Part A) | Head of Operations, Finance |
-| Max Open Shift Age (Hours) Before Stale | 48 | **Not in use** -- not read today. Open-till alerts use L1 / L2 / L3 below. | Open till alerts (J.6) | - |
 | Waiting for Cashier | 4 | The cashier has this many hours to give their statement on a Variance Case; then the cashier is reminded and the Plant Manager alerted. | Variance Case (J.7) | Cashier, Plant Manager |
 | Waiting for Plant Manager | 24 | The Plant Manager has this many hours for the finding and outcome; then the Head of Operations is alerted. | Variance Case (J.7) | Plant Manager, Head of Operations |
 | Waiting for Head of Operations | 24 | The Head of Operations has this many hours to approve; then the Head of Finance is alerted. | Variance Case (J.7) | Head of Operations, Head of Finance |
@@ -62,9 +58,6 @@ Month-end close gates: what must be clean before a period can be closed and how 
 | L1 — Outlet Manager Threshold (hours) | 24 | Shift still open after this many hours: email to the Plant Manager. | Open till alerts (J.6) | Plant Manager |
 | L2 — HOD Operations Threshold (hours) | 48 | ... after this many hours: Head of Operations added. | Open till alerts (J.6) | Head of Operations |
 | L3 — HOD Finance Threshold (hours) | 168 | ... after this many hours: Head of Finance added. | Open till alerts (J.6) | Head of Finance |
-| Enable Variance Approval SLA Escalation | On | **Not in use** -- belonged to the old close approval (removed in 0053). The Variance Case time limits above replace it. | Variance Case (J.7) | - |
-| L1 — SLA Warning (hours) | 48 | **Not in use** -- see above. | Variance Case (J.7) | - |
-| L2 — SLA Breach (hours) | 72 | **Not in use** -- see above. | Variance Case (J.7) | - |
 | Cash Variance Pending Account (provisional suspense) | 2611 - Cash Variance Pending - SCL | At a Block or Critical close each payment type's difference is held here (cashier as party) until the Variance Case closes with one clearing entry. | Till close (J.6) -> Variance Case (J.7) | Finance |
 | Weekly Finance Review Day | Monday | Day the weekly report of receipt cancellations by cashier goes to Finance (bank-matching exceptions will be added when R2 is built). | Receipt cancellations (M.4) | Finance, Heads |
 | Finance Response Time for Cancellation Requests (Hours) | 0.5 | A cancellation request not answered by Finance in this many hours (checked 07:00-21:00) goes to the deputy and the Head of Finance. BA Rev 8 decision: 2 h. | Receipt cancellations (M.4) | Finance desk, deputy, Head of Finance |
@@ -97,7 +90,6 @@ Purchase approval ladder: value thresholds for each approver and emergency rules
 | GIT Stale Threshold (Hours) | 72 | A supplier delivery still sitting in Goods in Transit (draft move to the plant not submitted) after this many hours opens a review task. 0 = off. | Supplier receipt / GIT (Part A) | Plant Manager, reviewer below |
 | GIT Ageing Reviewer Role | LPG Head of Operations | Who gets that review task. | Supplier receipt / GIT (Part A) | Head of Operations |
 | HO Procurement Cost Center | 70003 - Procurement - SCL | Cost centre put on supplier receipts into GIT and on the automatic move to the plant. | Supplier receipt / GIT (Part A) | Finance |
-| PR Variance Threshold (%) | 5 | **Not in use** -- not read today -- a supplier receipt that differs from its PO is not flagged by this %. Short deliveries are caught at the plant by the Transit Loss Case. | Supplier receipt / GIT (Part A) | - |
 
 ### H.3 Sungas Pricing Policy
 
@@ -109,16 +101,7 @@ Price governance: master switch, change-request rules, bulk-upload limits and be
 |---|---|---|---|---|
 | Pricing Policy Enabled | On | Master switch. Off = the till stops applying the approved tier price (LPG sells at the price-list rate) and the new-item price gate is off. The till zero-price block (H.7) stays on regardless. Keep On. | Price changes (Part B); Make a sale (J.3) | Cashiers, Pricing, Stock |
 | Flag-threshold (% change vs current rate) | 15% | Bulk Price Upload: a row whose new price differs from the current price by more than this % is marked Flagged and cannot go for approval without a written justification. The Head of Finance approves or rejects. | Price changes (Part B) | Pricing, Head of Finance |
-| Block-threshold (% change vs current rate) | 30% | **Not in use** -- kept on the screen by design but no longer used -- there is no second approval level above the Head of Finance. | Price changes (Part B) | - |
-| Require Consultation Record on every bulk upload | On | **Not in use** -- the consultation requirement was removed by decision (Pricing-B, Feb 2026); switching it on demands nothing. | Price changes (Part B) | - |
 | Block Item enablement until an approved tier row exists | On | On = an item cannot be switched on until an approved price tier exists for it (no unpriced items at the till). | Price changes (Part B); Stock available now (Part K) | Stock / Item master, Pricing |
-| Minimum acceptable margin % | 5% | **Not in use** -- not read today (margin check not built). | Price changes (Part B) | - |
-| Maximum acceptable margin % | 60% | **Not in use** -- not read today (margin check not built). | Price changes (Part B) | - |
-| Enable daily Margin Band Exception cron (P-9) | Off | **Not in use** -- the daily margin check is not built. | Price changes (Part B) | - |
-| LPG PCR SLA (minutes during trading hours) | 30 | **Not in use** -- not read today -- pending price change requests are not escalated by time. | Price changes (Part B) | - |
-| Trading hours start (WAT) | 13:50:32.949141 | **Not in use** -- not read today. The value on screen is wrong (a time stamp, not a trading hour) -- correct it before it is used. | Price changes (Part B) | - |
-| Trading hours end (WAT) | 13:50:32.949383 | **Not in use** -- not read today. Same wrong value as above. | Price changes (Part B) | - |
-| Expected captures per day for LPG market price | 4 | **Not in use** -- not read today (no pricing KPI report uses it). | Price changes (Part B) | - |
 
 ### H.4 Sungas Logistics Costing Policy
 
@@ -181,8 +164,6 @@ General app settings (delivery stop types).
 
 | Setting | Live value | What it does at the plant | Process (manual section) | Who it affects |
 |---|---|---|---|---|
-| Default Pick Up Item | *(not set)* | **Not in use** -- not read today. | - | - |
-| Default Pick Up Item Name | *(not set)* | **Not in use** -- not read today. | - | - |
 
 **Delivery Stop Type** (0 row(s)) -- When a Delivery Trip is made from a Delivery Note or Sales Order, each stop gets the stop type listed here for that document type. No rows today = stops get no type. Process: Delivery Trips (ERPNext).
 
@@ -199,8 +180,6 @@ Approval and automation thresholds stored on the Company record. **Who may chang
 | Emergency Override Cap /PM /month | 3 | How many emergency requests a Plant Manager may self-approve per month (each needs a reason and Head of Operations sign-off within 24 h). | Plant stock requests + loading schedule (Part A, Stage 4) | Plant Managers, Head of Operations |
 | Preliminary Cutoff Hour | 15 | Approved requests before this hour go on today's loading schedule; after it, tomorrow's. | Plant stock requests + loading schedule (Part A, Stage 4) | Plant Managers, Logistics |
 | Hard Lock Hour | 17 | Hour the loading schedule locks. | Plant stock requests + loading schedule (Part A, Stage 4) | Logistics |
-| Truck Roll Hour (FIXED) | 20 | **Not in use** -- not read today. | Plant stock requests + loading schedule (Part A, Stage 4) | - |
-| Escalation After (min) | 30 | **Not in use** -- not read today. | Plant stock requests + loading schedule (Part A, Stage 4) | - |
 | Auto Create Referral For New Customers | Off | On = POS Awesome creates a referral code for each new customer. | POS Awesome customers (Part C) | Cashiers |
 | Final Customer Offer | *(not set)* | Offer given to the customer who was referred (POS Awesome referral). | POS Awesome customers (Part C) | Cashiers |
 | Primary Customer Offer | *(not set)* | Offer given to the customer who referred. | POS Awesome customers (Part C) | Cashiers |
@@ -222,3 +201,31 @@ These are not on a settings screen; changing them needs a patch.
 | Morning briefing | 07:00 Africa/Lagos daily | Managers get a bell + email: approvals, tasks, Yesterday / MTD / same days last month / YTD sales and losses, items in stock with no price. | Code change; untick per user with 'No morning briefing' |
 | Losses % of sales alert | 2% (red) | Plants at or above 2% losses-to-sales show red in the briefing; losses with no sales are always red. | Code change only |
 | Briefing recipients | HoO, HoF, Plant Mgr, Purchase Mgr, Accounts Mgr, Stock Mgr, COO | Plant managers see their own plant; everyone else sees every plant plus the company total. | Code change only |
+
+### H.8 Settings removed in patch 0076
+
+Nothing in the system read these settings, so changing them had no effect. They were removed so nobody relies on them. Bringing one back means building the check it describes.
+
+| Screen | Setting removed |
+|---|---|
+| Company | Truck Roll Hour (FIXED) |
+| Company | Escalation After (min) |
+| Sungas Close Policy | Require COO Sign-off on Critical Variance |
+| Sungas Close Policy | Overage Time-Barred Income Account |
+| Sungas Close Policy | Days Before Overage is Time-Barred |
+| Sungas Close Policy | Max Open Shift Age (Hours) Before Stale |
+| Sungas Close Policy | Enable Variance Approval SLA Escalation |
+| Sungas Close Policy | L1 — SLA Warning (hours) |
+| Sungas Close Policy | L2 — SLA Breach (hours) |
+| Sungas Procurement Policy | PR Variance Threshold (%) |
+| Sungas Pricing Policy | Block-threshold (% change vs current rate) |
+| Sungas Pricing Policy | Require Consultation Record on every bulk upload |
+| Sungas Pricing Policy | Minimum acceptable margin % |
+| Sungas Pricing Policy | Maximum acceptable margin % |
+| Sungas Pricing Policy | Enable daily Margin Band Exception cron (P-9) |
+| Sungas Pricing Policy | LPG PCR SLA (minutes during trading hours) |
+| Sungas Pricing Policy | Trading hours start (WAT) |
+| Sungas Pricing Policy | Trading hours end (WAT) |
+| Sungas Pricing Policy | Expected captures per day for LPG market price |
+| Sungas Settings | Default Pick Up Item |
+| Sungas Settings | Default Pick Up Item Name |

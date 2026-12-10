@@ -144,9 +144,7 @@ def _render(doc) -> tuple[str, str]:
       </p>
 
       <p style="font-size:12px; color:#6b7280; margin:24px 0 0 0;">
-        The official approval chain ends with the Head of Finance. To make
-        the COO an explicit workflow approver instead, enable
-        <em>require_coo_on_critical</em> on Sungas Close Policy.
+        The official approval chain ends with the Head of Finance.
       </p>
     </div>
     """.strip()

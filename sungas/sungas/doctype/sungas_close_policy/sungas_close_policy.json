@@ -26,13 +26,9 @@
   "overage_suspense_account",
   "column_break_acc",
   "shortage_writeoff_account",
-  "overage_income_account",
-  "stale_overage_days",
   "approval_section",
   "approver_role_primary",
   "approver_role_secondary",
-  "column_break_app",
-  "max_shift_age_hours",
   "rev8_section",
   "weekly_review_day",
   "cancel_response_hours",
@@ -169,19 +165,6 @@
    "description": "Expense account when shortage is approved for write-off. Default 9246."
   },
   {
-   "fieldname": "overage_income_account",
-   "fieldtype": "Link",
-   "label": "Overage Time-Barred Income Account",
-   "options": "Account",
-   "description": "Income account when stale overage is recognised. Default 7205."
-  },
-  {
-   "fieldname": "stale_overage_days",
-   "fieldtype": "Int",
-   "label": "Days Before Overage is Time-Barred",
-   "default": "30"
-  },
-  {
    "fieldname": "approval_section",
    "fieldtype": "Section Break",
    "label": "Approval Workflow"
@@ -200,17 +183,6 @@
    "label": "Secondary Approver Role",
    "options": "Role",
    "description": "Optional second role that can also approve. Set this to 'LPG Head of Operations' after install."
-  },
-  {
-   "fieldname": "column_break_app",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "max_shift_age_hours",
-   "fieldtype": "Int",
-   "label": "Max Open Shift Age (Hours) Before Stale",
-   "default": "24",
-   "description": "POS shifts open longer than this are flagged by the stale-shift watchdog."
   },
   {
    "fieldname": "rev8_section",

@@ -128,11 +128,9 @@ REQUIRED_ROLES = (
 
 REQUIRED_COMPANY_FIELDS = (
     "auto_approve_bulk_kg",
-    "escalation_after_minutes",
     "emergency_override_monthly_cap_per_pm",
     "cutoff_preliminary_hour",
     "cutoff_hard_hour",
-    "truck_roll_hour",
     "transit_variance_threshold_pct",
 )
 

@@ -6,29 +6,9 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "default_pick_up_item",
-  "default_pick_up_item_name",
-  "column_break_vkisv",
   "delivery_stop_type"
  ],
  "fields": [
-  {
-   "fieldname": "default_pick_up_item",
-   "fieldtype": "Link",
-   "label": "Default Pick Up Item",
-   "options": "Item"
-  },
-  {
-   "fetch_from": "default_pick_up_item.item_name",
-   "fieldname": "default_pick_up_item_name",
-   "fieldtype": "Data",
-   "label": "Default Pick Up Item Name",
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_vkisv",
-   "fieldtype": "Column Break"
-  },
   {
    "fieldname": "delivery_stop_type",
    "fieldtype": "Table",

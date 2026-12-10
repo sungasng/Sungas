@@ -406,7 +406,7 @@ def install():
 
     try:
         fields = [{"fieldname": "case_sla_section", "fieldtype": "Section Break", "label": "Variance Case Time Limits (hours)",
-                   "insert_after": "max_shift_age_hours"}]
+                   "insert_after": "cash_variance_pending_account"}]
         prev = "case_sla_section"
         for status, (fn, default) in SLA_FIELDS.items():
             fields.append({"fieldname": fn, "fieldtype": "Float", "label": status, "default": str(default),

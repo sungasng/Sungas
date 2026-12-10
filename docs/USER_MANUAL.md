@@ -298,7 +298,6 @@ Draft → Pending Plant Manager → Pending HOD Operations → [Pending HOD Fina
 
 - **Block (Hard)** variance routes: Plant Manager → HOD Operations → Approved
 - **Critical** variance routes: Plant Manager → HOD Operations → HOD Finance → Approved
-- **Critical + `require_coo_on_critical` flag ON**: Plant Manager → HOD Operations → HOD Finance → COO → Approved
 
 Every state stamps a signature audit row (`plant_manager_signed_by`/`signed_on`, `hod_ops_signed_by`/`signed_on`, etc.) — visible in the **Variance Approval Workflow** section of the form (collapsible, permlevel 1 — read-only for cashiers).
 
