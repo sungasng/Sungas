@@ -15,7 +15,7 @@ Each row says what the setting does at the plant, which process it drives (with 
 | Missing daily stock check | M.6 | Close Policy: Missing Stock Check Cases From, Missing Stock Check: Hours Before Head of Operations. |
 | Plant readings and daily stock check | Part N | Close Policy: Tolerance (kg per plant per day), or % of kg dispensed; Missing Stock Check settings. |
 | Supplier receipts, inter-outlet transfers and their cases | Part A | Company: Transit Variance Threshold %, Auto-Approve Bulk, Emergency Override Cap, cutoff hours. Close Policy: IT Variance and Transit-Loss accounts. Procurement Policy: PO ladder, GIT Stale Threshold. |
-| Prices | Part B | Pricing Policy: master switch, new-item price gate. Fixed rules H.7 (zero-price block, approved price routes). |
+| Prices | Part B | Pricing Policy: master switch (tier price at the till), Flag-threshold % on bulk uploads, new-item price gate. Fixed rules H.7 (zero-price block, approved price routes). |
 | Trip costing | Part D | Logistics Costing Policy: master switch, settlement before close, accounts, route rates. |
 
 ### H.1 Sungas Close Policy
@@ -34,7 +34,7 @@ Month-end close gates: what must be clean before a period can be closed and how 
 | Critical Threshold (Shortage Absolute, NGN) | NGN 100,000.00 | A shortage of this much or more: the Variance Case also needs the Head of Finance after the Head of Operations. | Variance Case (J.7) | Head of Finance |
 | Critical Threshold (Percent of Expected) | 2% | Same, as % of expected (with the same minimum-expected floor). | Variance Case (J.7) | Head of Finance |
 | Critical Threshold (Overage Absolute, NGN) | NGN 50,000.00 | An overage of this much or more also goes to the Head of Finance. | Variance Case (J.7) | Head of Finance |
-| Require COO Sign-off on Critical Variance | Off | **Not in use** -- not read today. Critical cases stop at the Head of Finance; switching this on does not add the COO. | Variance Case (J.7) | COO |
+| Require COO Sign-off on Critical Variance | Off | **Not in use** -- not read today (only named in an e-mail text). Critical cases stop at the Head of Finance; switching this on does not add the COO. | Variance Case (J.7) | COO |
 | Overage Warn Threshold (Absolute, NGN) | NGN 5,000.00 | An overage of this much or more: the cashier must type a reason. | Till close (J.6) | Cashier |
 | Overage Block Threshold (Absolute, NGN) | NGN 50,000.00 | An overage of this much or more: a Variance Case opens. | Till close (J.6) -> Variance Case (J.7) | Cashier, Plant Manager, Head of Operations |
 | Require Remarks When Variance Exceeds Warn Threshold | On | On = the reason at the warn level is compulsory. Off = optional. | Till close (J.6) | Cashier |
@@ -107,10 +107,10 @@ Price governance: master switch, change-request rules, bulk-upload limits and be
 
 | Setting | Live value | What it does at the plant | Process (manual section) | Who it affects |
 |---|---|---|---|---|
-| Pricing Policy Enabled | On | Master switch for the new-item price gate below. The zero-price block and the price lock (H.7) stay on regardless. | Price changes (Part B) | Pricing, Stock |
-| Flag-threshold (% change vs current rate) | 15% | **Not in use** -- not read today -- bulk uploads are not flagged by % change; every upload follows its normal approval. | Price changes (Part B) | - |
-| Block-threshold (% change vs current rate) | 30% | **Not in use** -- not read today (see above). | Price changes (Part B) | - |
-| Require Consultation Record on every bulk upload | On | **Not in use** -- not read today -- no consultation rows are demanded. | Price changes (Part B) | - |
+| Pricing Policy Enabled | On | Master switch. Off = the till stops applying the approved tier price (LPG sells at the price-list rate) and the new-item price gate is off. The till zero-price block (H.7) stays on regardless. Keep On. | Price changes (Part B); Make a sale (J.3) | Cashiers, Pricing, Stock |
+| Flag-threshold (% change vs current rate) | 15% | Bulk Price Upload: a row whose new price differs from the current price by more than this % is marked Flagged and cannot go for approval without a written justification. The Head of Finance approves or rejects. | Price changes (Part B) | Pricing, Head of Finance |
+| Block-threshold (% change vs current rate) | 30% | **Not in use** -- kept on the screen by design but no longer used -- there is no second approval level above the Head of Finance. | Price changes (Part B) | - |
+| Require Consultation Record on every bulk upload | On | **Not in use** -- the consultation requirement was removed by decision (Pricing-B, Feb 2026); switching it on demands nothing. | Price changes (Part B) | - |
 | Block Item enablement until an approved tier row exists | On | On = an item cannot be switched on until an approved price tier exists for it (no unpriced items at the till). | Price changes (Part B); Stock available now (Part K) | Stock / Item master, Pricing |
 | Minimum acceptable margin % | 5% | **Not in use** -- not read today (margin check not built). | Price changes (Part B) | - |
 | Maximum acceptable margin % | 60% | **Not in use** -- not read today (margin check not built). | Price changes (Part B) | - |
@@ -184,7 +184,7 @@ General app settings (delivery stop types).
 | Default Pick Up Item | *(not set)* | **Not in use** -- not read today. | - | - |
 | Default Pick Up Item Name | *(not set)* | **Not in use** -- not read today. | - | - |
 
-**Delivery Stop Type** (0 row(s)) -- OFF: not read today. Process: -.
+**Delivery Stop Type** (0 row(s)) -- When a Delivery Trip is made from a Delivery Note or Sales Order, each stop gets the stop type listed here for that document type. No rows today = stops get no type. Process: Delivery Trips (ERPNext).
 
 *(no rows yet)*
 
