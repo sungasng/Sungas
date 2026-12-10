@@ -8,3 +8,4 @@ sungas.patches.v2.phase1_clear_inflight_closes
 sungas.patches.v2.delete_closing_approval_workflow
 sungas.patches.v1.pos_invoice_draft_delete
 sungas.patches.v2.cash_handover_statuses
+sungas.patches.v2.rev8_policy_defaults
