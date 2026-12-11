@@ -14,7 +14,7 @@ def _row(what, doctype, name, status, since, detail=""):
 
 
 def _workflow(user):
-    from frappe.model.workflow import get_transitions
+    from frappe.model.workflow import get_workflow_name
 
     roles = set(frappe.get_roles(user))
     out = []
@@ -23,15 +23,18 @@ def _workflow(user):
         allowed = set(frappe.get_all("Workflow Action Permitted Role", filters={"parent": wa.name}, pluck="role"))
         if not allowed & roles or not frappe.db.exists(wa.reference_doctype, wa.reference_name):
             continue
-        doc = frappe.get_doc(wa.reference_doctype, wa.reference_name)
-        if doc.get("workflow_state") != wa.workflow_state or not frappe.has_permission(doc.doctype, "write", doc, user):
+        wf = get_workflow_name(wa.reference_doctype)
+        state_field = frappe.db.get_value("Workflow", wf, "workflow_state_field") or "workflow_state"
+        if frappe.db.get_value(wa.reference_doctype, wa.reference_name, state_field) != wa.workflow_state:
             continue
-        try:
-            actions = sorted({t.action for t in get_transitions(doc)})
-        except Exception:
+        if not frappe.has_permission(wa.reference_doctype, "write", wa.reference_name, user):
             continue
+        # by role, not by session user, so the 07:00 briefing can work out who holds each item
+        actions = sorted(set(frappe.get_all("Workflow Transition", filters={
+            "parent": wf, "state": wa.workflow_state, "allowed": ["in", list(roles)]}, pluck="action")))
         if actions:
-            out.append(_row(doc.doctype, doc.doctype, doc.name, wa.workflow_state, wa.creation, " / ".join(actions)))
+            out.append(_row(wa.reference_doctype, wa.reference_doctype, wa.reference_name, wa.workflow_state,
+                            wa.creation, " / ".join(actions)))
     return out
 
 
@@ -113,6 +116,21 @@ def items_for(user=None) -> list[dict]:
     except Exception:
         frappe.log_error(frappe.get_traceback(), "sungas.approvals._cash")
     return sorted(out, key=lambda r: -(r["hours"] or 0))
+
+
+HEAD_ROLES = ("LPG Head of Operations", "LPG Head of Finance", "LPG Head of Sales", "LPG Head of HR", "COO")
+OVERDUE_HOURS = 24
+
+
+def overdue_map(users) -> dict:
+    """{(doctype, name): row + 'holders'} for items waiting over 24 h, across the given users."""
+    out = {}
+    for u in users:
+        for r in items_for(u):
+            if (r["hours"] or 0) < OVERDUE_HOURS:
+                continue
+            out.setdefault((r["doctype"], r["name"]), {**r, "holders": []})["holders"].append(u)
+    return out
 
 
 @frappe.whitelist()

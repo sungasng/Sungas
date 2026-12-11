@@ -105,6 +105,26 @@ def _tasks_for(user: str) -> list[tuple[str, str, str]]:
              frappe.utils.strip_html(t.description or "")[:120]) for t in rows]
 
 
+def _overdue_section(title, rows, names=None) -> str:
+    """0078b: approvals waiting over 24 h -- with who holds each (Heads / COO) or just the person's own."""
+    if not rows:
+        return ""
+    rows = sorted(rows, key=lambda r: -(r["hours"] or 0))
+    items = "".join(
+        f'<li><a href="{_link(r["doctype"], r["name"])}">{escape_html(r["what"])} {escape_html(r["name"])}</a> - '
+        f'{escape_html(r["status"])}, waiting {r["hours"] / 24:.1f} day(s)'
+        + (f' - with {escape_html(", ".join(names[u] for u in r["holders"]))}' if names else "") + "</li>"
+        for r in rows[:MAX_ROWS * 2])
+    more = f"<p>... and {len(rows) - MAX_ROWS * 2} more (see Waiting for My Approval).</p>" if len(rows) > MAX_ROWS * 2 else ""
+    return f"<h4>{title} ({len(rows)})</h4><ul>{items}</ul>{more}"
+
+
+def _approvers() -> list[str]:
+    return frappe.get_all("User", filters={"enabled": 1, "user_type": "System User",
+                                           "name": ["not in", ["Administrator", "Guest", *SERVICE_ACCOUNTS]]},
+                          pluck="name")
+
+
 def _sent_today(user: str) -> bool:
     return bool(frappe.db.exists("Notification Log", {
         "for_user": user, "subject": ["like", f"{TAG}%"], "creation": [">=", f"{nowdate()} 00:00:00"]}))
@@ -119,14 +139,18 @@ def run() -> dict:
     from sungas.lpg_fill import briefing_section
     from sungas.shift_controls import briefing_section as cash_section
     from sungas.stock_check import briefing_section as stock_section
+    from sungas.approvals import HEAD_ROLES, overdue_map
 
     summary = {"managers": 0, "briefed": 0}
+    overdue = list(overdue_map(_approvers()).values())
+    holders = {u for r in overdue for u in r["holders"]}
+    names = {u: frappe.db.get_value("User", u, "full_name") or u for u in holders}
     acts = _open_actions()
     day = add_days(nowdate(), -1)
     figs = figures(day)
     missing = missing_by_warehouse(nowdate())
     policy_log = section(recent_changes())
-    for user in _managers():
+    for user in list(dict.fromkeys(_managers() + sorted(holders - set(SERVICE_ACCOUNTS)))):
         summary["managers"] += 1
         if _sent_today(user):
             continue
@@ -137,11 +161,15 @@ def run() -> dict:
         group_pending, group_changes = briefing_rows(user, roles, day)
         approvals += group_pending
         unfilled = briefing_section(user, roles, day) + cash_section(user, roles) + stock_section(user, roles)
-        if not approvals and not tasks and not has_figs and not group_changes and not unfilled:
+        mine = [r for r in overdue if user in r["holders"]]
+        late = _overdue_section("Waiting on you over 24 hours", mine)
+        if roles & set(HEAD_ROLES):
+            late += _overdue_section("All approvals waiting over 24 hours, and who holds them", overdue, names)
+        if not approvals and not tasks and not has_figs and not group_changes and not unfilled and not late:
             continue
         subj = subject(len(approvals), len(tasks))
         body = (f"<p>Good morning. Here is what is waiting for you today.</p>"
-                f"{figline or ''}{unfilled}"
+                f"{late}{figline or ''}{unfilled}"
                 f"{_section('Approvals waiting on you', approvals)}{_section('Your open tasks', tasks)}"
                 f"{_section('Customer group changes yesterday', group_changes)}")
         ring([user], subj, body)

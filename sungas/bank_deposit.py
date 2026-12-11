@@ -122,8 +122,10 @@ def on_cancel(doc):
         frappe.throw(_("The bank posting {0} is already matched and submitted - cancel it first.").format(doc.bank_journal))
     if frappe.db.exists(DEPOSIT, {"name": doc.carried_to or "", "docstatus": 1}):
         frappe.throw(_("The cash held back here is in deposit {0} - cancel that first.").format(doc.carried_to))
-    if doc.bank_journal and frappe.db.exists("Journal Entry", doc.bank_journal):
-        frappe.delete_doc("Journal Entry", doc.bank_journal, ignore_permissions=True)
+    je = doc.bank_journal
+    doc.db_set("bank_journal", None)  # 0079: clear the link first, or the draft journal cannot be deleted
+    if je and frappe.db.exists("Journal Entry", je):
+        frappe.delete_doc("Journal Entry", je, ignore_permissions=True)
     for r in doc.handovers:
         frappe.db.set_value(LODGEMENT, r.handover, {"status": "With Plant Manager", "bank_deposit": None})
     for n in frappe.get_all(DEPOSIT, filters={"carried_to": doc.name}, pluck="name"):
