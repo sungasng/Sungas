@@ -84,7 +84,9 @@ def run() -> dict:
     return summary
 
 
-VOLATILE = {"modified", "creation", "owner", "modified_by", "idx", "lft", "rgt", "docstatus"}
+# 0077: migration_hash / last_synced_on change on every migrate or chart refresh -- not drift.
+VOLATILE = {"modified", "creation", "owner", "modified_by", "idx", "lft", "rgt", "docstatus", "migration_hash",
+            "last_synced_on"}
 CHILD_VOLATILE = VOLATILE | {"doctype", "name", "parent", "parentfield", "parenttype"}
 
 
@@ -138,7 +140,7 @@ def _report(drifted_files: list[str]) -> None:
             "ToDo",
             {
                 "allocated_to": user,
-                "description": ("%" + "FIXTURE DRIFT" + "%"),
+                "description": ("like", "%FIXTURE DRIFT%"),
                 "status": "Open",
             },
         ):

@@ -7,7 +7,7 @@
   "modified": "2026-11-07 11:03:35.752478",
   "name": "LPG Price Change Approval",
   "override_status": 0,
-  "send_email_alert": 0,
+  "send_email_alert": 1,
   "states": [
    {
     "allow_edit": "LPG POS User",
@@ -707,7 +707,7 @@
   "modified": "2026-11-07 11:03:35.860954",
   "name": "LPG Bulk Price Upload Approval",
   "override_status": 0,
-  "send_email_alert": 0,
+  "send_email_alert": 1,
   "states": [
    {
     "allow_edit": "LPG Head of Sales",
