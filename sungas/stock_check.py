@@ -241,7 +241,9 @@ def decide(name: str, approve: int = 1, notes: str = "") -> dict:
 
 # ---------------------------------------------------------------- jobs
 def hourly():
-    """Missing readings: no day-open by 09:00 or no day-close by 22:00 (WAT) -> Plant Manager; overdue cases nudged."""
+    """Missing readings: no day-open by 09:00 or no day-close by 22:00 (WAT) -> Plant Manager; one summary bell
+    per person per kind per day (0078), listing every plant still missing it."""
+    from sungas.overrides.closing_approval_alerts import approvers
     from sungas.utils.bell import ring
 
     now = now_datetime()  # site time (WAT)
@@ -249,18 +251,19 @@ def hourly():
     for kind, hour in (("Day open", 9), ("Day close", 22)):
         if now.hour < hour:
             continue
+        per_user = {}
         for p in frappe.get_all(PS, pluck="name"):
             if frappe.db.exists(PR, {"plant": p, "reading_date": today, "reading_type": kind}):
                 continue
-            subject = f"{p}: no {kind.lower()} reading for {today}"
-            if frappe.db.exists("Notification Log", {"subject": subject}):
-                continue
             prof = frappe.db.get_value("POS Profile", {"warehouse": frappe.db.get_value(PS, p, "warehouse")}, "name")
-            from sungas.overrides.closing_approval_alerts import approvers
-
-            ring(approvers(frappe._dict(pos_profile=prof), "Pending Plant Manager"), subject,
-                 f"<p>The {kind.lower()} plant reading (dispenser totalizers and tanks) for {today} has not been entered.</p>",
-                 PS, p)
+            for u in approvers(frappe._dict(pos_profile=prof), "Pending Plant Manager"):
+                per_user.setdefault(u, []).append(p.replace(" - SCL", ""))
+        subject = f"Missing {kind.lower()} readings for {frappe.utils.formatdate(today)}"
+        for u, plants in per_user.items():
+            if frappe.db.exists("Notification Log", {"for_user": u, "subject": subject}):
+                continue
+            ring([u], subject, f"<p>The {kind.lower()} plant reading (dispenser totalizers and tanks) has not been "
+                               f"entered at: {', '.join(sorted(plants))}.</p>")
     frappe.db.commit()
 
 

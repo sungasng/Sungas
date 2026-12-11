@@ -22,10 +22,12 @@ DECIDE_ALL = {"Accounts Manager", "LPG Head of Finance", "LPG Head of Operations
 BANK_MATCH_DAYS = 3
 
 
-def _ring(users, subject, body, name, doctype=LODGEMENT):
-    from sungas.utils.bell import ring
+def _ring(users, subject, body, name, doctype=LODGEMENT, act=False):
+    from sungas.utils.bell import approval, ring
 
-    ring(list(dict.fromkeys(u for u in users if u)), subject, body, doctype, name)
+    users = list(dict.fromkeys(u for u in users if u))
+    # 0078: act=True -> someone must do something: bell + e-mail + WhatsApp
+    (approval if act else ring)(users, subject, body, doctype, name)
 
 
 def _wa(users, template, variables, ref):
@@ -145,7 +147,7 @@ def _ask_pm(cl, first=False):
     who = frappe.db.get_value("User", cl.cashier, "full_name") or cl.cashier
     _ring([cl.plant_manager], _("Receive {0:,.0f} cash from {1}'s shift ({2})").format(flt(cl.cash_to_lodge), who, plant),
           _("<p>Count the cash {1} hands over and confirm the amount you received on <b>{0}</b>. Then bank it with a "
-            "Bank Deposit (it can cover several handovers).</p>").format(cl.name, escape_html(who)), cl.name)
+            "Bank Deposit (it can cover several handovers).</p>").format(cl.name, escape_html(who)), cl.name, act=True)
     _wa([cl.plant_manager], "sungas_approval_needed", {
         "approver_name": first_name(cl.plant_manager), "doc_label": f"Cash lodgement {cl.name}",
         "summary": f"{plant}: NGN {flt(cl.cash_to_lodge):,.0f} from {who}'s shift of {cl.shift_date}",
@@ -311,7 +313,7 @@ def sweep() -> dict:
         plant = (r.plant or "").replace(" - SCL", "")
         if late >= 1 and (r.escalation or 0) < 1:
             _ring([r.plant_manager], _("Cash handover not confirmed - {0} {1:,.0f}").format(plant, flt(r.cash_to_lodge)),
-                  _("<p>{0}: confirm the cash you received from the shift of {1}.</p>").format(r.name, r.shift_date), r.name)
+                  _("<p>{0}: confirm the cash you received from the shift of {1}.</p>").format(r.name, r.shift_date), r.name, act=True)
             frappe.db.set_value(LODGEMENT, r.name, "escalation", 1, update_modified=False)
             out["reminded"] += 1
     # Patch 0073: cash received but not banked -- due 1 working day after the shift (BA R3).
@@ -322,12 +324,12 @@ def sweep() -> dict:
         if late >= 2 and (r.escalation or 0) < 2:
             _ring(role_users(HEADS) + [r.plant_manager], _("ESCALATED: cash not banked - {0} {1:,.0f}").format(plant, flt(r.lodged_amount)),
                   _("<p>{0}: {1:,.2f} cash from the shift of {2} is still not banked after {3} working days.</p>")
-                  .format(r.name, flt(r.lodged_amount), r.shift_date, late), r.name)
+                  .format(r.name, flt(r.lodged_amount), r.shift_date, late), r.name, act=True)
             frappe.db.set_value(LODGEMENT, r.name, "escalation", 2, update_modified=False)
             out["escalated"] += 1
         elif late >= 1 and (r.escalation or 0) < 1:
             _ring([r.plant_manager], _("Cash not banked yet - {0} {1:,.0f}").format(plant, flt(r.lodged_amount)),
-                  _("<p>{0}: bank the cash from the shift of {1} today with a Bank Deposit.</p>").format(r.name, r.shift_date), r.name)
+                  _("<p>{0}: bank the cash from the shift of {1} today with a Bank Deposit.</p>").format(r.name, r.shift_date), r.name, act=True)
             _wa([r.plant_manager], "sungas_approval_overdue", {
                 "approver_name": first_name(r.plant_manager), "doc_label": f"Cash {r.name} (NGN {flt(r.lodged_amount):,.0f})",
                 "hours": str(late * 24), "waiting_on": "you to bank it", "link": doc_url(LODGEMENT, r.name)}, ref=f"CL:{r.name}:late")

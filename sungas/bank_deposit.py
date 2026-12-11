@@ -16,6 +16,11 @@ from sungas.shift_controls import (BANK_MATCH_DAYS, DECIDE_ALL, FINANCE, HEADS, 
 DEPOSIT = "Sungas Bank Deposit"
 
 
+def _dring(*args, **kw):
+    # 0078: deposit alerts link to the Bank Deposit (they pointed at a Cash Handover of the same name)
+    return _ring(*args, doctype=DEPOSIT, **kw)
+
+
 def _policy(field, default):
     v = frappe.db.get_single_value("Sungas Close Policy", field)
     return default if v in (None, "") else v
@@ -101,12 +106,12 @@ def on_submit(doc):
         frappe.db.set_value(LODGEMENT, r.handover, {"status": "In Deposit", "bank_deposit": doc.name})
     for x in _earlier_held(doc):
         frappe.db.set_value(DEPOSIT, x.name, "carried_to", doc.name, update_modified=False)
-    _ring(role_users(FINANCE), _("Match bank deposit {0}: {1:,.0f} at {2}").format(doc.name, amt, plant),
+    _dring(role_users(FINANCE), _("Match bank deposit {0}: {1:,.0f} at {2}").format(doc.name, amt, plant),
           _("<p>{0} banked {1:,.2f} ({2}, teller {3}, {4}). Match it to the bank statement, then submit the draft bank "
             "posting <b>{5}</b>.</p>").format(escape_html(doc.plant_manager or ""), amt, escape_html(doc.bank_account),
-                                              escape_html(doc.teller_no), doc.deposit_date, j), doc.name)
+                                              escape_html(doc.teller_no), doc.deposit_date, j), doc.name, act=True)
     if flt(doc.held_back) >= 1:
-        _ring(role_users(FINANCE + HEADS), _("Cash held back at {0}: {1:,.0f}").format(plant, flt(doc.held_back)),
+        _dring(role_users(FINANCE + HEADS), _("Cash held back at {0}: {1:,.0f}").format(plant, flt(doc.held_back)),
               _("<p>{0}: of {1:,.2f} cash held, {2:,.2f} was banked and {3:,.2f} is kept at the plant. Reason: {4}</p>")
               .format(doc.name, flt(doc.total_held), amt, flt(doc.held_back), escape_html(doc.held_back_reason or "")),
               doc.name)
@@ -160,9 +165,9 @@ def reject_slip(name: str, reason: str) -> dict:
         due = add_days(due, 1)
         d += due.weekday() < 5
     doc.db_set({"status": "Slip Rejected", "slip_rejected_reason": reason.strip(), "slip_resubmit_by": due, "escalation": 0})
-    _ring([doc.plant_manager], _("Deposit slip rejected - {0}").format(doc.name),
+    _dring([doc.plant_manager], _("Deposit slip rejected - {0}").format(doc.name),
           _("<p>Finance could not accept the slip for {0}: {1}. Attach a clearer photo by {2}.</p>")
-          .format(doc.name, escape_html(reason.strip()), frappe.utils.formatdate(due)), doc.name)
+          .format(doc.name, escape_html(reason.strip()), frappe.utils.formatdate(due)), doc.name, act=True)
     return {"status": "Slip Rejected", "due": str(due)}
 
 
@@ -178,9 +183,9 @@ def resubmit_slip(name: str, deposit_slip: str) -> dict:
     doc.deposit_slip = deposit_slip
     check_slip(doc)
     doc.db_set({"deposit_slip": deposit_slip, "status": "In Transit", "slip_resubmit_by": None})
-    _ring(role_users(FINANCE), _("New deposit slip - {0}").format(doc.name),
+    _dring(role_users(FINANCE), _("New deposit slip - {0}").format(doc.name),
           _("<p>{0} attached a new slip for {1}. Previous reason: {2}</p>").format(
-              escape_html(frappe.session.user), doc.name, escape_html(doc.slip_rejected_reason or "")), doc.name)
+              escape_html(frappe.session.user), doc.name, escape_html(doc.slip_rejected_reason or "")), doc.name, act=True)
     return {"status": "In Transit"}
 
 
@@ -191,7 +196,7 @@ def sweep(today) -> dict:
     for r in frappe.get_all(DEPOSIT, filters={"docstatus": 1, "status": "In Transit", "escalation": ["<", 3],
                                               "deposit_date": ["<=", add_days(today, -BANK_MATCH_DAYS)]},
                             fields=["name", "plant", "bank_journal", "amount_banked", "deposit_date"]):
-        _ring(role_users(FINANCE + ("Internal Control",)),
+        _dring(role_users(FINANCE + ("Internal Control",)),
               _("Bank deposit not matched in {0} days - {1}").format(BANK_MATCH_DAYS, r.name),
               _("<p>{0} ({1}, {2:,.2f}, banked {3}) is still not matched. Check the bank statement and submit {4}, "
                 "or raise it with the Plant Manager.</p>").format(r.name, escape_html(r.plant or ""), flt(r.amount_banked),
@@ -201,9 +206,9 @@ def sweep(today) -> dict:
     for r in frappe.get_all(DEPOSIT, filters={"docstatus": 1, "status": "Slip Rejected", "escalation": 0,
                                               "slip_resubmit_by": ["<", today]},
                             fields=["name", "plant", "plant_manager", "slip_resubmit_by"]):
-        _ring(role_users(HEADS) + [r.plant_manager], _("New deposit slip overdue - {0}").format(r.name),
+        _dring(role_users(HEADS) + [r.plant_manager], _("New deposit slip overdue - {0}").format(r.name),
               _("<p>{0} ({1}): the clearer slip was due by {2}.</p>").format(r.name, escape_html(r.plant or ""),
-                                                                           r.slip_resubmit_by), r.name)
+                                                                           r.slip_resubmit_by), r.name, act=True)
         frappe.db.set_value(DEPOSIT, r.name, "escalation", 1, update_modified=False)
         out["escalated"] += 1
     return out

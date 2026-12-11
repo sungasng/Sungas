@@ -11,3 +11,4 @@ sungas.patches.v2.cash_handover_statuses
 sungas.patches.v2.rev8_policy_defaults
 sungas.patches.v2.remove_unused_policy_fields
 sungas.patches.v2.close_duplicate_drift_todos
+sungas.patches.v2.mark_old_alerts_read

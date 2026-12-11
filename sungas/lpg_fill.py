@@ -230,30 +230,49 @@ def decide(invoice: str, action: str, note: str, days=FILL_DAYS) -> dict:
 def sweep() -> dict:
     today = getdate(nowdate())
     out = {"expired": 0, "escalated": 0}
+    expired, escalated = {}, {}
     for r in frappe.get_all("POS Invoice", filters={"docstatus": 1, "sungas_fill_status": ["in", OPEN],
                                                      "sungas_fill_due": ["<", today]},
                             fields=["name", "pos_profile", "customer_name", "sungas_fill_due", "grand_total"]):
         frappe.db.set_value("POS Invoice", r.name, {"sungas_fill_status": EXPIRED, "sungas_fill_escalation": 1},
                             update_modified=False)
-        wh = plant_of(r)
-        _alert(plant_managers(wh), _("Unfilled receipt expired - {0} ({1})").format(r.name, r.customer_name),
-               _("<p>{0} paid on receipt <b>{1}</b> but the gas was not filled by {2}. "
-                 "Open the receipt and choose <b>Extend fill time</b> or <b>Approve refund</b>.</p>")
-               .format(escape_html(r.customer_name or ""), r.name, frappe.utils.formatdate(r.sungas_fill_due)), r.name)
+        for u in plant_managers(plant_of(r)):
+            expired.setdefault(u, []).append(r)
         out["expired"] += 1
     late = add_days(today, -ESCALATE_DAYS)
     for r in frappe.get_all("POS Invoice", filters={"docstatus": 1, "sungas_fill_status": EXPIRED,
                                                      "sungas_fill_escalation": ["<", 2], "sungas_fill_due": ["<", late]},
                             fields=["name", "pos_profile", "customer_name", "grand_total"]):
         frappe.db.set_value("POS Invoice", r.name, "sungas_fill_escalation", 2, update_modified=False)
-        _alert(role_users(HEAD_ROLES) + plant_managers(plant_of(r)),
-               _("ESCALATED: no decision on unfilled receipt {0}").format(r.name),
-               _("<p>Receipt <b>{0}</b> ({1}, {2:,.0f}) expired over {3} days ago and the Plant Manager has not "
-                 "extended or refunded it.</p>").format(r.name, escape_html(r.customer_name or ""), flt(r.grand_total),
-                                                         ESCALATE_DAYS), r.name)
+        for u in role_users(HEAD_ROLES) + plant_managers(plant_of(r)):
+            escalated.setdefault(u, []).append(r)
         out["escalated"] += 1
+    _summary(expired, escalated, today)
     frappe.db.commit()
     return out
+
+
+def _summary(expired, escalated, today):
+    """0078: one bell per person per night listing the receipts, not one bell per receipt."""
+    from sungas.utils.bell import ring
+
+    def rows(lst):
+        lines = "".join(f"<li>{r.name} - {escape_html(r.customer_name or '')} ({flt(r.grand_total):,.0f}) at "
+                        f"{escape_html((r.pos_profile or '').replace('POS - ', ''))}</li>" for r in lst[:40])
+        more = f"<li>... and {len(lst) - 40} more</li>" if len(lst) > 40 else ""
+        return f"<ul>{lines}{more}</ul>"
+
+    for u in sorted(set(expired) | set(escalated)):
+        exp, esc = expired.get(u, []), escalated.get(u, [])
+        parts = [f"{len(exp)} expired"] if exp else []
+        parts += [f"{len(esc)} escalated (no decision after {ESCALATE_DAYS} days)"] if esc else []
+        body = ""
+        if exp:
+            body += "<p><b>Expired</b> - open each receipt and choose <b>Extend fill time</b> or <b>Approve refund</b>:</p>" + rows(exp)
+        if esc:
+            body += "<p><b>Escalated</b> - the Plant Manager has not extended or refunded:</p>" + rows(esc)
+        body += f"<p><a href=\"{frappe.utils.get_url('/app/query-report/Unfilled LPG Receipts')}\">Open Unfilled LPG Receipts</a></p>"
+        ring([u], f"Unfilled receipts {frappe.utils.formatdate(today)}: " + ", ".join(parts), body)
 
 
 # -- Briefing + reports -----------------------------------------------------------

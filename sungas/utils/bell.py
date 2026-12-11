@@ -52,7 +52,12 @@ def _short(text: str, n: int = 240) -> str:
 def ring(recipients, subject, message="", doctype=None, docname=None,
          from_user=None, any_subject_dedupe=False) -> int:
     """Create one bell alert per resolved user. Never raises."""
-    sent = 0
+    return len(_ring(recipients, subject, message, doctype, docname, from_user, any_subject_dedupe))
+
+
+def _ring(recipients, subject, message="", doctype=None, docname=None,
+          from_user=None, any_subject_dedupe=False) -> list:
+    sent = []
     try:
         subject = _short(subject, 140)
         for user in _user_ids(recipients):
@@ -68,10 +73,33 @@ def ring(recipients, subject, message="", doctype=None, docname=None,
                 "document_type": doctype,
                 "document_name": docname,
             }).insert(ignore_permissions=True)
-            sent += 1
+            sent.append(user)
     except Exception:
         frappe.log_error(frappe.get_traceback(), "sungas.bell.ring")
     return sent
+
+
+def approval(recipients, subject, message, doctype, docname, state="", from_user=None) -> int:
+    """Patch 0078: something waits for these people -- bell + e-mail + WhatsApp (once per person per subject)."""
+    from sungas.utils import whatsapp
+
+    users = [u for u in _ring(recipients, subject, message, doctype, docname, from_user)
+             if u != "lmd-bot@sungas.org"]
+    if not users:
+        return 0
+    link = whatsapp.doc_url(doctype, docname)
+    try:
+        frappe.sendmail(recipients=[frappe.db.get_value("User", u, "email") or u for u in users], subject=subject,
+                        message=f"{message or subject}<p><a href=\"{link}\">Open {doctype} {docname}</a></p>",
+                        reference_doctype=doctype, reference_name=docname, delayed=True)
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "sungas.bell.approval email")
+    for u in users:
+        whatsapp.send([u], "sungas_approval_needed", {
+            "approver_name": whatsapp.first_name(u), "doc_label": f"{doctype} {docname}",
+            "summary": _short(message or subject, 150), "state": state or _short(subject, 100), "link": link},
+            ref=f"{doctype}:{docname}:{_short(subject, 60)}")
+    return len(users)
 
 
 # -- ToDo -------------------------------------------------------------------

@@ -1,0 +1,70 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2026-12-11 00:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "is_standard": "Yes",
+ "letter_head": "",
+ "modified": "2026-12-11 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sungas",
+ "name": "Waiting for My Approval",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "ToDo",
+ "report_name": "Waiting for My Approval",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "LPG Plant Manager"
+  },
+  {
+   "role": "LPG Head of Operations"
+  },
+  {
+   "role": "LPG Head of Finance"
+  },
+  {
+   "role": "Internal Control"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "LPG Head of Sales"
+  },
+  {
+   "role": "LPG Deputy Head of Sales"
+  },
+  {
+   "role": "COO"
+  },
+  {
+   "role": "LPG Head of HR"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "LPG Commercial Desk"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Employee"
+  }
+ ]
+}

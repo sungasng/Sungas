@@ -73,8 +73,7 @@ def first_name(user) -> str:
 
 
 def workflow_alert(doctype, name, users, state, actions, actor):
-    if doctype not in WA_DOCTYPES:
-        return
+    # 0078: every approval workflow (leave, expense, payroll, purchase receipt ...), not only price / variance ones
     from sungas.approval_link import link_for
 
     for user in users:

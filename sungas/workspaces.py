@@ -99,7 +99,9 @@ NEW_CARDS = {
         color="#2980b9"),
 }
 
-COMMON = ["Sungas · My Open Tasks", "Sungas · My Unread Alerts"]
+# 0078: first card on every home page -- what waits for me (Custom card, sungas.approvals.count)
+WAITING = "Sungas · Waiting for My Approval"
+COMMON = [WAITING, "Sungas · My Open Tasks", "Sungas · My Unread Alerts"]
 
 
 def _sc(label, link_to, kind="DocType", stats=None, color="Blue", url=None):
@@ -107,6 +109,7 @@ def _sc(label, link_to, kind="DocType", stats=None, color="Blue", url=None):
             "doc_view": "List" if kind == "DocType" else None, "stats_filter": stats}
 
 
+WAITING_SC = _sc("Waiting for My Approval", "Waiting for My Approval", kind="Report", color="Red")
 MY_TASKS = _sc("My Tasks", "ToDo", stats='{"status": "Open", "allocated_to": frappe.session.user}', color="Orange")
 POS_APP = _sc("POS Awesome", "posapp", kind="Page", color="Green")
 
@@ -119,7 +122,7 @@ LAYOUT = {
                            # 0067: recorded stock less unclosed till receipts
                            "Sungas Ops · LPG Available Now"],
         "charts": ["Sungas Ops · Tank Volume by Outlet"],
-        "shortcuts": [MY_TASKS, POS_APP,
+        "shortcuts": [WAITING_SC, MY_TASKS, POS_APP,
                       _sc("My Accounts Scorecard", "Commercial Accounts Performance", kind="Report", color="Blue"),
                       _sc("My Engagement Plans", "Weekly Engagement Plan", color="Orange"),
                       _sc("Receipts to Confirm", "Stock Entry", stats='{"docstatus": 0}'),
@@ -141,7 +144,7 @@ LAYOUT = {
                            "Sungas Ops · Network Tank Volume", "Sungas Ops · LPG Available Now", "Sungas Ops · GIT Inter-Outlet",
                            "Sungas Ops · GIT Supplier to Outlet", "Transit Loss — Open Cases (90d)"],
         "charts": ["Sungas Ops · Tank Volume by Outlet", "Transit Loss by Hauler (90d)"],
-        "shortcuts": [MY_TASKS,
+        "shortcuts": [WAITING_SC, MY_TASKS,
                       _sc("Loading Schedules", "Daily Loading Schedule"),
                       _sc("Material Requests", "Material Request"),
                       _sc("Variance Cases", "Inter-Outlet Variance Case", color="Red"),
@@ -155,7 +158,7 @@ LAYOUT = {
                            "Sungas · IOVC Pending HoF", "Sungas · Shift Variances Pending HoF",
                            "Sungas · Price Requests Open", "Total Outgoing Bills", "Total Incoming Bills"],
         "charts": ["Bank Balance", "Accounts Receivable Ageing", "Transit Loss Trend (12mo)"],
-        "shortcuts": [MY_TASKS,
+        "shortcuts": [WAITING_SC, MY_TASKS,
                       _sc("Journal Entry", "Journal Entry"), _sc("Payment Entry", "Payment Entry"),
                       _sc("Purchase Invoice", "Purchase Invoice"), _sc("Sales Invoice", "Sales Invoice"),
                       _sc("Trips to Settle", "Daily Loading Schedule", color="Purple"),
@@ -169,7 +172,7 @@ LAYOUT = {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",
                            "Expense Claims (This Month)", "Total Absent (This Month)"],
         "charts": ["Department Wise Employee Count", "Employees by Branch"],
-        "shortcuts": [MY_TASKS,
+        "shortcuts": [WAITING_SC, MY_TASKS,
                       _sc("Employee", "Employee"), _sc("Leave Application", "Leave Application"),
                       _sc("Attendance", "Attendance"), _sc("Expense Claim", "Expense Claim"),
                       _sc("Salary Slip", "Salary Slip"), _sc("Payroll Entry", "Payroll Entry")],
@@ -178,7 +181,7 @@ LAYOUT = {
         "cards": COMMON + ["Sungas · Group Requests Pending", "Sungas · Commercial Accounts",
                            "Sungas · Plans Awaiting Approval", "Sungas · Price Requests Open"],
         "charts": ["Top Customers"],
-        "shortcuts": [MY_TASKS,
+        "shortcuts": [WAITING_SC, MY_TASKS,
                       _sc("Group Change Requests", "Customer Group Change Request", color="Orange",
                           stats='{"status": "Pending"}'),
                       _sc("Commercial Accounts", "Commercial Accounts Performance", kind="Report"),
@@ -193,7 +196,7 @@ LAYOUT = {
                            "Sungas · Group Requests Pending",
                            "Active Customers", "Annual Sales", "Sales Orders to Deliver"],
         "charts": ["Territory Wise Sales", "Top Customers"],
-        "shortcuts": [MY_TASKS, POS_APP,
+        "shortcuts": [WAITING_SC, MY_TASKS, POS_APP,
                       _sc("Customer", "Customer"), _sc("Sales Order", "Sales Order"),
                       _sc("Sales Invoice", "Sales Invoice"),
                       _sc("Price Change Requests", "LPG Price Change Request", color="Orange"),
@@ -252,6 +255,10 @@ def _upsert(dt, name, values):
 
 
 def _install_cards():
+    _upsert("Number Card", WAITING, {
+        "label": WAITING, "type": "Custom", "method": "sungas.approvals.count", "is_public": 1,
+        "module": "Sungas", "color": "#c0392b", "show_percentage_stats": 0,
+    })
     for name, c in NEW_CARDS.items():
         if not frappe.db.exists("DocType", c["document_type"]):
             continue
@@ -266,6 +273,8 @@ def _install_cards():
 
 def build_content(layout, cards, charts, shortcuts) -> str:
     blocks = [{"type": "header", "data": {"text": '<span class="h4"><b>Today</b></span>', "col": 12}}]
+    if shortcuts and shortcuts[0]["label"] == WAITING_SC["label"]:
+        blocks += [{"type": "shortcut", "data": {"shortcut_name": WAITING_SC["label"], "col": 3}}]
     blocks += [{"type": "number_card", "data": {"number_card_name": c, "col": 3}} for c in cards]
     if charts:
         blocks.append({"type": "spacer", "data": {"col": 12}})
@@ -273,7 +282,8 @@ def build_content(layout, cards, charts, shortcuts) -> str:
                    for c in charts]
     blocks.append({"type": "spacer", "data": {"col": 12}})
     blocks.append({"type": "header", "data": {"text": '<span class="h4"><b>Quick Access</b></span>', "col": 12}})
-    blocks += [{"type": "shortcut", "data": {"shortcut_name": s["label"], "col": 3}} for s in shortcuts]
+    blocks += [{"type": "shortcut", "data": {"shortcut_name": s["label"], "col": 3}} for s in shortcuts
+               if s["label"] != WAITING_SC["label"]]
     return json.dumps(blocks)
 
 

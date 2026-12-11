@@ -759,3 +759,8 @@ The following items from the agreed operations protocol are **not yet implemente
 ---
 
 *End of Manual v1.1. Generated from the current Sungas deployment state. Sections 1–8 and 10–12 document live functionality; §9 documents the inventory operations design (not yet built); §13 lists the roadmap. Next revision (v1.2) will land with Wave D-1 (sequential workflow + escalation scheduler).*
+
+## 12.12 Approvals: how you are told (Patch 0078)
+- Anything waiting for you appears first on your home page: **Waiting for My Approval** (count card + report, oldest first: what, document, status, how long it has waited).
+- When something needs you, you get a **bell**, an **e-mail** and a **WhatsApp** message (WhatsApp only if your mobile number is on your Employee record). This covers price uploads / requests, leave, expense claims, payroll, purchase receipts, variance and stock check cases, cash handovers to confirm, cash to bank, bank deposits to match, rejected deposit slips and receipt cancellation requests.
+- Routine alerts (unfilled receipts expired / escalated, missing plant readings) come as **one summary per day** listing every receipt or plant, so approvals are not pushed out of the bell.

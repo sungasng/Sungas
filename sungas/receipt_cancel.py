@@ -26,7 +26,12 @@ def _finance_users() -> list[str]:
                   and frappe.db.get_value("User", u, "enabled") and can_decide(u))
 
 
-def _bell(users, subject, name):
+def _bell(users, subject, name, act=False):
+    from sungas.utils.bell import approval
+
+    if act:  # 0078: Finance must decide -> bell + e-mail + WhatsApp
+        approval(users, subject, f"<p>{subject}</p>", CR, name, state="Pending")
+        return
     for u in users:
         frappe.get_doc({"doctype": "Notification Log", "for_user": u, "type": "Alert", "subject": subject,
                         "document_type": CR, "document_name": name}).insert(ignore_permissions=True)
@@ -57,7 +62,7 @@ def request(invoice: str, reason: str) -> dict:
                           "requested_by": frappe.session.user, "reason": reason, "status": "Pending"})
     doc.insert(ignore_permissions=True)
     _bell(_finance_users(), f"Cancel receipt {invoice} (NGN {flt(inv.grand_total):,.2f}) at {inv.pos_profile}? {reason[:80]}",
-          doc.name)
+          doc.name, act=True)
     return {"name": doc.name, "message": _("Request {0} sent to Finance. The receipt stays valid until they approve.").format(doc.name)}
 
 
@@ -123,7 +128,7 @@ def sweep_pending() -> dict:
     n = 0
     for r in frappe.get_all(CR, filters={"status": "Pending", "escalated": 0, "creation": ["<", cutoff]},
                             fields=["name", "pos_invoice", "amount", "pos_profile"]):
-        _bell(to, f"OVERDUE {hours:g} h: cancel receipt {r.pos_invoice} (NGN {flt(r.amount):,.2f}) at {r.pos_profile}?", r.name)
+        _bell(to, f"OVERDUE {hours:g} h: cancel receipt {r.pos_invoice} (NGN {flt(r.amount):,.2f}) at {r.pos_profile}?", r.name, act=True)
         frappe.db.set_value(CR, r.name, "escalated", 1, update_modified=False)
         n += 1
     frappe.db.commit()
