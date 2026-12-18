@@ -15,6 +15,19 @@ const SUPPORTED_BANKS = [
 
 frappe.ui.form.on("Payroll Entry", {
     refresh: function (frm) {
+        // Patch 0080: red banner when staff in this run share a mobile, NIN, BVN or bank account.
+        if (!frm.is_new() && (frm.doc.employees || []).length) {
+            frappe.call({
+                method: "sungas.payroll.duplicate_check.check",
+                args: { payroll_entry: frm.doc.name },
+                callback: (r) => {
+                    const n = (r.message || []).length;
+                    if (n) frm.dashboard.set_headline_alert(
+                        __("{0} possible duplicate staff in this payroll (shared mobile, NIN, BVN or bank account) -- see the comment below before approving.", [n]),
+                        "red");
+                },
+            });
+        }
         // Only meaningful once the entry has slips (i.e. saved or submitted).
         if (frm.doc.docstatus === 2) return;
         if (frm.is_new()) return;

@@ -172,6 +172,11 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
+    # Patch 0080 -- warn Finance when staff in a payroll share a mobile, NIN, BVN or bank account.
+    "Payroll Entry": {
+        "on_update": "sungas.payroll.duplicate_check.warn",
+        "before_submit": "sungas.payroll.duplicate_check.warn",
+    },
     # Patch 0064 -- an MR approved after submit goes on the source's Loading Schedule too.
     "Material Request": {
         "on_update_after_submit": "sungas.overrides.mr_attach.attach_after_update",

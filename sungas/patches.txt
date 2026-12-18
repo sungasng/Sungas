@@ -13,3 +13,4 @@ sungas.patches.v2.remove_unused_policy_fields
 sungas.patches.v2.close_duplicate_drift_todos
 sungas.patches.v2.mark_old_alerts_read
 sungas.patches.v2.clear_test_approvals
+sungas.patches.v2.payslip_email_off

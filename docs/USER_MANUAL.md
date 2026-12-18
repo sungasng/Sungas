@@ -765,3 +765,16 @@ The following items from the agreed operations protocol are **not yet implemente
 - When something needs you, you get a **bell**, an **e-mail** and a **WhatsApp** message (WhatsApp only if your mobile number is on your Employee record). This covers price uploads / requests, leave, expense claims, payroll, purchase receipts, variance and stock check cases, cash handovers to confirm, cash to bank, bank deposits to match, rejected deposit slips and receipt cancellation requests.
 - Routine alerts (unfilled receipts expired / escalated, missing plant readings) come as **one summary per day** listing every receipt or plant, so approvals are not pushed out of the bell.
 - **08:00 briefing (Patch 0079):** starts with *Waiting on you over 24 hours*. Heads of Operations, Finance, Sales and HR and the COO also get *All approvals waiting over 24 hours, and who holds them*.
+
+## 12.13 Payroll: duplicate-staff check and payslip e-mails (Patch 0080)
+
+- When a Payroll Entry has its staff loaded, the system checks every person in the run against all active staff.
+  If two records share a **mobile number, NIN, BVN or bank account**, the form shows a **red banner**, a pop-up
+  listing the records (numbers masked to the last 4 digits) and a comment. **Finance** (LPG Head of Finance,
+  Accounts Manager) gets one bell + e-mail + WhatsApp per set of findings.
+- It is a warning, not a block: HR merges the duplicate (Employee > Rename > Merge with existing) or removes it
+  from the run, then Internal Control and the COO approve as usual.
+- **Payslip e-mails are OFF.** To switch them on: Payroll Settings > tick *Email Salary Slip to Employee*. Each
+  submitted salary slip is then e-mailed to the staff member's preferred e-mail using the *Sungas Payslip*
+  format (bank number masked). Staff without an e-mail receive nothing.
+
