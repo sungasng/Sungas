@@ -774,7 +774,7 @@ The following items from the agreed operations protocol are **not yet implemente
   Accounts Manager) gets one bell + e-mail + WhatsApp per set of findings.
 - It is a warning, not a block: HR merges the duplicate (Employee > Rename > Merge with existing) or removes it
   from the run, then Internal Control and the COO approve as usual.
-- **Payslip e-mails are OFF.** To switch them on: Payroll Settings > tick *Email Salary Slip to Employee*. Each
-  submitted salary slip is then e-mailed to the staff member's preferred e-mail using the *Sungas Payslip*
-  format (bank number masked). Staff without an e-mail receive nothing.
-
+- **Payslip e-mails: on/off switch.** Sungas Settings > *Payroll* > **Email payslips to staff** (OFF at start).
+  ON: when payroll is approved and the salary slips are submitted, each staff member is e-mailed their payslip PDF
+  (*Sungas Payslip* format, bank number masked) at their preferred e-mail. OFF: no payslip e-mails.
+  Staff without an e-mail receive nothing. (The switch sets ERPNext's own Payroll Settings option.)

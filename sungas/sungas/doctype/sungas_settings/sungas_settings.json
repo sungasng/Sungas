@@ -6,7 +6,9 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "delivery_stop_type"
+  "delivery_stop_type",
+  "payroll_section",
+  "email_payslips_to_staff"
  ],
  "fields": [
   {
@@ -14,12 +16,24 @@
    "fieldtype": "Table",
    "label": "Delivery Stop Type",
    "options": "Delivery Stop Type"
+  },
+  {
+   "fieldname": "payroll_section",
+   "fieldtype": "Section Break",
+   "label": "Payroll"
+  },
+  {
+   "fieldname": "email_payslips_to_staff",
+   "fieldtype": "Check",
+   "label": "Email payslips to staff",
+   "default": "0",
+   "description": "ON: when payroll is approved and the salary slips are submitted, each staff member is e-mailed their payslip PDF (Sungas Payslip format, bank number masked) at their preferred e-mail. OFF: no payslip e-mails. Staff without an e-mail receive nothing."
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-07-18 15:35:26.338785",
+ "modified": "2026-12-18 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sungas",
  "name": "Sungas Settings",
