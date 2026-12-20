@@ -175,7 +175,11 @@ LAYOUT = {
                       # 0083: reconciliation Stage 2
                       _sc("Statement Imports", "Sungas Statement Import", color="Green"),
                       _sc("Bank Events", "Sungas Bank Event", color="Green"),
-                      _sc("Card Sales vs Provider", "Card Sales vs Provider", kind="Report", color="Red")],
+                      _sc("Card Sales vs Provider", "Card Sales vs Provider", kind="Report", color="Red"),
+                      # 0084: reconciliation Stage 3
+                      _sc("Reconciliation Cases", "Sungas Reconciliation Case", stats='{"status": ["in", ["Open", "Investigating", "Awaiting approval"]]}', color="Red"),
+                      _sc("Provider Refunds", "Sungas Provider Refund", color="Orange"),
+                      _sc("Codes Not in Register", "Codes Not in Register", kind="Report", color="Orange")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

@@ -102,6 +102,20 @@ def _group_requests(user):
             for r in frappe.get_all(dt, filters={"status": "Pending"}, fields=["name", "creation", "customer"])]
 
 
+def _recon_cases(user, roles):
+    from sungas.sungas.doctype.sungas_reconciliation_case.sungas_reconciliation_case import FINANCE
+
+    dt = "Sungas Reconciliation Case"
+    out = [_row("Reconciliation case", dt, r.name, r.status, r.creation, f"{r.rule} {r.plant or ''}".strip())
+           for r in frappe.get_all(dt, filters={"status": ["in", ["Open", "Investigating"]], "assigned_to": user},
+                                   fields=["name", "status", "creation", "rule", "plant"])]
+    if roles & FINANCE:
+        out += [_row("Approve reconciliation case", dt, r.name, r.status, r.modified, r.resolution or "")
+                for r in frappe.get_all(dt, filters={"status": "Awaiting approval", "resolved_by": ["!=", user]},
+                                        fields=["name", "status", "modified", "resolution"])]
+    return out
+
+
 def items_for(user=None) -> list[dict]:
     user = user or frappe.session.user
     roles = set(frappe.get_roles(user))
@@ -115,6 +129,10 @@ def items_for(user=None) -> list[dict]:
         out += _cash(user, roles)
     except Exception:
         frappe.log_error(frappe.get_traceback(), "sungas.approvals._cash")
+    try:
+        out += _recon_cases(user, roles)
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "sungas.approvals._recon_cases")
     return sorted(out, key=lambda r: -(r["hours"] or 0))
 
 

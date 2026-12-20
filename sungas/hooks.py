@@ -387,6 +387,8 @@ scheduler_events = {
         # Patch 0045 -- cashier statement reminders (24 h) / PM may record unavailable (48 h).
         # Patch 0072 -- receipt cancellations by cashier, sent on the weekly review day (Sungas Close Policy).
         "sungas.receipt_cancel.weekly_report",
+        # Patch 0084 -- re-match the last 10 days (R1-R4), open / clear cases, escalate overdue ones.
+        "sungas.recon_match.daily",
     ],
     # Wave P-2: GIT Ageing. Hourly. Opens ToDo on Draft Material Receipt
     # SEs that have been sitting in GIT past Sungas Procurement Policy

@@ -813,3 +813,22 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 3. **Bank Events** lists every statement line with its kind (plant sweep, card settlement, Squad payout, transfer in, charge, …), the plant where it can be told, and the Session ID, terminal, virtual account and payer name read from the narration.
 4. **Card Sales vs Provider** (R1) compares each till's ERPNext card payments per day with the provider's report for the terminal(s) linked to that till. Anything other than *Matched* needs attention: a difference, a terminal with no till linked, a till with no terminal, or a terminal not in the register.
 5. For R1 to work: link each terminal to its till in **Payment Channels**, and set the card **Mode of Payment** on each provider in **Payment Providers**.
+
+
+## 12.17 Reconciliation cases, refunds and unknown codes (Patch 0084, Stage 3)
+
+**Matching runs every night** for the last 10 days, and on demand: Reconciliation Cases > **Run matching now**.
+
+| Match | What is compared | A case opens when | Owner | Clear by | Escalates to |
+|---|---|---|---|---|---|
+| R1 | Till card sales vs provider report | Totals differ | Account officer | 2 working days | Head of Finance |
+| R2 | Provider sales − agreed charges − logged refunds vs payout on the settlement day | Payout missing or short, or charge differs (1 working day after the settlement day) | Account officer | 3 / 5 working days | Head of Finance |
+| R3 | Plant transfers in ERPNext vs credits (virtual accounts, provider report, Session ID digits or payer name) | Transfer with no credit / credit with no sale | Plant Manager / account officer | 1 / 5 working days | Head of Finance |
+| R4 | Bank Deposit vs bank credit (teller number or agent reference, else the single credit of that amount within 3 days) | No credit or amount differs | Plant Manager | 1 working day | Head of Finance + Internal Control |
+
+- Working a case: **I'm on it** → investigate → **Put up for approval** with a resolution and explanation. **A different Finance person approves** (or sends it back). Nobody can close a case they put up. A case clears itself when a later run finds the match.
+- Cases appear in **Waiting for My Approval** and the morning briefing.
+- **Provider Refunds**: log every refund released through a gateway (provider, amount, reference, released by, signed off by). R2 deducts it from the settlement. Refunds released and signed by the same person are flagged.
+- **Transfer references**: on a POS Invoice paid by transfer, enter **Transfer: last 6 digits of Session ID** (from the customer's receipt) or the payer name. Both can be added after submit.
+- **Codes Not in Register**: every terminal, virtual account and merchant number seen on statements or provider reports that is not in Payment Channels. Tick a row > **Add to register** with its plant (and till); past lines take the plant.
+- Before R2 works for a provider: fill **settlement day** and **agreed charge rate**. R4 needs each collection account's **Bank account (GL)**. R3 uses each provider's **Transfer Mode of Payment**.

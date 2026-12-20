@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "owner": "Administrator",
  "creation": "2026-12-20 18:00:00.000000",
- "modified": "2026-12-20 18:00:00.000000",
+ "modified": "2026-12-21 09:00:00.000000",
  "modified_by": "Administrator",
  "istable": 0,
  "track_changes": 0,
@@ -92,6 +92,27 @@
    "fieldtype": "Link",
    "label": "Import",
    "options": "Sungas Statement Import",
+   "read_only": 1
+  },
+  {
+   "fieldname": "matched_doctype",
+   "fieldtype": "Link",
+   "label": "Matched to (type)",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "matched_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Matched to",
+   "options": "matched_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "case",
+   "fieldtype": "Link",
+   "label": "Case",
+   "options": "Sungas Reconciliation Case",
    "read_only": 1
   },
   {
