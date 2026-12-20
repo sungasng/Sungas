@@ -138,6 +138,8 @@ permission_query_conditions = {
     # Patch 0071: a plant manager sees only variance cases of her own plant.
     "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_query",
     "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_query",
+    # Patch 0086: only HR sees other employees; everyone else sees only their own record.
+    "Employee": "sungas.overrides.employee_scope.employee_query",
 }
 
 has_permission = {
@@ -148,6 +150,7 @@ has_permission = {
     "POS Variance Investigation": "sungas.overrides.pvi_rules.pvi_has_permission",
     "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_has_permission",
     "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_has_permission",
+    "Employee": "sungas.overrides.employee_scope.employee_has_permission",
 }
 
 # (commented stub below kept intentionally for reference)

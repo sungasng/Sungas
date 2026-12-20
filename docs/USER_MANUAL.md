@@ -854,3 +854,10 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
   of ERPNext's standard chart, which had no account and could not be edited. Collection Accounts are linked to their
   ERPNext bank ledger automatically where the ledger name carries the account number, or its last four digits when only
   one account ends with them; link the rest by hand (field *Bank account (GL)*) so cash deposits (R4) can be matched.
+
+## 12.19 Who can see employee records (Patch 0086)
+- Only **HR User**, **HR Manager** and **System Manager** can list, open or export other employees' records.
+- Everyone else with the Employee role sees only **their own** Employee record (the one whose User ID is their login). The Employee list and report show just that one row.
+- **Plant Managers** can still pick any employee by name in a dropdown (for example on a form). The dropdown shows only the ID and name, and they cannot open the record.
+- Leave, attendance, expense claims and salary slips keep their existing per-person rules.
+- If a staff member sees nothing under Employee, HR must set their login in the Employee record's **User ID** field.
