@@ -9,7 +9,7 @@ DESK = "Treasury and Plant Cash Control"
 PROVIDERS = [("Stanbic", "Bank"), ("GT Bank", "Aggregator"), ("Wema", "Bank"), ("Zenith", "Bank"),
              ("Moniepoint", "Aggregator"), ("Keystone", "Bank"), ("First Bank", "Bank"), ("Fidelity Bank", "Bank"),
              ("OPay", "Aggregator"), ("ALAT", "Gateway"), ("Squad", "Gateway")]
-OFFICERS = {"Dolapo Adebayo": ["Dolapo Adebayo"], "Esther Agidi": ["Esther Alao", "Esther Agidi"],
+OFFICERS = {"Dolapo Adebayo": ["Omodolapo Deborah Adebayo", "Dolapo Adebayo"], "Esther Agidi": ["Esther Alao", "Esther Agidi"],
             "Victoria Atiyoe": ["Esenam Atiyoe Victoria", "Victoria Atiyoe"]}
 SEED = Path(__file__).with_name("recon_register_seed.json")
 
