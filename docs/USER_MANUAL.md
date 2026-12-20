@@ -849,3 +849,8 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Cashiers (POS Awesome posa-0054):** when a payment line is a transfer with an amount, the payment screen shows
   **Transfer: last 6 digits of Session ID** and **Transfer: payer name**. Type the last 6 digits from the customer's
   transfer receipt (or the payer's name if there is no Session ID). Optional; it lets the system match the bank credit.
+
+- **Bank Balance chart (0085b):** the Finance page now shows **Sungas · Bank Balance** (all Naira bank accounts) instead
+  of ERPNext's standard chart, which had no account and could not be edited. Collection Accounts are linked to their
+  ERPNext bank ledger automatically where the ledger name carries the account number, or its last four digits when only
+  one account ends with them; link the rest by hand (field *Bank account (GL)*) so cash deposits (R4) can be matched.

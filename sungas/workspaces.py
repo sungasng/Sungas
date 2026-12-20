@@ -104,6 +104,9 @@ WAITING = "Sungas · Waiting for My Approval"
 COMMON = [WAITING, "Sungas · My Open Tasks", "Sungas · My Unread Alerts"]
 
 
+BANK_CHART = "Sungas · Bank Balance"
+
+
 def _sc(label, link_to, kind="DocType", stats=None, color="Blue", url=None):
     return {"label": label, "type": kind, "link_to": link_to, "url": url, "color": color,
             "doc_view": "List" if kind == "DocType" else None, "stats_filter": stats}
@@ -157,7 +160,7 @@ LAYOUT = {
         "cards": COMMON + ["Sungas · Trips Awaiting Cost Settlement", "Sungas · Write-Offs Awaiting HoF",
                            "Sungas · IOVC Pending HoF", "Sungas · Shift Variances Pending HoF",
                            "Sungas · Price Requests Open", "Total Outgoing Bills", "Total Incoming Bills"],
-        "charts": ["Bank Balance", "Accounts Receivable Ageing", "Transit Loss Trend (12mo)"],
+        "charts": [BANK_CHART, "Accounts Receivable Ageing", "Transit Loss Trend (12mo)"],
         "shortcuts": [WAITING_SC, MY_TASKS,
                       _sc("Journal Entry", "Journal Entry"), _sc("Payment Entry", "Payment Entry"),
                       _sc("Purchase Invoice", "Purchase Invoice"), _sc("Sales Invoice", "Sales Invoice"),
@@ -358,8 +361,28 @@ def sync_all_users():
             frappe.log_error(frappe.get_traceback(), f"sungas.workspaces sync {name}")
 
 
+def _ensure_bank_chart():
+    """0085b: ERPNext's standard 'Bank Balance' chart has no account and its filters cannot be edited, so it shows
+    'Please set account'. Use our own chart on the Naira bank accounts group instead."""
+    grp = frappe.get_all("Account", filters={"is_group": 1, "account_name": ["like", "%Bank Accounts%"]},
+                         fields=["name", "company"], order_by="lft", limit=1)
+    if not grp:
+        return
+    filters = frappe.as_json({"company": grp[0].company, "account": grp[0].name})
+    if frappe.db.exists("Dashboard Chart", BANK_CHART):
+        frappe.db.set_value("Dashboard Chart", BANK_CHART, "filters_json", filters)
+        return
+    d = frappe.get_doc({"doctype": "Dashboard Chart", "chart_name": BANK_CHART, "chart_type": "Custom",
+                        "source": "Account Balance Timeline", "filters_json": filters, "timespan": "Last Year",
+                        "time_interval": "Monthly", "type": "Line", "is_public": 1, "is_standard": 0,
+                        "module": "Sungas"})
+    d.flags.ignore_permissions = True
+    d.insert()
+
+
 def install():
     try:
+        _ensure_bank_chart()
         _install_cards()
         _install_workspaces()
         _fix_sungas_operations_cards()
