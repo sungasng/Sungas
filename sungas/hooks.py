@@ -778,6 +778,7 @@ fixtures = [
                 "name",
                 "in",
                 [
+                    "Treasury and Plant Cash Control",
                     "LPG POS User",
                     "LPG Plant Manager",
                     "LPG Head of Operations",

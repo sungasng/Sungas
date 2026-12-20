@@ -1,0 +1,26 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Collection Account Plant",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 12:00:00.000000",
+ "modified": "2026-12-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 1,
+ "track_changes": 0,
+ "fields": [
+  {
+   "fieldname": "plant",
+   "fieldtype": "Link",
+   "label": "Plant",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "editable_grid": 1
+}

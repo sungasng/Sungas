@@ -1,0 +1,1133 @@
+{
+ "accounts": [
+  {
+   "account_number": "0004056184",
+   "bank": "Keystone",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ijoko - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0004873260",
+   "bank": "Keystone",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ebutte - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Keystone (Ebutte): settlement account for terminal 20828102? Treasury to confirm."
+  },
+  {
+   "account_number": "0019677175",
+   "bank": "Stanbic",
+   "account_name": "M/S SUNGAS COMPANY LIMITED",
+   "plants": [],
+   "account_type": "Central sweep",
+   "status": "Active",
+   "check_note": "Stanbic Main: not in the register; central sweep for Stanbic POS (from the statement)."
+  },
+  {
+   "account_number": "0047106023",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Okhuoromi - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Register says GT Bank, but the number is in the Stanbic 004710xxxx series. Treasury to confirm the bank."
+  },
+  {
+   "account_number": "0047106140",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Reclamation - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106236",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Eleme - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106614",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ikeja - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106621",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Pedro - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106638",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Bolade - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106645",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Aseese - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106652",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Upper Mission - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0047106669",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ekehuan - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0057925856",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Iju-Otta - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0057925887",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ikeja - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Register shows Ikeja; plan v1.0 had it as Customer Service. Treasury to confirm."
+  },
+  {
+   "account_number": "0060955776",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Sefu - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0060955800",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Idowina - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0060955824",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Maba - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0064339529",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Osi-Otta - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0064339543",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Idokpa - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0064339608",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [],
+   "account_type": "Non-plant",
+   "status": "Active",
+   "check_note": "Stanbic Bulk Sales: not in the register."
+  },
+  {
+   "account_number": "0663669287",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ikeja - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0663669294",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Pedro - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Pedro GT: no status in the register. Treasury to confirm active, legacy or retired."
+  },
+  {
+   "account_number": "0663669304",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Upper Mission - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0663669328",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Reclamation - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0663669335",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Eleme - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "0663669342",
+   "bank": "Stanbic",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Okhuoromi - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Register says Stanbic, but the number is in the GT Bank 0663669xxx series. Treasury to confirm the bank."
+  },
+  {
+   "account_number": "0663669359",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ijoko - SCL",
+    "Ikeja - SCL"
+   ],
+   "account_type": "Multi-plant",
+   "status": "Legacy",
+   "check_note": null
+  },
+  {
+   "account_number": "0724235738",
+   "bank": "GT Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Bolade - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "1014539407",
+   "bank": "Zenith",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Oworo - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "1285208756",
+   "bank": "Zenith",
+   "account_name": "NETOP-SUNGAS COMPANY-1",
+   "plants": [
+    "Ebutte - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "2004874955",
+   "bank": "First Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Ebutte - SCL",
+    "Reclamation - SCL"
+   ],
+   "account_type": "Central sweep",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "3003399242",
+   "bank": "GT Bank",
+   "account_name": "BOBOGAS GLOBAL ENTERPRISE",
+   "plants": [
+    "Itele - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "Account name is BOBOGAS GLOBAL ENTERPRISE, not Sungas. Treasury to confirm it should receive Itele sales."
+  },
+  {
+   "account_number": "5610049710",
+   "bank": "Fidelity Bank",
+   "account_name": "SUNGAS COMPANY LTD",
+   "plants": [
+    "Reclamation - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": null
+  },
+  {
+   "account_number": "6141556920",
+   "bank": "OPay",
+   "account_name": "BOBOGAS GLOBAL ENTERPRISE",
+   "plants": [
+    "Itele - SCL"
+   ],
+   "account_type": "Plant",
+   "status": "Active",
+   "check_note": "OPay account in the name BOBOGAS GLOBAL ENTERPRISE, not Sungas. Treasury to confirm."
+  }
+ ],
+ "channels": [
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058Q718",
+   "provider": "GT Bank",
+   "plant": "Ebutte - SCL",
+   "status": "Active",
+   "register_row": 2,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9015477707",
+   "provider": "GT Bank",
+   "plant": "Ebutte - SCL",
+   "status": "Active",
+   "register_row": 2
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "20828102",
+   "provider": "Keystone",
+   "plant": "Ebutte - SCL",
+   "status": "Active",
+   "register_row": 3,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": null,
+   "provider": "Zenith",
+   "plant": "Ebutte - SCL",
+   "status": "Active",
+   "register_row": 4,
+   "note": "Terminal ID missing in the register (Asaba Moniepoint). Treasury to supply."
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009522787",
+   "provider": "GT Bank",
+   "plant": "Itele - SCL",
+   "status": "Active",
+   "register_row": 6
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009022483",
+   "provider": "GT Bank",
+   "plant": "Pedro - SCL",
+   "status": "Active",
+   "register_row": 8
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ30323",
+   "provider": "Wema",
+   "plant": "Pedro - SCL",
+   "status": "Active",
+   "register_row": 10,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2TPTOU9U",
+   "provider": "Moniepoint",
+   "plant": "Pedro - SCL",
+   "status": "Active",
+   "register_row": 11,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JQ64",
+   "provider": "Stanbic",
+   "plant": "Pedro - SCL",
+   "status": "Active",
+   "register_row": 12,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058ZFGX",
+   "provider": "GT Bank",
+   "plant": "Asaba - SCL",
+   "status": "Active",
+   "register_row": 14,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9003162949",
+   "provider": "GT Bank",
+   "plant": "Asaba - SCL",
+   "status": "Active",
+   "register_row": 14
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039VVRR",
+   "provider": "Stanbic",
+   "plant": "Asaba - SCL",
+   "status": "Active",
+   "register_row": 15,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": null,
+   "provider": "Moniepoint",
+   "plant": "Asaba - SCL",
+   "status": "Active",
+   "register_row": 16,
+   "note": "Terminal ID missing in the register (Asaba Moniepoint). Treasury to supply."
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFS",
+   "provider": "Stanbic",
+   "plant": "Sefu - SCL",
+   "status": "Active",
+   "register_row": 18,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058Z0Z9",
+   "provider": "GT Bank",
+   "plant": "Sefu - SCL",
+   "status": "Active",
+   "register_row": 19,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009022414",
+   "provider": "GT Bank",
+   "plant": "Sefu - SCL",
+   "status": "Active",
+   "register_row": 19
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ33285",
+   "provider": "Wema",
+   "plant": "Idowina - SCL",
+   "status": "Active",
+   "register_row": 21,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFW",
+   "provider": "Stanbic",
+   "plant": "Idowina - SCL",
+   "status": "Active",
+   "register_row": 22,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "20828101",
+   "provider": "Keystone",
+   "plant": "Ijoko - SCL",
+   "status": "Active",
+   "register_row": 24,
+   "collection_account": "0004056184"
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058QJKL",
+   "provider": "GT Bank",
+   "plant": "Ijoko - SCL",
+   "status": "Active",
+   "register_row": 25,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009088793",
+   "provider": "GT Bank",
+   "plant": "Ijoko - SCL",
+   "status": "Active",
+   "register_row": 25
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058MAFR",
+   "provider": "GT Bank",
+   "plant": "Oworo - SCL",
+   "status": "Active",
+   "register_row": 27,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9015477714",
+   "provider": "GT Bank",
+   "plant": "Oworo - SCL",
+   "status": "Active",
+   "register_row": 28
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009022490",
+   "provider": "GT Bank",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 29
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5861171895",
+   "provider": "Moniepoint",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 30
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058E352",
+   "provider": "GT Bank",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 32,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JQ66",
+   "provider": "Stanbic",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 33,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ30322",
+   "provider": "Wema",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 34,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2TPTNXIC",
+   "provider": "Moniepoint",
+   "plant": "Iju-Otta - SCL",
+   "status": "Active",
+   "register_row": 35,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9003162963",
+   "provider": "GT Bank",
+   "plant": "Osi-Otta - SCL",
+   "status": "Active",
+   "register_row": 37
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039BF11",
+   "provider": "Stanbic",
+   "plant": "Osi-Otta - SCL",
+   "status": "Active",
+   "register_row": 38,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "20581JZM",
+   "provider": "GT Bank",
+   "plant": "Osi-Otta - SCL",
+   "status": "Active",
+   "register_row": 39,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "20397D8E",
+   "provider": "Stanbic",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 42,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3Q",
+   "provider": "Stanbic",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 43,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "20397D8D",
+   "provider": "Stanbic",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 44,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058WRKL",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 45,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058G29C",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 46,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058BFFQ",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 47,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2TPT410L",
+   "provider": "Moniepoint",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 48,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5004033855",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 49
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5002797687",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 50
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9001478383",
+   "provider": "GT Bank",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 51
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5861186354",
+   "provider": "Moniepoint",
+   "plant": "Upper Mission - SCL",
+   "status": "Active",
+   "register_row": 52
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ33286",
+   "provider": "Wema",
+   "plant": "Reclamation - SCL",
+   "status": "Active",
+   "register_row": 57,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3Y",
+   "provider": "Stanbic",
+   "plant": "Reclamation - SCL",
+   "status": "Active",
+   "register_row": 58,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JQ67",
+   "provider": "Stanbic",
+   "plant": "Reclamation - SCL",
+   "status": "Active",
+   "register_row": 59,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009088779",
+   "provider": "GT Bank",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 64
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9003162932",
+   "provider": "GT Bank",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 65
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058GDG5",
+   "provider": "GT Bank",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 66,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058Q6JQ",
+   "provider": "GT Bank",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 67,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039BF10",
+   "provider": "Stanbic",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 68,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3V",
+   "provider": "Stanbic",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 69,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ33288",
+   "provider": "Wema",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 70,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2057ZGE7",
+   "provider": "Zenith",
+   "plant": "Ikeja - SCL",
+   "status": "Active",
+   "register_row": 71,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009540127",
+   "provider": "GT Bank",
+   "plant": "Aseese - SCL",
+   "status": "Active",
+   "register_row": 73
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5861237380",
+   "provider": "Moniepoint",
+   "plant": "Aseese - SCL",
+   "status": "Active",
+   "register_row": 74
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058MNA3",
+   "provider": "GT Bank",
+   "plant": "Aseese - SCL",
+   "status": "Active",
+   "register_row": 75,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2TPT4108",
+   "provider": "Moniepoint",
+   "plant": "Aseese - SCL",
+   "status": "Active",
+   "register_row": 76,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039BF13",
+   "provider": "Stanbic",
+   "plant": "Aseese - SCL",
+   "status": "Active",
+   "register_row": 77,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "5501792758",
+   "provider": "Stanbic",
+   "plant": "Bolade - SCL",
+   "status": "Active",
+   "register_row": 80
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9009088810",
+   "provider": "GT Bank",
+   "plant": "Bolade - SCL",
+   "status": "Active",
+   "register_row": 81
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3T",
+   "provider": "Stanbic",
+   "plant": "Bolade - SCL",
+   "status": "Active",
+   "register_row": 82,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058ZHFW",
+   "provider": "GT Bank",
+   "plant": "Bolade - SCL",
+   "status": "Active",
+   "register_row": 83,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "8676207158",
+   "provider": "First Bank",
+   "plant": "Ekehuan - SCL",
+   "status": "Active",
+   "register_row": 85
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3X",
+   "provider": "Stanbic",
+   "plant": "Ekehuan - SCL",
+   "status": "Active",
+   "register_row": 86,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2FBM4552",
+   "provider": "First Bank",
+   "plant": "Ekehuan - SCL",
+   "status": "Active",
+   "register_row": 87,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039BF09",
+   "provider": "Stanbic",
+   "plant": "Ekehuan - SCL",
+   "status": "Active",
+   "register_row": 88,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039BF0D",
+   "provider": "Stanbic",
+   "plant": "Eleme - SCL",
+   "status": "Active",
+   "register_row": 91,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3R",
+   "provider": "Stanbic",
+   "plant": "Eleme - SCL",
+   "status": "Active",
+   "register_row": 92,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JQ68",
+   "provider": "Stanbic",
+   "plant": "Eleme - SCL",
+   "status": "Active",
+   "register_row": 93,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9012247053",
+   "provider": "GT Bank",
+   "plant": "Idokpa - SCL",
+   "status": "Active",
+   "register_row": 95
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "9012247046",
+   "provider": "GT Bank",
+   "plant": "Idokpa - SCL",
+   "status": "Active",
+   "register_row": 96
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058RV9T",
+   "provider": "GT Bank",
+   "plant": "Idokpa - SCL",
+   "status": "Active",
+   "register_row": 97,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2058W2W3",
+   "provider": "GT Bank",
+   "plant": "Idokpa - SCL",
+   "status": "Active",
+   "register_row": 98,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2PQ30321",
+   "provider": "Wema",
+   "plant": "Maba - SCL",
+   "status": "Active",
+   "register_row": 100,
+   "collection_account": null
+  },
+  {
+   "channel_type": "Virtual account",
+   "virtual_account": "8670917831",
+   "provider": "First Bank",
+   "plant": "Okhuoromi - SCL",
+   "status": "Active",
+   "register_row": 103
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JO3W",
+   "provider": "Stanbic",
+   "plant": "Okhuoromi - SCL",
+   "status": "Active",
+   "register_row": 104,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2FBMBZ42",
+   "provider": "First Bank",
+   "plant": "Okhuoromi - SCL",
+   "status": "Active",
+   "register_row": 105,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039JQ65",
+   "provider": "Stanbic",
+   "plant": "Upper Mission - SCL",
+   "status": "Inactive",
+   "register_row": 107,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFR",
+   "provider": "Stanbic",
+   "plant": "Osi-Otta - SCL",
+   "status": "Inactive",
+   "register_row": 108,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFT",
+   "provider": "Stanbic",
+   "plant": "Maba - SCL",
+   "status": "Inactive",
+   "register_row": 109,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFU",
+   "provider": "Stanbic",
+   "plant": "Sefu - SCL",
+   "status": "Inactive",
+   "register_row": 110,
+   "collection_account": null
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039NHFV",
+   "provider": "Stanbic",
+   "plant": null,
+   "status": "Inactive",
+   "register_row": 111,
+   "collection_account": null,
+   "note": "No plant in the register; treated as retired unless Treasury advises."
+  },
+  {
+   "channel_type": "POS terminal",
+   "terminal_id": "2039VVRS",
+   "provider": "Stanbic",
+   "plant": "Idokpa - SCL",
+   "status": "Inactive",
+   "register_row": 112,
+   "collection_account": null
+  }
+ ],
+ "officers": {
+  "Ebutte - SCL": "Dolapo Adebayo",
+  "Itele - SCL": "Dolapo Adebayo",
+  "Pedro - SCL": "Dolapo Adebayo",
+  "Asaba - SCL": "Dolapo Adebayo",
+  "Sefu - SCL": "Dolapo Adebayo",
+  "Idowina - SCL": "Dolapo Adebayo",
+  "Ijoko - SCL": "Dolapo Adebayo",
+  "Oworo - SCL": "Dolapo Adebayo",
+  "Iju-Otta - SCL": "Esther Agidi",
+  "Osi-Otta - SCL": "Esther Agidi",
+  "Upper Mission - SCL": "Esther Agidi",
+  "Reclamation - SCL": "Esther Agidi",
+  "Ikeja - SCL": "Esther Agidi",
+  "Aseese - SCL": "Victoria Atiyoe",
+  "Bolade - SCL": "Victoria Atiyoe",
+  "Ekehuan - SCL": "Victoria Atiyoe",
+  "Eleme - SCL": "Victoria Atiyoe",
+  "Idokpa - SCL": "Victoria Atiyoe",
+  "Maba - SCL": "Victoria Atiyoe",
+  "Okhuoromi - SCL": "Victoria Atiyoe"
+ }
+}

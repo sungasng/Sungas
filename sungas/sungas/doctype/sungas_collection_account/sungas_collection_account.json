@@ -1,0 +1,173 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Collection Account",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 12:00:00.000000",
+ "modified": "2026-12-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 0,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "account_number",
+   "fieldtype": "Data",
+   "label": "Account number",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bank",
+   "fieldtype": "Data",
+   "label": "Bank",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "label": "Account name"
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "label": "Provider",
+   "options": "Sungas Payment Provider"
+  },
+  {
+   "fieldname": "gl_account",
+   "fieldtype": "Link",
+   "label": "Bank account (GL)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "account_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Plant\nMulti-plant\nCentral sweep\nNon-plant",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nLegacy\nRetired",
+   "default": "Active",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "confirmed",
+   "fieldtype": "Check",
+   "label": "Confirmed by Treasury",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "confirmed_by",
+   "fieldtype": "Link",
+   "label": "Confirmed by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_on",
+   "fieldtype": "Datetime",
+   "label": "Confirmed on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_plants",
+   "fieldtype": "Section Break",
+   "label": "Plants served"
+  },
+  {
+   "fieldname": "plants",
+   "fieldtype": "Table",
+   "label": "Plants",
+   "options": "Sungas Collection Account Plant"
+  },
+  {
+   "fieldname": "check_note",
+   "fieldtype": "Small Text",
+   "label": "Query for Treasury"
+  },
+  {
+   "fieldname": "section_close",
+   "fieldtype": "Section Break",
+   "label": "Retiring the account",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "retire_check_note",
+   "fieldtype": "Small Text",
+   "label": "90-day credit check",
+   "description": "Required to retire: what the last 90 days of credits showed. Only the Head of Finance can retire an account."
+  },
+  {
+   "fieldname": "retired_by",
+   "fieldtype": "Link",
+   "label": "Retired by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retired_on",
+   "fieldtype": "Date",
+   "label": "Retired on",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Treasury and Plant Cash Control",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "LPG Plant Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "field:account_number",
+ "title_field": "account_name"
+}

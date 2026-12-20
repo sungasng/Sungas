@@ -793,3 +793,14 @@ The following items from the agreed operations protocol are **not yet implemente
 - A draft for Ikeja with the seed rates (effective 25 Dec 2026) is created by the update — check *Max cylinders*
   and *Payload* with the Head of Operations, then submit.
 
+
+
+## 12.15 Bank & POS reconciliation registers (Patch 0082, Stage 1)
+
+Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Account Officers.
+
+- **Collection Account**: every Sungas bank account, its type (Plant, Multi-plant, Central sweep, Non-plant), status (Active, Legacy, Retired) and plants. Loaded from Treasury's register **unconfirmed**; an orange note shows any query. Treasury checks bank, number, name and plants, then presses **Confirm account**. Changing the bank, number or name later clears the confirmation. Only the Head of Finance can set **Retired**, after writing what the last 90 days of credits showed.
+- **Payment Channel**: every POS terminal and virtual account with its plant, provider, the account it settles into and the till (POS Profile). Pilot rule: one terminal per till; fill **Till** for each terminal.
+- **Payment Provider**: agreed charge rate, settlement day (T+n), how and when the daily report arrives.
+- **Account Officer**: one per plant, linked to the Employee record (the phone must be on the Employee record). Where it is blank, the desk role and the covering officer take the plant's cases.
+- Role **Treasury and Plant Cash Control** works these registers and (from Stage 3) the reconciliation cases.

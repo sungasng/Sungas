@@ -21,7 +21,7 @@ PERSONAS = [
      "roles": ["COO", "LPG Head of Operations"],
      "modules": ["Stock", "Buying", "Selling", "Assets", "POSAwesome", "Sungas"]},
     {"key": "finance", "workspace": "Sungas Finance", "module": "Accounts", "icon": "accounting",
-     "roles": ["LPG Head of Finance", "Accounts Manager"],
+     "roles": ["LPG Head of Finance", "Accounts Manager", "Treasury and Plant Cash Control"],
      "modules": ["Accounts", "Stock", "Buying", "Selling", "Assets", "Payroll", "Sungas"]},
     {"key": "hr", "workspace": "Sungas HR Desk", "module": "HR", "icon": "hr",
      "roles": ["LPG Head of HR", "HR Manager", "HR User"],
@@ -166,7 +166,12 @@ LAYOUT = {
                       _sc("Unfilled Receipts", "Unfilled LPG Receipts", kind="Report", color="Red"),
                       _sc("Cash Handovers", "Sungas Cash Lodgement", color="Orange"),
                       _sc("Bank Deposits", "Sungas Bank Deposit", color="Orange"),
-                      _sc("Fill Variance", "LPG Fill Variance", kind="Report", color="Red")],
+                      _sc("Fill Variance", "LPG Fill Variance", kind="Report", color="Red"),
+                      # 0082: reconciliation Stage 1 registers
+                      _sc("Collection Accounts", "Sungas Collection Account", color="Blue"),
+                      _sc("Payment Channels", "Sungas Payment Channel", color="Blue"),
+                      _sc("Payment Providers", "Sungas Payment Provider", color="Blue"),
+                      _sc("Account Officers", "Sungas Account Officer", color="Blue")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

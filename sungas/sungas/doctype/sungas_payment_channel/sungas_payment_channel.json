@@ -1,0 +1,132 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Payment Channel",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 12:00:00.000000",
+ "modified": "2026-12-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 0,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "channel_type",
+   "fieldtype": "Select",
+   "label": "Channel",
+   "options": "POS terminal\nVirtual account",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "terminal_id",
+   "fieldtype": "Data",
+   "label": "Terminal ID",
+   "unique": 1,
+   "in_list_view": 1,
+   "depends_on": "eval:doc.channel_type=='POS terminal'"
+  },
+  {
+   "fieldname": "virtual_account",
+   "fieldtype": "Data",
+   "label": "Virtual account number",
+   "unique": 1,
+   "in_list_view": 1,
+   "depends_on": "eval:doc.channel_type=='Virtual account'"
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "label": "Provider",
+   "options": "Sungas Payment Provider",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "plant",
+   "fieldtype": "Link",
+   "label": "Plant",
+   "options": "Warehouse",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "Till (POS Profile)",
+   "options": "POS Profile",
+   "description": "Pilot rule: one terminal per till. A card sale takes the terminal of the till it was rung on."
+  },
+  {
+   "fieldname": "collection_account",
+   "fieldtype": "Link",
+   "label": "Settles into",
+   "options": "Sungas Collection Account"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nInactive",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "register_row",
+   "fieldtype": "Int",
+   "label": "Treasury register row",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Treasury and Plant Cash Control",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "LPG Plant Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash",
+ "title_field": "terminal_id"
+}

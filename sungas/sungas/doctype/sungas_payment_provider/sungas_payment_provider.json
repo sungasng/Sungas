@@ -1,0 +1,140 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Payment Provider",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 12:00:00.000000",
+ "modified": "2026-12-20 12:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 0,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "provider_name",
+   "fieldtype": "Data",
+   "label": "Provider",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider_kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Bank\nAggregator\nGateway",
+   "default": "Bank",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "holding_account",
+   "fieldtype": "Link",
+   "label": "Holding account (GL)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "charge_rate_pct",
+   "fieldtype": "Percent",
+   "label": "Agreed charge rate %",
+   "description": "R2 compares the provider's stated charge with this rate"
+  },
+  {
+   "fieldname": "charge_cap",
+   "fieldtype": "Currency",
+   "label": "Charge cap per transaction"
+  },
+  {
+   "fieldname": "settlement_days",
+   "fieldtype": "Int",
+   "label": "Settlement day (T+n)",
+   "description": "Working days after the sale; a payout case opens 1 working day after this"
+  },
+  {
+   "fieldname": "section_report",
+   "fieldtype": "Section Break",
+   "label": "Daily report"
+  },
+  {
+   "fieldname": "report_source",
+   "fieldtype": "Select",
+   "label": "How the report is obtained",
+   "options": "Not yet known\nDownload\nE-mail\nAPI",
+   "default": "Not yet known"
+  },
+  {
+   "fieldname": "report_due_time",
+   "fieldtype": "Time",
+   "label": "Expected by",
+   "default": "10:00:00"
+  },
+  {
+   "fieldname": "col_b",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "report_actual_time",
+   "fieldtype": "Time",
+   "label": "Usually arrives at",
+   "description": "Recorded as observed by Treasury"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Treasury and Plant Cash Control",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "field:provider_name"
+}

@@ -15,3 +15,4 @@ sungas.patches.v2.mark_old_alerts_read
 sungas.patches.v2.clear_test_approvals
 sungas.patches.v2.payslip_email_off
 sungas.patches.v2.seed_lmd_delivery_rule
+sungas.patches.v2.seed_recon_registers
