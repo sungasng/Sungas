@@ -18,3 +18,4 @@ sungas.patches.v2.seed_lmd_delivery_rule
 sungas.patches.v2.seed_recon_registers
 sungas.patches.v2.recon_stage2
 sungas.patches.v2.recon_stage3
+sungas.patches.v2.recon_stage4

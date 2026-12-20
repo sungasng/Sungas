@@ -832,3 +832,20 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Transfer references**: on a POS Invoice paid by transfer, enter **Transfer: last 6 digits of Session ID** (from the customer's receipt) or the payer name. Both can be added after submit.
 - **Codes Not in Register**: every terminal, virtual account and merchant number seen on statements or provider reports that is not in Payment Channels. Tick a row > **Add to register** with its plant (and till); past lines take the plant.
 - Before R2 works for a provider: fill **settlement day** and **agreed charge rate**. R4 needs each collection account's **Bank account (GL)**. R3 uses each provider's **Transfer Mode of Payment**.
+
+
+## 12.18 Reconciliation dashboard, legacy accounts and the Monday pack (Patch 0085, Stage 4)
+
+- **Reconciliation Daily** (Finance workspace): one row per plant — open cases, overdue, awaiting approval, the oldest
+  open case in days, open cases by match (R1 card, R2 payout, R3 transfer, R4 cash), total open differences, and
+  unmatched bank credits. The note above the table lists any bank account or provider report **not imported up to the
+  last working day**. Buttons: *Open cases*, *Send Monday pack now*.
+- **Legacy Account Use**: transfers into Legacy or Multi-plant accounts in the chosen week, by payer, with the plants on
+  the account. Customer Service uses it to ask frequent payers to switch to their plant's own virtual account.
+- **Monday pack** (e-mail, Monday 08:00, to the Head of Finance, the Treasury and Plant Cash Control desk and Internal
+  Control): 1 open cases by age (0-2, 3-5, 6-10, over 10 days) per exception; 2 overdue cases and who holds them;
+  3 cases closed last week and every write-off with who put it up and who approved; 4 legacy / shared account use;
+  5 refunds released and signed off by the same person; 6 statements or reports not yet imported.
+- **Cashiers (POS Awesome posa-0054):** when a payment line is a transfer with an amount, the payment screen shows
+  **Transfer: last 6 digits of Session ID** and **Transfer: payer name**. Type the last 6 digits from the customer's
+  transfer receipt (or the payer's name if there is no Session ID). Optional; it lets the system match the bank credit.

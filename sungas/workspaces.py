@@ -179,7 +179,10 @@ LAYOUT = {
                       # 0084: reconciliation Stage 3
                       _sc("Reconciliation Cases", "Sungas Reconciliation Case", stats='{"status": ["in", ["Open", "Investigating", "Awaiting approval"]]}', color="Red"),
                       _sc("Provider Refunds", "Sungas Provider Refund", color="Orange"),
-                      _sc("Codes Not in Register", "Codes Not in Register", kind="Report", color="Orange")],
+                      _sc("Codes Not in Register", "Codes Not in Register", kind="Report", color="Orange"),
+                      # 0085: reconciliation Stage 4
+                      _sc("Reconciliation Daily", "Reconciliation Daily", kind="Report", color="Red"),
+                      _sc("Legacy Account Use", "Legacy Account Use", kind="Report", color="Orange")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

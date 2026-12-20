@@ -425,6 +425,8 @@ scheduler_events = {
         # Patch 0032 -- Commercial Desk: hourly 48 h nudge, Monday digest.
         "15 * * * *": ["sungas.commercial_desk.escalate_overdue"],
         "30 7 * * 1": ["sungas.commercial_desk.weekly_digest"],
+        # Patch 0085 -- reconciliation Monday pack to Head of Finance, Treasury desk, Internal Control.
+        "0 8 * * 1": ["sungas.recon_pack.send_pack"],
         # Patch 0034 -- Tuesday 23:00 behind-target nudge (owners + desk portfolio view).
         "0 23 * * 2": ["sungas.commercial_desk.target_nudge"],
         # Patch 0035 -- engagement plan deadlines (configurable in Sungas Engagement Settings).
