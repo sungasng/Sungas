@@ -99,3 +99,48 @@ def check_imports():
     if late:
         _ring(role_users([DESK, HOF]), f"Import {len(late)} statement(s) / report(s) before today's match",
               "; ".join(f"{x['what']} (latest {x['last'] or 'never'})" for x in late[:15]))
+
+
+ON_TIME_BY_HOUR = 15  # a day is closed on time if confirmed before 15:00 the next day (when Finance is told)
+
+
+def scorecard(month=None, upto=None) -> list[dict]:
+    """Patch 0087a -- per plant for the month: days due, closed on time / late, not closed, on-time rate."""
+    from frappe.utils import get_first_day, get_last_day, get_datetime
+    from sungas.lpg_fill import plant_managers
+
+    first = getdate(get_first_day(month or today()))
+    last = min(getdate(get_last_day(first)), getdate(upto or add_days(today(), -1)))
+    began = frappe.db.sql(f"select min(close_date) from `tab{CLOSE}`")[0][0]
+    start = max(first, getdate(began)) if began else None
+    closes = {}
+    if start and start <= last:
+        for r in frappe.get_all(CLOSE, filters={"close_date": ["between", [start, last]]},
+                                fields=["plant", "close_date", "confirmed_on", "plant_manager"]):
+            closes[(r.plant, getdate(r.close_date))] = r
+    out = []
+    for p in close_plants():
+        pms = plant_managers(p)
+        row = {"plant": p, "plant_manager": ", ".join(frappe.db.get_value("User", u, "full_name") or u for u in pms),
+               "due": 0, "on_time": 0, "late": 0, "missed": 0, "by_cover": 0, "rate": 0.0, "avg_hours": None}
+        hours = []
+        d = start
+        while start and d <= last:
+            row["due"] += 1
+            c = closes.get((p, d))
+            if not c:
+                row["missed"] += 1
+            else:
+                cutoff = get_datetime(f"{add_days(d, 1)} {ON_TIME_BY_HOUR:02d}:00:00")
+                at = get_datetime(c.confirmed_on)
+                row["on_time" if at <= cutoff else "late"] += 1
+                hours.append((at - get_datetime(f"{add_days(d, 1)} 00:00:00")).total_seconds() / 3600)
+                if c.plant_manager not in pms:
+                    row["by_cover"] += 1
+            d = add_days(d, 1)
+        if row["due"]:
+            row["rate"] = round(100.0 * row["on_time"] / row["due"], 1)
+        if hours:
+            row["avg_hours"] = round(sum(hours) / len(hours), 1)
+        out.append(row)
+    return sorted(out, key=lambda r: (r["rate"], r["plant"]))

@@ -191,7 +191,8 @@ LAYOUT = {
                       _sc("Reconciliation Daily", "Reconciliation Daily", kind="Report", color="Red"),
                       _sc("Legacy Account Use", "Legacy Account Use", kind="Report", color="Orange"),
                       # 0087: plant day closes
-                      _sc("Plant Day Closes", "Sungas Plant Day Close", color="Green")],
+                      _sc("Plant Day Closes", "Sungas Plant Day Close", color="Green"),
+                      _sc("Day Close Scorecard", "Plant Day Close Scorecard", kind="Report", color="Green")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

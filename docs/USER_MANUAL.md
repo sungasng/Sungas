@@ -871,3 +871,8 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Reconciliation Daily** has a new **Day closed by PM** column, and Plant Managers can open the report (own plants only). The Monday pack has a new section: **6. Plant days not closed by the Plant Manager**.
 - **Plant Managers now see only their own plants' reconciliation cases** (plus any case assigned to them) and day closes. Finance, Internal Control and the COO still see all.
 - Full guide: [RECONCILIATION.md](RECONCILIATION.md).
+
+## 12.21 Day Close Scorecard (Patch 0087a)
+- Finance workspace → **Day Close Scorecard**. For any month it shows, per plant: the Plant Manager, the **on-time rate %**, days due, closed on time, late, not closed, closed by cover (Treasury / Head of Finance) and the average close time.
+- **On time** means closed before **15:00 the next day**, the moment missing closes go to Finance. Counting starts from the first day close recorded on the system, so days before Plant Day Close went live are not counted as missed.
+- The worst plants are listed first, with a bar chart. The **Plant Day Closes** button opens the individual closes.

@@ -78,6 +78,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | **Reconciliation Daily** (report) | Per plant: whether the PM closed the day, open, overdue, awaiting approval, oldest case age, R1–R4 counts, open differences, unmatched credits. Top line: statements / reports not imported. | Finance, Internal Control, COO (all plants); Plant Manager (own plants only) |
 | **Reconciliation Cases** (list) | Every case with status, owner, due date and difference | Finance (all); Plant Manager (own plants plus cases assigned to them) |
 | **Plant Day Closes** (list) | Who closed which plant and day, with the case snapshot | Finance (all); Plant Manager (own plants) |
+| **Plant Day Close Scorecard** (report, Finance page) | Per plant for the chosen month: Plant Manager, **on-time rate %**, days due, closed on time (before 15:00 the next day), late, not closed, closed by cover, average close time. Worst first, with a chart. Counting starts from the first day close ever recorded. | Finance, Internal Control, COO |
 | **Codes Not in Register** (report) | Terminals, virtual accounts and Squad codes on imported lines that are not in the register, with a plant to fill in | Finance |
 | **Legacy Account Use** (report) | Transfers into legacy / shared accounts, by payer | Finance, COO |
 | **Card Sales vs Provider** (report) | The R1 detail per till per day | Finance |
@@ -102,6 +103,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | 0085a | Treasury officer Omodolapo Deborah Adebayo linked to her plants and the desk role |
 | 0085b | Finance page Sungas · Bank Balance chart; collection accounts linked to bank GLs |
 | posa-0054 / 0055 / 0056 | Till asks for the transfer Session ID digits / payer name in a pop-up |
+| **0087a** | Plant Day Close Scorecard on the Finance page |
 | **0087** | Plant Day Close, import alert, missing-close escalation, PM sees only own plants' cases and dashboard rows, day close in the dashboard and Monday pack |
 
 ## 9. Open items
