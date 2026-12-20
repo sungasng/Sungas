@@ -1,0 +1,143 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Statement Import",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 18:00:00.000000",
+ "modified": "2026-12-20 18:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 0,
+ "track_changes": 1,
+ "autoname": "format:IMP-{YYYY}-{#####}",
+ "fields": [
+  {
+   "fieldname": "import_type",
+   "fieldtype": "Select",
+   "label": "What is it",
+   "options": "Bank statement\nProvider report",
+   "reqd": 1,
+   "default": "Bank statement",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "collection_account",
+   "fieldtype": "Link",
+   "label": "Bank account",
+   "options": "Sungas Collection Account",
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.import_type=='Bank statement'",
+   "depends_on": "eval:doc.import_type=='Bank statement'"
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "label": "Provider",
+   "options": "Sungas Payment Provider",
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.import_type=='Provider report'",
+   "depends_on": "eval:doc.import_type=='Provider report'",
+   "description": "Squad transaction report (csv or xlsx) for now; other providers are added as their reports arrive"
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File (.csv, .xlsx or .xls)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nQueued\nImported\nFailed",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "period_from",
+   "fieldtype": "Date",
+   "label": "First line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_to",
+   "fieldtype": "Date",
+   "label": "Last line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rows_read",
+   "fieldtype": "Int",
+   "label": "Lines read",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_lines",
+   "fieldtype": "Int",
+   "label": "New lines",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "duplicates",
+   "fieldtype": "Int",
+   "label": "Already in the log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "log",
+   "fieldtype": "Small Text",
+   "label": "Result",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Treasury and Plant Cash Control",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Internal Control",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "title_field": "collection_account"
+}

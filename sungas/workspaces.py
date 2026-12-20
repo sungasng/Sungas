@@ -171,7 +171,11 @@ LAYOUT = {
                       _sc("Collection Accounts", "Sungas Collection Account", color="Blue"),
                       _sc("Payment Channels", "Sungas Payment Channel", color="Blue"),
                       _sc("Payment Providers", "Sungas Payment Provider", color="Blue"),
-                      _sc("Account Officers", "Sungas Account Officer", color="Blue")],
+                      _sc("Account Officers", "Sungas Account Officer", color="Blue"),
+                      # 0083: reconciliation Stage 2
+                      _sc("Statement Imports", "Sungas Statement Import", color="Green"),
+                      _sc("Bank Events", "Sungas Bank Event", color="Green"),
+                      _sc("Card Sales vs Provider", "Card Sales vs Provider", kind="Report", color="Red")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

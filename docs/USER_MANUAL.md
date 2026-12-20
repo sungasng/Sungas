@@ -804,3 +804,12 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Payment Provider**: agreed charge rate, settlement day (T+n), how and when the daily report arrives.
 - **Account Officer**: one per plant, linked to the Employee record (the phone must be on the Employee record). Where it is blank, the desk role and the covering officer take the plant's cases.
 - Role **Treasury and Plant Cash Control** works these registers and (from Stage 3) the reconciliation cases.
+
+
+## 12.16 Importing statements and the card match (Patch 0083, Stage 2)
+
+1. Finance workspace > **Statement Imports** > New. Choose **Bank statement** and the bank account, or **Provider report** and the provider (Squad for now). Attach the bank's export as .csv, .xlsx or .xls, save and press **Import**. Large statements run in the background; the form refreshes itself.
+2. The result shows the first and last dates, the new lines and the lines already in the log. Importing the same or an overlapping file again adds nothing twice.
+3. **Bank Events** lists every statement line with its kind (plant sweep, card settlement, Squad payout, transfer in, charge, …), the plant where it can be told, and the Session ID, terminal, virtual account and payer name read from the narration.
+4. **Card Sales vs Provider** (R1) compares each till's ERPNext card payments per day with the provider's report for the terminal(s) linked to that till. Anything other than *Matched* needs attention: a difference, a terminal with no till linked, a till with no terminal, or a terminal not in the register.
+5. For R1 to work: link each terminal to its till in **Payment Channels**, and set the card **Mode of Payment** on each provider in **Payment Providers**.
