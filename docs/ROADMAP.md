@@ -321,7 +321,19 @@ Live ERP data already set up by API (no deploy needed): accounts 7106, 1442, 144
 
 ---
 
-## 14. 🟡 Bank Statement App (Existing, Needs UAT)
+## 14. 🟢 Bank & POS Reconciliation — BUILT (0082–0087, posa-0054–0056)
+
+Built in the Sungas app itself (not the Bank-Statement app below). Guide: [RECONCILIATION.md](RECONCILIATION.md).
+| # | Item | Status |
+|---|---|---|
+| R-1 | Registers, statement import, R1–R4 matching, cases with second-person approval | ✅ 0082–0084 |
+| R-2 | Daily dashboard, legacy accounts, Monday pack | ✅ 0085 |
+| R-3 | Plant Day Close, import alert, PM sees own plants only | ✅ 0087 |
+| R-4 | First real Stanbic + Squad import on live; map unknown codes; link remaining GLs | 🟡 Treasury |
+| R-5 | Provider importers for ALAT, Moniepoint, Keystone, First Bank | 🟡 awaiting samples |
+| R-6 | Employee records visible to HR only | ✅ 0086 |
+
+## 14b. 🟡 Bank Statement App (Existing, Needs UAT)
 
 23 doctypes already built in `/app/forks/Bank-Statement` (bank_account_limit, bank_statement, bank_statement_format, bank_statement_item, bank_statement_mapping_item, bank_transaction_type, document_party_type, document_type_to_be_paid, merged_payment_beneficiaries, payment_advice, payment_advice_item, payment_instruction, payment_proposal_item, payment_run, payment_run_filter, payment_run_filter_item, payment_run_settings, third_party_search_fields, transaction_type_journal_template, voucher_search_key, voucher_search_specifications, …).
 

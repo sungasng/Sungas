@@ -37,7 +37,12 @@ def daily_rows(on=None):
             group by ifnull(plant, '(no plant)')""", on, as_dict=True):
         rows[e.plant]["unmatched"] += e.amt or 0
         rows[e.plant]["unmatched_lines"] += e.n
-    out = [{"plant": p, **v} for p, v in rows.items()]
+    from sungas.recon_close import close_plants, closed_on
+
+    need, done = set(close_plants()), closed_on(on)
+    for p in need:
+        rows[p]
+    out = [{"plant": p, **v, "day_closed": ("Yes" if p in done else "No") if p in need else ""} for p, v in rows.items()]
     return sorted(out, key=lambda r: (-r["overdue"], -r["open"], r["plant"]))
 
 
@@ -52,7 +57,7 @@ def freshness():
     for a in frappe.get_all("Sungas Collection Account", filters={"status": ["!=", "Retired"]}, fields=["name", "bank"]):
         last = frappe.db.sql("select max(posting_date) from `tabSungas Bank Event` where collection_account = %s",
                              a.name)[0][0]
-        if last and getdate(last) < getdate(last_wd):
+        if not last or getdate(last) < getdate(last_wd):  # 0087: never imported counts as late too
             out.append({"what": f"{a.bank} {a.name}", "last": last})
     for p in frappe.get_all("Sungas Payment Provider", filters={"enabled": 1}, pluck="name"):
         last = frappe.db.sql("select max(txn_date) from `tabSungas Provider Transaction` where provider = %s", p)[0][0]
@@ -138,8 +143,15 @@ def pack_html():
               _table(["Refund", "Provider", "Date", "Amount", "Person", "Plant"],
                      [[r.name, r.provider, r.refund_date, m(r.amount), r.released_by, r.plant or ""] for r in sp])
               if sp else "<p>None.</p>"]
+    from sungas.recon_close import missed_between
+
+    miss = missed_between(frm, to)
+    parts += [f"<h4>6. Plant days not closed by the Plant Manager: {sum(len(v) for v in miss.values())}</h4>",
+              _table(["Plant", "Days not closed", "Dates"],
+                     [[p.replace(" - SCL", ""), len(d), ", ".join(str(x)[5:] for x in d)] for p, d in
+                      sorted(miss.items(), key=lambda kv: -len(kv[1]))]) if miss else "<p>Every plant closed every day.</p>"]
     fr = freshness()
-    parts += ["<h4>6. Statements or reports not imported up to the last working day</h4>",
+    parts += ["<h4>7. Statements or reports not imported up to the last working day</h4>",
               _table(["Account / report", "Latest line"], [[f["what"], f["last"]] for f in fr]) if fr else "<p>All up to date.</p>"]
     return "".join(parts)
 

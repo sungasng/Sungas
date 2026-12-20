@@ -129,6 +129,10 @@ LAYOUT = {
                       _sc("My Accounts Scorecard", "Commercial Accounts Performance", kind="Report", color="Blue"),
                       _sc("My Engagement Plans", "Weekly Engagement Plan", color="Orange"),
                       _sc("Receipts to Confirm", "Stock Entry", stats='{"docstatus": 0}'),
+                      # 0087: reconciliation -- close my day, my plant's cases
+                      _sc("Close My Day", "Sungas Plant Day Close", color="Green"),
+                      _sc("My Reconciliation Cases", "Sungas Reconciliation Case", stats='{"status": ["in", ["Open", "Investigating", "Awaiting approval"]]}', color="Red"),
+                      _sc("Reconciliation Daily", "Reconciliation Daily", kind="Report", color="Red"),
                       _sc("Material Requests", "Material Request"),
                       _sc("Variance Cases", "Inter-Outlet Variance Case", color="Red"),
                       _sc("Transit Loss Cases", "Transit Loss Variance Case", color="Red"),
@@ -185,7 +189,9 @@ LAYOUT = {
                       _sc("Codes Not in Register", "Codes Not in Register", kind="Report", color="Orange"),
                       # 0085: reconciliation Stage 4
                       _sc("Reconciliation Daily", "Reconciliation Daily", kind="Report", color="Red"),
-                      _sc("Legacy Account Use", "Legacy Account Use", kind="Report", color="Orange")],
+                      _sc("Legacy Account Use", "Legacy Account Use", kind="Report", color="Orange"),
+                      # 0087: plant day closes
+                      _sc("Plant Day Closes", "Sungas Plant Day Close", color="Green")],
     },
     "Sungas HR Desk": {
         "cards": COMMON + ["Sungas · Leave Applications Open", "Total Employees", "New Hires (This Year)",

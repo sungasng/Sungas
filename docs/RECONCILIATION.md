@@ -1,0 +1,112 @@
+# Sungas Bank & POS Reconciliation — Complete Guide
+
+Version 1.1 · 22 December 2026 · patches 0082–0085b, 0087 (Sungas ERPNext), posa-0054–0056 (POS Awesome).
+Agreed in Reconciliation Plan v1.1 (BA response in Requirements Brief v0.13 §21; Head of Finance and COO concurred 20 December 2026).
+
+ERPNext is the record for reconciliation. LMD Desk is not involved, except that LMD orders reach ERPNext as POS / Sales Invoices like any other sale.
+
+---
+
+## 1. Who does what
+
+| Person / role | ERPNext role | What they do |
+|---|---|---|
+| Treasury desk: Omodolapo (Dolapo) Adebayo and the plant account officers | **Treasury and Plant Cash Control** | Import statements and provider reports every working day by 10:00. Work R1, R2 and R3-credit cases. Approve other people's cases. Keep the registers. Map unknown codes. |
+| Account officer for a plant (Sungas Account Officer register) | Treasury and Plant Cash Control | Owns that plant's R1 / R2 / R3-credit cases. A covering officer takes them when the officer is away or not set up. |
+| Plant Manager | LPG Plant Manager | Records cash deposits (Sungas Bank Deposit) with the teller or agent reference. Owns R3 "transfer with no bank credit" and R4 cash cases. **Closes the plant's day** (Plant Day Close). Sees **only their own plants**. |
+| Cashier | LPG POS User | On a transfer sale, the till asks for the last 6 digits of the Session ID or the payer's name (pop-up). |
+| Head of Finance | LPG Head of Finance | Receives escalations and the Monday pack. Approves account closures. Can approve cases. |
+| Internal Control | Internal Control | Copied on cash-deposit escalations and the Monday pack. Read-only. |
+
+Rules that always apply:
+- **Tolerance is ₦0** for R1, R3 and R4. R2 compares charges with the agreed rate.
+- **No self-approval.** The person who puts a case up for approval can never approve it.
+- Matching is against **individual bank lines** (Sungas Bank Event), never ledger balances.
+- Transfers match on **Session ID digits first**, then payer name. They never match on amount and date alone.
+
+## 2. The daily timeline
+
+| When (site time) | What happens | Who |
+|---|---|---|
+| During the day | Sales are rung on POS Awesome. Transfer sales get the Session ID digits / payer name. Cash is lodged and banked. | Cashier, Plant Manager |
+| By 10:00 next working day | Import yesterday's bank statements (CSV / XLSX) and provider reports into **Statement Imports**. Re-importing the same file adds nothing. | Treasury desk |
+| 11:00 working days | **Import alert:** any account or provider report not imported up to the last working day, or never imported, goes to the Treasury desk and the Head of Finance. | System |
+| 11:00 daily | **Day close reminder** to each Plant Manager whose plant has no Plant Day Close for yesterday. | System |
+| 15:00 daily | **Missing day closes** go to the Treasury desk and the Head of Finance. | System |
+| Nightly | **Matching run** over the last 10 days (R1–R4). New exceptions open cases. Items that now match clear their case automatically. Overdue cases escalate. | System |
+| Monday 08:00 | **Monday pack** e-mail to the Head of Finance, the Treasury desk and Internal Control. | System |
+
+Treasury can also run the match at once from the **Reconciliation Cases** list (Run matching now), for example right after an import.
+
+## 3. The four matches
+
+| Match | Compares | Case owner | Days to clear | Escalates to |
+|---|---|---|---|---|
+| **R1** Card sales | Card sales per till (POS) vs the card provider's report for its terminals | Account officer | 2 | Head of Finance |
+| **R2** Payout | Provider payout received vs sales − known refunds − agreed charges, on the expected settlement day | Account officer | 3 (charge differs: 5) | Head of Finance |
+| **R3** Transfers | Transfer sales per plant per day vs bank credits (virtual accounts, provider transfer lines, and transfers matched by Session ID / payer name) | No credit: **Plant Manager** (1 day). Credit with no sale: account officer (5 days) | 1 / 5 | Head of Finance |
+| **R4** Cash | Each Sungas Bank Deposit vs a bank credit within 3 days with the teller / deposit-agent reference | **Plant Manager** on the deposit | 1 | Head of Finance + Internal Control |
+
+Working days skip Saturday and Sunday. A match is not judged until one working day after the item's date, so normal next-day credits don't raise cases.
+
+## 4. Reconciliation cases
+
+1. **Opened** by the nightly run. There is one case per item (rule + till/plant/deposit + date), so re-running never duplicates. The owner gets a bell, e-mail and WhatsApp alert. If no owner is set, the case goes to the Treasury desk.
+2. **Take**: the owner (or anyone on the desk) marks it **Investigating** under their name.
+3. **Put up for approval**: choose a resolution (Explained: timing, Bank or provider corrected it, Posting error corrected in ERPNext, Write off) and write what was found (at least a sentence). The status becomes **Awaiting approval** and approvers are alerted.
+4. **Approve** or **Send back**: a **different** Finance person (Treasury desk, Head of Finance, Accounts Manager) approves it, giving **Cleared** or **Written off**, or sends it back with a reason.
+5. **Auto-clear**: if the missing credit arrives later, the next run clears the case as "Matched on a later run".
+6. **Overdue**: past the due date, the escalation roles above are alerted once.
+
+A case can only be closed through Approve. Every case keeps who raised it, who explained it, who approved it and when.
+
+## 5. Plant Day Close (patch 0087)
+
+Each Plant Manager confirms their plant's day once it has ended (normally yesterday):
+1. My Plant workspace → **Close My Day** → New.
+2. Pick the plant and the day, then tick the confirmation: *"I have checked the day's cash banked, transfers and card sales for this plant, and every open case with me is being worked on."*
+3. On save, the system records who closed it and when, the open cases at the plant, the open cases with you, and the overdue cases with you.
+4. If you have an **overdue** case, you must write a note saying what is holding it up.
+5. Only that plant's Plant Manager (or Treasury desk / Head of Finance for cover) can close it. There is **one close per plant per day**, and it **cannot be changed** after saving (add a comment instead).
+
+Plants that need a close are those on the Account Officer register with a Plant Manager set on the Warehouse.
+
+## 6. How it is tracked
+
+| Where | What it shows | Who sees it |
+|---|---|---|
+| **Reconciliation Daily** (report) | Per plant: whether the PM closed the day, open, overdue, awaiting approval, oldest case age, R1–R4 counts, open differences, unmatched credits. Top line: statements / reports not imported. | Finance, Internal Control, COO (all plants); Plant Manager (own plants only) |
+| **Reconciliation Cases** (list) | Every case with status, owner, due date and difference | Finance (all); Plant Manager (own plants plus cases assigned to them) |
+| **Plant Day Closes** (list) | Who closed which plant and day, with the case snapshot | Finance (all); Plant Manager (own plants) |
+| **Codes Not in Register** (report) | Terminals, virtual accounts and Squad codes on imported lines that are not in the register, with a plant to fill in | Finance |
+| **Legacy Account Use** (report) | Transfers into legacy / shared accounts, by payer | Finance, COO |
+| **Card Sales vs Provider** (report) | The R1 detail per till per day | Finance |
+| **Monday pack** (e-mail) | 1 open cases by age · 2 overdue cases and who holds them · 3 closed and written off last week · 4 legacy / shared account transfers · 5 refunds released and signed by the same person · 6 plant days not closed by the PM · 7 statements not imported | Head of Finance, Treasury desk, Internal Control |
+
+## 7. Registers to keep up to date
+
+- **Collection Accounts**: each bank / virtual account with status (Active / Legacy / Retired), plants, provider and **Bank account (GL)**. R4 needs the GL link. Reclassify after 30 days unused. Closing needs Head of Finance approval after a 90-day check for credits.
+- **Payment Channels**: terminals, virtual accounts and Squad codes, each with its plant and till.
+- **Payment Providers**: settlement days, agreed charge rate and cap, payout scope.
+- **Account Officers**: one per plant with an officer and a covering officer. The officer needs a phone on their Employee record for alerts.
+- **Provider Refunds**: refunds are netted from the expected payout. The same person releasing and signing off a refund is flagged in the Monday pack.
+
+## 8. Patch history
+
+| Patch | What it added |
+|---|---|
+| 0082 | Registers, Treasury and Plant Cash Control role, account officers |
+| 0083 | Statement / provider-report import, Bank Event log, R1 card match |
+| 0084 | R2 payout (charges and refunds), R3 transfers (Session ID / payer), R4 cash deposits, cases with second-person approval, unknown codes |
+| 0085 | Reconciliation Daily, Legacy Account Use, Monday pack |
+| 0085a | Treasury officer Omodolapo Deborah Adebayo linked to her plants and the desk role |
+| 0085b | Finance page Sungas · Bank Balance chart; collection accounts linked to bank GLs |
+| posa-0054 / 0055 / 0056 | Till asks for the transfer Session ID digits / payer name in a pop-up |
+| **0087** | Plant Day Close, import alert, missing-close escalation, PM sees only own plants' cases and dashboard rows, day close in the dashboard and Monday pack |
+
+## 9. Open items
+
+- Treasury to map the unknown codes found on the first imports (terminals 2039JQ63, 2039JO3U; Squad codes NHVL7ECV, 85T3TNHY, GTPOABX5YS, VBDZEW4M; check 2039NHFV vs 2039NHFW).
+- Treasury to link the collection accounts still missing a **Bank account (GL)**. Confirm 0663669342 is GT Bank, and Zenith 0104539407 vs 1014539407.
+- Provider-report importers for ALAT, Moniepoint, Keystone and First Bank once samples arrive.
+- First real Stanbic statement and Squad report import to confirm the readers on live exports.

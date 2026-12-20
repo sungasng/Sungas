@@ -140,6 +140,9 @@ permission_query_conditions = {
     "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_query",
     # Patch 0086: only HR sees other employees; everyone else sees only their own record.
     "Employee": "sungas.overrides.employee_scope.employee_query",
+    # Patch 0087: a plant manager sees only her own plants' reconciliation cases and day closes.
+    "Sungas Reconciliation Case": "sungas.overrides.case_scope.recon_case_query",
+    "Sungas Plant Day Close": "sungas.overrides.case_scope.day_close_query",
 }
 
 has_permission = {
@@ -151,6 +154,8 @@ has_permission = {
     "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_has_permission",
     "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_has_permission",
     "Employee": "sungas.overrides.employee_scope.employee_has_permission",
+    "Sungas Reconciliation Case": "sungas.overrides.case_scope.recon_case_has_permission",
+    "Sungas Plant Day Close": "sungas.overrides.case_scope.day_close_has_permission",
 }
 
 # (commented stub below kept intentionally for reference)
@@ -430,6 +435,9 @@ scheduler_events = {
         "30 7 * * 1": ["sungas.commercial_desk.weekly_digest"],
         # Patch 0085 -- reconciliation Monday pack to Head of Finance, Treasury desk, Internal Control.
         "0 8 * * 1": ["sungas.recon_pack.send_pack"],
+        # Patch 0087 -- plant day close reminder + statement import alert (11:00), missing closes to Finance (15:00).
+        "0 11 * * *": ["sungas.recon_close.remind", "sungas.recon_close.check_imports"],
+        "0 15 * * *": ["sungas.recon_close.escalate_missing"],
         # Patch 0034 -- Tuesday 23:00 behind-target nudge (owners + desk portfolio view).
         "0 23 * * 2": ["sungas.commercial_desk.target_nudge"],
         # Patch 0035 -- engagement plan deadlines (configurable in Sungas Engagement Settings).

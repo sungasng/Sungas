@@ -1,0 +1,39 @@
+{
+ "doctype": "DocType",
+ "name": "Sungas Plant Day Close",
+ "module": "Sungas",
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-22 12:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "istable": 0,
+ "track_changes": 1,
+ "autoname": "format:DC-{plant}-{close_date}",
+ "description": "The Plant Manager confirms each day's money: sales, cash banked and transfers checked, open reconciliation cases explained.",
+ "fields": [
+  {"fieldname": "plant", "fieldtype": "Link", "label": "Plant", "options": "Warehouse", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "close_date", "fieldtype": "Date", "label": "Day being closed", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1,
+   "description": "Normally yesterday."},
+  {"fieldname": "confirm", "fieldtype": "Check", "label": "I have checked the day's cash banked, transfers and card sales for this plant, and every open case with me is being worked on", "reqd": 0},
+  {"fieldname": "note", "fieldtype": "Small Text", "label": "Note",
+   "description": "Required when you have an overdue reconciliation case."},
+  {"fieldname": "col_a", "fieldtype": "Column Break"},
+  {"fieldname": "plant_manager", "fieldtype": "Link", "label": "Closed by", "options": "User", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "confirmed_on", "fieldtype": "Datetime", "label": "Closed on", "read_only": 1},
+  {"fieldname": "open_cases", "fieldtype": "Int", "label": "Open cases at the plant", "read_only": 1},
+  {"fieldname": "cases_with_me", "fieldtype": "Int", "label": "Open cases with me", "read_only": 1},
+  {"fieldname": "overdue_with_me", "fieldtype": "Int", "label": "Overdue cases with me", "read_only": 1}
+ ],
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "report": 1, "export": 1},
+  {"role": "LPG Plant Manager", "read": 1, "write": 1, "create": 1, "report": 1},
+  {"role": "Treasury and Plant Cash Control", "read": 1, "report": 1, "export": 1},
+  {"role": "LPG Head of Finance", "read": 1, "report": 1, "export": 1},
+  {"role": "Accounts Manager", "read": 1, "report": 1},
+  {"role": "Internal Control", "read": 1, "report": 1, "export": 1},
+  {"role": "COO", "read": 1, "report": 1}
+ ],
+ "sort_field": "close_date",
+ "sort_order": "DESC"
+}

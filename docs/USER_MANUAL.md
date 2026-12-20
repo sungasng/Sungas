@@ -4,6 +4,8 @@
 > **Audience:** Cashiers, Outlet Managers, Sales Managers, Approvers (Plant Manager / Head of Sales / Head of Operations / Head of Finance), Accountants, Inventory Officers, System Administrators.
 > **Scope:** Daily operations, POS Awesome, pricing tier engine + price change request workflow, sequential variance approval workflow (Wave D-1), variance JE handling, FIRS receipt compliance, role-based access. Covers everything live in production as of the date above. Roadmap items are explicitly flagged in §13.
 
+> **Bank & POS reconciliation:** the complete guide (who does what, daily timeline, R1–R4, cases, Plant Day Close, tracking, Monday pack) is in **[RECONCILIATION.md](RECONCILIATION.md)**. §12.15–12.20 below are the patch-by-patch notes.
+
 ---
 
 ## 1. Roles & What They Can Do
@@ -861,3 +863,11 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Plant Managers** can still pick any employee by name in a dropdown (for example on a form). The dropdown shows only the ID and name, and they cannot open the record.
 - Leave, attendance, expense claims and salary slips keep their existing per-person rules.
 - If a staff member sees nothing under Employee, HR must set their login in the Employee record's **User ID** field.
+
+## 12.20 Plant Day Close, import alert and Plant Manager scope (Patch 0087)
+- **Plant Day Close:** each Plant Manager confirms yesterday from My Plant → **Close My Day**. Tick the confirmation, and add a note if you have an overdue reconciliation case. There is one close per plant per day, and it cannot be changed afterwards.
+- **11:00:** Plant Managers who have not closed yesterday get a reminder. On working days, the Treasury desk and the Head of Finance get a list of bank accounts and provider reports not imported up to the last working day (including accounts never imported).
+- **15:00:** plants still not closed for yesterday go to the Treasury desk and the Head of Finance.
+- **Reconciliation Daily** has a new **Day closed by PM** column, and Plant Managers can open the report (own plants only). The Monday pack has a new section: **6. Plant days not closed by the Plant Manager**.
+- **Plant Managers now see only their own plants' reconciliation cases** (plus any case assigned to them) and day closes. Finance, Internal Control and the COO still see all.
+- Full guide: [RECONCILIATION.md](RECONCILIATION.md).

@@ -1,5 +1,6 @@
 """Patch 0085 -- reconciliation dashboard: open cases per plant (by match, overdue, oldest), unmatched credits,
 statements and reports not imported up to the last working day."""
+import frappe
 from frappe import _
 
 from sungas.recon_pack import daily_rows, freshness
@@ -8,8 +9,15 @@ from sungas.recon_pack import daily_rows, freshness
 def execute(filters=None):
     f = filters or {}
     rows = daily_rows(f.get("date"))
+    from sungas.overrides.case_scope import _plants, _recon_scoped
+
+    user = frappe.session.user
+    if _recon_scoped(user):  # 0087: a Plant Manager sees only her own plants
+        mine = set(_plants(user))
+        rows = [r for r in rows if r["plant"] in mine]
     cols = [
         {"fieldname": "plant", "label": _("Plant"), "fieldtype": "Data", "width": 160},
+        {"fieldname": "day_closed", "label": _("Day closed by PM"), "fieldtype": "Data", "width": 110},
         {"fieldname": "open", "label": _("Open cases"), "fieldtype": "Int", "width": 95},
         {"fieldname": "overdue", "label": _("Overdue"), "fieldtype": "Int", "width": 80},
         {"fieldname": "awaiting", "label": _("Awaiting approval"), "fieldtype": "Int", "width": 120},
