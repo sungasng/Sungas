@@ -1,0 +1,132 @@
+{
+ "doctype": "DocType",
+ "name": "LMD Delivery Pricing Vehicle",
+ "module": "Sungas",
+ "istable": 1,
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "owner": "Administrator",
+ "creation": "2026-12-20 09:00:00.000000",
+ "modified": "2026-12-20 09:00:00.000000",
+ "modified_by": "Administrator",
+ "fields": [
+  {
+   "fieldname": "vehicle_class",
+   "fieldtype": "Select",
+   "label": "Vehicle",
+   "options": "MDS\nTDS\nBDS",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "base_fee",
+   "fieldtype": "Currency",
+   "label": "Base fare",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "per_km",
+   "fieldtype": "Currency",
+   "label": "Per road km",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "per_min",
+   "fieldtype": "Currency",
+   "label": "Per traffic minute",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "min_charge",
+   "fieldtype": "Currency",
+   "label": "Minimum",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "add_on",
+   "fieldtype": "Currency",
+   "label": "Each extra cylinder",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ceiling",
+   "fieldtype": "Currency",
+   "label": "Ceiling (inside coverage)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "payload_kg",
+   "fieldtype": "Float",
+   "label": "Payload kg (if no vehicle record)"
+  },
+  {
+   "fieldname": "max_cylinders",
+   "fieldtype": "Int",
+   "label": "Max cylinders per trip"
+  },
+  {
+   "fieldname": "coverage_km",
+   "fieldtype": "Float",
+   "label": "Coverage km",
+   "default": "5"
+  },
+  {
+   "fieldname": "cost_per_km",
+   "fieldtype": "Currency",
+   "label": "Cost per km (floor)"
+  },
+  {
+   "fieldname": "wear_per_trip",
+   "fieldtype": "Currency",
+   "label": "Wear per trip (floor)"
+  },
+  {
+   "fieldname": "purchase_cost",
+   "fieldtype": "Currency",
+   "label": "Purchase cost (floor)"
+  },
+  {
+   "fieldname": "depreciation_months",
+   "fieldtype": "Int",
+   "label": "Depreciation months",
+   "default": "36"
+  },
+  {
+   "fieldname": "depreciation_on",
+   "fieldtype": "Check",
+   "label": "Include depreciation",
+   "default": "1"
+  },
+  {
+   "fieldname": "orders_per_day",
+   "fieldtype": "Float",
+   "label": "Planning orders per day"
+  }
+ ],
+ "field_order": [
+  "vehicle_class",
+  "label",
+  "base_fee",
+  "per_km",
+  "per_min",
+  "min_charge",
+  "add_on",
+  "ceiling",
+  "payload_kg",
+  "max_cylinders",
+  "coverage_km",
+  "cost_per_km",
+  "wear_per_trip",
+  "purchase_cost",
+  "depreciation_months",
+  "depreciation_on",
+  "orders_per_day"
+ ],
+ "permissions": []
+}

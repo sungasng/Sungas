@@ -1,0 +1,275 @@
+{
+ "doctype": "DocType",
+ "name": "LMD Delivery Pricing Rule",
+ "module": "Sungas",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "engine": "InnoDB",
+ "autoname": "format:DPR-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "plant",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "owner": "Administrator",
+ "creation": "2026-12-20 09:00:00.000000",
+ "modified": "2026-12-20 09:00:00.000000",
+ "modified_by": "Administrator",
+ "fields": [
+  {
+   "fieldname": "plant",
+   "fieldtype": "Data",
+   "label": "LMD plant (e.g. Ikeja - SCL)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Datetime",
+   "label": "Effective from",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engine",
+   "fieldtype": "Select",
+   "label": "Formula",
+   "options": "v2\nv1",
+   "default": "v2",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "legs",
+   "fieldtype": "Float",
+   "label": "Chargeable legs",
+   "default": "1"
+  },
+  {
+   "fieldname": "weight_multiplier",
+   "fieldtype": "Float",
+   "label": "Weight multiplier",
+   "default": "2"
+  },
+  {
+   "fieldname": "road_factor",
+   "fieldtype": "Float",
+   "label": "Road factor if maps fail",
+   "default": "1.3"
+  },
+  {
+   "fieldname": "vat_rate",
+   "fieldtype": "Percent",
+   "label": "VAT %",
+   "default": "7.5"
+  },
+  {
+   "fieldname": "busy_enabled",
+   "fieldtype": "Check",
+   "label": "Busy-time level on"
+  },
+  {
+   "fieldname": "busy_multiplier",
+   "fieldtype": "Float",
+   "label": "Busy-time multiplier",
+   "default": "1.5"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "margin_pct",
+   "fieldtype": "Percent",
+   "label": "Floor target margin %",
+   "default": "0"
+  },
+  {
+   "fieldname": "cost_segments",
+   "fieldtype": "Int",
+   "label": "Cost segments per order",
+   "default": "4"
+  },
+  {
+   "fieldname": "delivery_days",
+   "fieldtype": "Int",
+   "label": "Delivery days per month",
+   "default": "26"
+  },
+  {
+   "fieldname": "v1_section",
+   "fieldtype": "Section Break",
+   "label": "v1 (27 November) numbers \u2014 used when Formula = v1",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "v1_base_fee",
+   "fieldtype": "Currency",
+   "label": "v1 base fee",
+   "default": "2000"
+  },
+  {
+   "fieldname": "v1_per_km",
+   "fieldtype": "Currency",
+   "label": "v1 per km",
+   "default": "500"
+  },
+  {
+   "fieldname": "v1_min_charge",
+   "fieldtype": "Currency",
+   "label": "v1 minimum",
+   "default": "2000"
+  },
+  {
+   "fieldname": "v1_max_charge",
+   "fieldtype": "Currency",
+   "label": "v1 maximum",
+   "default": "4500"
+  },
+  {
+   "fieldname": "v1_extra_cylinder_factor",
+   "fieldtype": "Float",
+   "label": "v1 extra cylinder \u00d7 base",
+   "default": "0.5"
+  },
+  {
+   "fieldname": "vehicles_section",
+   "fieldtype": "Section Break",
+   "label": "Rate card by vehicle"
+  },
+  {
+   "fieldname": "vehicles",
+   "fieldtype": "Table",
+   "label": "Vehicles",
+   "options": "LMD Delivery Pricing Vehicle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for change",
+   "reqd": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved by (Head of Finance)",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lmd_applied_on",
+   "fieldtype": "Datetime",
+   "label": "Applied in LMD on",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "LMD Delivery Pricing Rule",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "field_order": [
+  "plant",
+  "effective_from",
+  "engine",
+  "legs",
+  "weight_multiplier",
+  "road_factor",
+  "vat_rate",
+  "busy_enabled",
+  "busy_multiplier",
+  "cb1",
+  "margin_pct",
+  "cost_segments",
+  "delivery_days",
+  "v1_section",
+  "v1_base_fee",
+  "v1_per_km",
+  "v1_min_charge",
+  "v1_max_charge",
+  "v1_extra_cylinder_factor",
+  "vehicles_section",
+  "vehicles",
+  "approval_section",
+  "reason",
+  "requested_by",
+  "approved_by",
+  "approved_on",
+  "lmd_applied_on",
+  "amended_from"
+ ],
+ "description": "LMD delivery charge rule (pricing v2). Submitting = Head of Finance approval; LMD applies the latest approved rule per plant within 15 minutes.",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "LPG Head of Finance",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "LPG Head of Operations",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "COO",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ]
+}

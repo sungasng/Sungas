@@ -778,3 +778,18 @@ The following items from the agreed operations protocol are **not yet implemente
   ON: when payroll is approved and the salary slips are submitted, each staff member is e-mailed their payslip PDF
   (*Sungas Payslip* format, bank number masked) at their preferred e-mail. OFF: no payslip e-mails.
   Staff without an e-mail receive nothing. (The switch sets ERPNext's own Payroll Settings option.)
+
+## 12.14 LMD delivery rates: LMD Delivery Pricing Rule (Patch 0081)
+
+- Search **LMD Delivery Pricing Rule**. One rule per change, per plant (e.g. *Ikeja - SCL*), with *Effective from*.
+- Rate card rows per vehicle (Bike = MDS, Tricycle = TDS): base fare, per road km, per traffic minute, minimum,
+  each extra cylinder, ceiling (inside the coverage radius), payload and maximum cylinders, coverage km, and the
+  floor costs (cost per km, wear per trip, purchase cost, depreciation) used on approved trips beyond the radius.
+- Operations or Finance save the draft with a reason; the **Head of Finance** gets an approval alert and **submits**
+  to approve (approver and date are stamped). Within 15 minutes LMD applies it as a new rule version
+  (Desk > Plant & rules > Rule versions shows "ERPNext DPR-xxxxx approved by … on …"); *Applied in LMD on* is filled.
+- To change rates: **Amend** the approved rule (or create a new one), set *Effective from*, and submit again.
+  To go back, submit a rule with the earlier numbers, or switch back to an earlier version in LMD.
+- A draft for Ikeja with the seed rates (effective 25 Dec 2026) is created by the update — check *Max cylinders*
+  and *Payload* with the Head of Operations, then submit.
+
