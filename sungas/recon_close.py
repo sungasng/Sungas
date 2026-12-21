@@ -84,8 +84,8 @@ def escalate_missing():
     day = add_days(today(), -1)
     miss = missing(day)
     if miss:
-        _ring(role_users([DESK, HOF]), f"{len(miss)} plant(s) not closed for {day}",
-              ", ".join(p.replace(" - SCL", "") for p in miss))
+        _ring(role_users([DESK, HOF]), f"Day not closed: {len(miss)} Plant Manager(s) have not done Close My Day for {day}",
+              "Plants: " + ", ".join(p.replace(" - SCL", "") for p in miss))
 
 
 def check_imports():

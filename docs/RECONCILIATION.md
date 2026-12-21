@@ -5,6 +5,24 @@ Agreed in Reconciliation Plan v1.1 (BA response in Requirements Brief v0.13 §21
 
 ERPNext is the record for reconciliation. LMD Desk is not involved, except that LMD orders reach ERPNext as POS / Sales Invoices like any other sale.
 
+## 0. What the reconciliation checks are called
+
+Screens and alerts show a short code in front of each check. This is what each one means.
+
+| On screen | Plain name | What it checks |
+|---|---|---|
+| R1 | **Card sales check** | Card sales on each till = the card provider's report |
+| R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |
+| R3 | **Transfer check** | Every transfer sale has its bank credit (found by the Session ID digits or payer name), and every credit has a sale |
+| R4 | **Cash deposit check** | Every cash deposit recorded by the plant reached the bank |
+| R5 | **Statement gap check** | No days or lines are missing between imported statements |
+| R6 | **Own-transfer check** | Money moved between our own accounts (including the nightly plant sweep) arrived |
+| R7 | **Payment posting check** | Every payment out of the bank is recorded in ERPNext |
+| R8 | **Bank balance check** | The bank statement balance = the ERPNext bank ledger balance (weekly) |
+| R9 | **Unknown account check** | No own account is missing from the register |
+
+**How often each bank account is checked:** main accounts **daily**, plant accounts swept every night **weekly**, old (legacy) accounts **monthly**. On screen these show as "A Daily", "B Weekly" and "C Monthly" [RG §3a].
+
 ---
 
 ## 1. Who does what
@@ -33,7 +51,7 @@ Rules that always apply:
 | 11:00 working days | **Import alert:** any account or provider report not imported up to the last working day, or never imported, goes to the Treasury desk and the Head of Finance. | System |
 | 11:00 daily | **Day close reminder** to each Plant Manager whose plant has no Plant Day Close for yesterday. | System |
 | 12:00 working days | **Payment posting nudge:** Accounts get the bank payments not yet in ERPNext, each with the date it becomes an R7 case (patch 0087d) | System |
-| 15:00 daily | **Missing day closes** go to the Treasury desk and the Head of Finance. | System |
+| 15:00 daily | **Day not closed:** if a Plant Manager still has not done Close My Day for yesterday by 15:00 today, the Treasury desk and the Head of Finance get the list of those plants. | System |
 | Nightly | **Matching run** over the last 10 days (R1–R4). New exceptions open cases. Items that now match clear their case automatically. Overdue cases escalate. | System |
 | Monday 08:00 | **Monday pack** e-mail to the Head of Finance, the Treasury desk and Internal Control. | System |
 
@@ -55,10 +73,10 @@ The same file, or an overlapping period, can be imported again safely: lines alr
 
 | Match | Compares | Case owner | Days to clear | Escalates to |
 |---|---|---|---|---|
-| **R1** Card sales | Card sales per till (POS) vs the card provider's report for its terminals | Account officer | 2 | Head of Finance |
-| **R2** Payout | Provider payout received vs sales − known refunds − agreed charges, on the expected settlement day | Account officer | 3 (charge differs: 5) | Head of Finance |
-| **R3** Transfers | Transfer sales per plant per day vs bank credits (virtual accounts, provider transfer lines, and transfers matched by Session ID / payer name) | No credit: **Plant Manager** (1 day). Credit with no sale: account officer (5 days) | 1 / 5 | Head of Finance |
-| **R4** Cash | Each Sungas Bank Deposit vs a bank credit within 3 days with the teller / deposit-agent reference | **Plant Manager** on the deposit | 1 | Head of Finance + Internal Control |
+| **Card sales check (R1)** | Card sales per till (POS) vs the card provider's report for its terminals | Account officer | 2 | Head of Finance |
+| **Card payout check (R2)** | Provider payout received vs sales − known refunds − agreed charges, on the expected settlement day | Account officer | 3 (charge differs: 5) | Head of Finance |
+| **Transfer check (R3)** | Transfer sales per plant per day vs bank credits (virtual accounts, provider transfer lines, and transfers matched by Session ID / payer name) | No credit: **Plant Manager** (1 day). Credit with no sale: account officer (5 days) | 1 / 5 | Head of Finance |
+| **Cash deposit check (R4)** | Each Sungas Bank Deposit vs a bank credit within 3 days with the teller / deposit-agent reference | **Plant Manager** on the deposit | 1 | Head of Finance + Internal Control |
 
 Working days skip Saturday and Sunday. A match is not judged until one working day after the item's date, so normal next-day credits don't raise cases.
 
@@ -68,12 +86,12 @@ The nightly run also proves that money moving between our own accounts, or leavi
 
 | Check | What it proves | Case | Days | Escalates to |
 |---|---|---|---|---|
-| **R5** Statement continuity | Each day opens at the balance the last imported day closed at (works even when lines are out of order) | R5 Statement gap or balance jump | 1 | Head of Finance |
-| **R6** Own-account transfers | Money out of one of our accounts arrives in another (same amount, within 3 days). Both legs are marked Matched. | R6 Own-account transfer not received (after 1 working day) | 1 | Head of Finance + Internal Control |
-| **R6** Plant sweeps | A plant whose account is swept nightly (tier B) and took transfers shows its sweep by the next working day | R6 Plant sweep missing | 1 | Head of Finance |
-| **R7** Payments out | Every bank debit (not charges, reversals or own transfers) has a Payment Entry or Journal Entry on the account's bank GL: one to one, or by day total (e.g. one salary JE for many salary lines) | R7 Payment out not in ERPNext (after 2 working days) | 2 | Head of Finance + Internal Control |
-| **R8** Bank = ledger | The statement closing balance on the last day of each week equals the ERPNext bank GL balance | R8 Bank and ledger balances differ (one per account per week) | 3 | Head of Finance |
-| **R9** Unknown own accounts | A 10-digit account number on an own-account transfer is in the Collection Account register | R9 Own account not in register | 2 | Head of Finance |
+| **Statement gap check (R5)** | Each day opens at the balance the last imported day closed at (works even when lines are out of order) | R5 Statement gap or balance jump | 1 | Head of Finance |
+| **Own-transfer check (R6)** | Money out of one of our accounts arrives in another (same amount, within 3 days). Both legs are marked Matched. | R6 Own-account transfer not received (after 1 working day) | 1 | Head of Finance + Internal Control |
+| **Own-transfer check (R6): plant sweeps** | A plant whose account is swept nightly (tier B) and took transfers shows its sweep by the next working day | R6 Plant sweep missing | 1 | Head of Finance |
+| **Payment posting check (R7)** | Every bank debit (not charges, reversals or own transfers) has a Payment Entry or Journal Entry on the account's bank GL: one to one, or by day total (e.g. one salary JE for many salary lines) | R7 Payment out not in ERPNext (after 2 working days) | 2 | Head of Finance + Internal Control |
+| **Bank balance check (R8)** | The statement closing balance on the last day of each week equals the ERPNext bank GL balance | R8 Bank and ledger balances differ (one per account per week) | 3 | Head of Finance |
+| **Unknown account check (R9)** | A 10-digit account number on an own-account transfer is in the Collection Account register | R9 Own account not in register | 2 | Head of Finance |
 
 R8 is the closing proof: a loss anywhere makes the bank and ledger disagree. R5–R7 show where the difference came from. R9 keeps every account in the proof. R7 and R8 need the account's **Bank account (GL)** to be linked.
 
@@ -81,9 +99,9 @@ R8 is the closing proof: a loss anywhere makes the bank and ledger disagree. R5�
 
 | Tier | Accounts | Statement due | Note |
 |---|---|---|---|
-| **A Daily** | Central / multi-plant / non-plant accounts (Stanbic 0019677175, GTBank 0001830144, Fidelity 5610049710 …) | Last working day | Default for non-plant accounts |
-| **B Weekly** | Plant accounts swept nightly | 7 days | The sweep into the main account is checked every day (R6) |
-| **C Monthly** | Legacy / retired accounts | 31 days | Moves to **A Daily** by itself, with an alert, if it shows any line in the last 31 days |
+| **Checked daily** (A Daily) | Central / multi-plant / non-plant accounts (Stanbic 0019677175, GTBank 0001830144, Fidelity 5610049710 …) | Last working day | Default for non-plant accounts |
+| **Checked weekly** (B Weekly) | Plant accounts swept nightly | 7 days | The sweep into the main account is checked every day (R6) |
+| **Checked monthly** (C Monthly) | Legacy / retired accounts | 31 days | Moves to **A Daily** by itself, with an alert, if it shows any line in the last 31 days |
 
 The tier is on each Collection Account (**How often checked**). Blank = set automatically from the account type. The 11:00 import alert and the Monday pack use each account's tier.
 
@@ -127,7 +145,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | **Codes Not in Register** (report) | Terminals, virtual accounts and Squad codes on imported lines that are not in the register, with a plant to fill in | Finance |
 | **Legacy Account Use** (report) | Transfers into legacy / shared accounts, by payer | Finance, COO |
 | **Card Sales vs Provider** (report) | The R1 detail per till per day | Finance |
-| **Monday pack** (e-mail) | 1 open cases by age · 2 overdue cases and who holds them · 3 closed and written off last week · 4 legacy / shared account transfers · 5 refunds released and signed by the same person · 6 plant days not closed by the PM · 7 statements not imported | Head of Finance, Treasury desk, Internal Control |
+| **Monday pack** (e-mail) | 1 open cases by age · 2 overdue cases and who holds them · 3 closed and written off last week · 4 legacy / shared account transfers · 5 refunds released and signed by the same person · 6 plant days the Plant Manager did not close · 7 statements not imported | Head of Finance, Treasury desk, Internal Control |
 
 ## 7. Registers to keep up to date
 

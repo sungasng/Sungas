@@ -869,7 +869,7 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 ## 12.20 Plant Day Close, import alert and Plant Manager scope (Patch 0087)
 - **Plant Day Close:** each Plant Manager confirms yesterday from My Plant → **Close My Day**. Tick the confirmation, and add a note if you have an overdue reconciliation case. There is one close per plant per day, and it cannot be changed afterwards.
 - **11:00:** Plant Managers who have not closed yesterday get a reminder. On working days, the Treasury desk and the Head of Finance get a list of bank accounts and provider reports not imported up to the last working day (including accounts never imported).
-- **15:00:** plants still not closed for yesterday go to the Treasury desk and the Head of Finance.
+- **15:00:** if a Plant Manager still has not done Close My Day for yesterday, the Treasury desk and the Head of Finance get the list of those plants.
 - **Reconciliation Daily** has a new **Day closed by PM** column, and Plant Managers can open the report (own plants only). The Monday pack has a new section: **6. Plant days not closed by the Plant Manager**.
 - **Plant Managers now see only their own plants' reconciliation cases** (plus any case assigned to them) and day closes. Finance, Internal Control and the COO still see all.
 - Full guide: [RECONCILIATION.md](RECONCILIATION.md).
@@ -903,3 +903,15 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - At **12:00 on working days**, Accounts Users and Accounts Managers get a bell and an e-mail. It lists every bank payment out (from imported statements) that has no Payment Entry or Journal Entry on the bank GL yet.
 - Each line shows the account, the date paid, the amount, the narration and **the date it becomes an R7 case** (2 working days after payment).
 - Post each one with the same amount and date. It drops off the list by the next day and never becomes a case.
+
+## 12.26 The plant day: readings, stock check, cash handover and deposit (summary)
+- **Day open reading** (Sungas Plant Reading, type *Day open*) before the first sale: every tank and every dispenser totaliser. Taken by the staff member on duty, **confirmed** by the Plant Manager (or the supervisor deputising).
+- **Day close reading** (type *Day close*) after the last sale, in the same way.
+- **Daily Stock Check** (Sungas Stock Check) compares the readings:
+  - dispenser gap = kg dispensed by the meters vs kg sold on the tills;
+  - tank gap = opening tank kg + kg received − kg out vs closing tank kg;
+  - overnight gap = yesterday's close vs today's open.
+  - The result is **OK** within the tolerance. Otherwise it is **Variance**, a case for the Plant Manager that goes to the Head of Operations if not resolved. A plant that traded with no check gets **Missing** (§12.10).
+- **Cash handover** after each till close; the Plant Manager confirms the cash received (§12.10).
+- **Sungas Bank Deposit** for the cash held, with the teller or agent reference and the slip (§12.10). The cash deposit check then matches it to the bank (Reconciliation Guide §3).
+- **Close My Day** the next morning by 11:00 (§12.20).

@@ -9,6 +9,25 @@ Version 1.0 · 22 December 2026 · ERPNext (Sungas app to 0087c), POS Awesome (t
 - Use test items and amounts that are easy to trace (for example ₦1,234 and 12.5 kg).
 - Prerequisites: every tester has their own login and the correct role, their mobile number is on their Employee record (for WhatsApp), and Collection Accounts / Payment Channels for the test plant are set up.
 
+## What the reconciliation checks are called
+
+Screens and alerts show a short code in front of each check. This is what each one means.
+
+| On screen | Plain name | What it checks |
+|---|---|---|
+| R1 | **Card sales check** | Card sales on each till = the card provider's report |
+| R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |
+| R3 | **Transfer check** | Every transfer sale has its bank credit (found by the Session ID digits or payer name), and every credit has a sale |
+| R4 | **Cash deposit check** | Every cash deposit recorded by the plant reached the bank |
+| R5 | **Statement gap check** | No days or lines are missing between imported statements |
+| R6 | **Own-transfer check** | Money moved between our own accounts (including the nightly plant sweep) arrived |
+| R7 | **Payment posting check** | Every payment out of the bank is recorded in ERPNext |
+| R8 | **Bank balance check** | The bank statement balance = the ERPNext bank ledger balance (weekly) |
+| R9 | **Unknown account check** | No own account is missing from the register |
+
+**How often each bank account is checked:** main accounts **daily**, plant accounts swept every night **weekly**, old (legacy) accounts **monthly**. On screen these show as "A Daily", "B Weekly" and "C Monthly" [RG §3a].
+
+
 | Code | Role used in the steps |
 |---|---|
 | CSH | Cashier (LPG POS User) |
@@ -37,7 +56,7 @@ Version 1.0 · 22 December 2026 · ERPNext (Sungas app to 0087c), POS Awesome (t
 | A6 ★ | PM | Truck arrives: **Purchase Receipt** into Goods in Transit, then submit the move to the plant. | Stock appears in the plant warehouse; the GIT line clears. | |
 | A7 | PM | Receive a short quantity (outside the transit variance %). | A **Transit Loss Variance Case** opens and routes to the approvers. | |
 | A8 | — | Leave a GIT receipt unsubmitted for more than 72 h (test site: change the time). | HOO gets a GIT ageing review task. | |
-| A9 | Accounts | **Purchase Invoice**, then a **Payment Entry** from the bank account. | The supplier ledger clears. The payment will be matched by R7 (step K7). | |
+| A9 | Accounts | **Purchase Invoice**, then a **Payment Entry** from the bank account. | The supplier ledger clears. The payment posting check (R7) will match it to the bank debit (step K5). | |
 
 ## B. Intra-company transfer
 
@@ -109,7 +128,7 @@ Version 1.0 · 22 December 2026 · ERPNext (Sungas app to 0087c), POS Awesome (t
 | H4 ★ | PM | Bank the cash; record a **Sungas Bank Deposit** with the teller number or deposit-agent reference; attach the slip. | Saved; the slip can be rejected by Finance with a resubmit deadline. | |
 | H5 ★ | PM | **Plant Reading – Closing** (tanks + dispensers). | The **Daily Stock Check** compares opening + received − sold with closing; within tolerance = OK, else a stock check case. | |
 | H6 ★ | PM | Next morning: My Plant → **Close My Day** for yesterday; tick the confirmation. | Saved with the case snapshot. A second close for the same day is refused. If the PM holds an overdue case, a note is required. | |
-| H7 | PM | Do not close (test site) until 11:00 / 15:00. | 11:00 reminder to the PM; 15:00 list to TRS + HOF. | |
+| H7 | PM | Do not do Close My Day for yesterday (test site) until after 11:00, then until after 15:00. | 11:00: reminder to the PM. 15:00: the Treasury desk and the Head of Finance get the list of plants whose Plant Manager has not closed yesterday. | |
 
 ## I. Statements in (Treasury)
 
@@ -122,21 +141,21 @@ Version 1.0 · 22 December 2026 · ERPNext (Sungas app to 0087c), POS Awesome (t
 | I5 | TRS | Set up the **Bank Statements** e-mail account; ask one bank to e-mail a statement. | Within 15 minutes a Statement Import is created and imported by itself. | |
 | I6 | TRS | Open **Codes Not in Register**; assign a plant to one code. | The code goes into the register; its bank lines get the plant. | |
 
-## J. Sales-to-bank reconciliation (R1–R4)
+## J. Sales-to-bank reconciliation (card sales, card payout, transfer and cash deposit checks)
 
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|
 | J1 ★ | TRS | Reconciliation Cases → **Run matching now** (or wait for the nightly run). | Run summary: opened / cleared counts. | |
-| J2 ★ | TRS | **R1**: card sales per till vs the provider report. | Equal = no case. Differ = case to the account officer (2 working days). | |
-| J3 ★ | TRS | **R2**: provider payout vs sales − refunds − agreed charge. | A short payout or a wrong charge opens a case. | |
-| J4 ★ | TRS | **R3**: the E3 transfer is matched by its Session ID digits. | The bank line is Matched to the POS Invoice. A transfer with no credit after 1 working day → case to the **PM**. | |
-| J5 ★ | TRS | **R4**: the H4 deposit is matched by teller / agent reference. | Matched; a missing credit after 1 working day → case to the PM, escalating to HOF + IC. | |
+| J2 ★ | TRS | **Card sales check (R1)**: card sales per till vs the provider report. | Equal = no case. Differ = case to the account officer (2 working days). | |
+| J3 ★ | TRS | **Card payout check (R2)**: provider payout vs sales − refunds − agreed charge. | A short payout or a wrong charge opens a case. | |
+| J4 ★ | TRS | **Transfer check (R3)**: the E3 transfer is matched by its Session ID digits. | The bank line is Matched to the POS Invoice. A transfer with no credit after 1 working day → case to the **PM**. | |
+| J5 ★ | TRS | **Cash deposit check (R4)**: the H4 deposit is matched by teller / agent reference. | Matched; a missing credit after 1 working day → case to the PM, escalating to HOF + IC. | |
 | J6 | PM | Take a case → Investigating → write the explanation → put up for approval. | Status Awaiting approval; approvers are notified. | |
 | J7 | Same PM / TRS | Try to approve your own case. | Refused (no self-approval). | |
 | J8 | Second TRS / HOF | Approve. | Cleared (or Written off) with who / when. | |
 | J9 | PM | Open Reconciliation Cases and Reconciliation Daily. | Only her own plants are visible. | |
 
-## K. Own-account reconciliation (R5–R9, patch 0087c)
+## K. Own-account reconciliation (statement gap, own-transfer, payment posting, bank balance and unknown account checks; patch 0087c)
 
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|

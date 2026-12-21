@@ -1,197 +1,183 @@
 # Sungas Daily, Weekly and Monthly Task Lists by Role
 
-Version 1.0 · 22 December 2026 · matches ERPNext (Sungas app to 0087c), POS Awesome and LMD Desk.
+Version 1.1 · 22 December 2026 · matches ERPNext (Sungas app to 0087d), POS Awesome and LMD Desk.
 
-Times are site time (Lagos). **Bold** items are system deadlines: missing them raises an alert or a case.
+**How to read this list**
+- Times are Lagos time. Tasks in **bold** have a system deadline: if they are missed, the system alerts a manager or opens a reconciliation case.
+- **[UM §x]** = section x of the Sungas User Manual (Sungas_User_Manual_v1.3.1.docx, also docs/USER_MANUAL.md on GitHub).
+- **[RG §x]** = section x of the Reconciliation Guide (Sungas_Reconciliation_Guide_v1.2.docx).
+- **[HR]** = the HR Manual. **[LMD]** = the LMD User Manual.
+- Only roles that use the system are listed. A plant supervisor deputising for the Plant Manager follows the Plant Manager list, using the PM role given to them for that period by the System Manager.
 
-> **Supervisor** and **Regional Officer** have no separate ERPNext role yet. A supervisor works with the cashier and Plant Manager roles at the plant. A regional officer uses the read-only reports for the plants in their region. Ask the System Manager if either needs its own role and access.
+### What the reconciliation checks are called
+
+Screens and alerts show a short code in front of each check. This is what each one means.
+
+| On screen | Plain name | What it checks |
+|---|---|---|
+| R1 | **Card sales check** | Card sales on each till = the card provider's report |
+| R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |
+| R3 | **Transfer check** | Every transfer sale has its bank credit (found by the Session ID digits or payer name), and every credit has a sale |
+| R4 | **Cash deposit check** | Every cash deposit recorded by the plant reached the bank |
+| R5 | **Statement gap check** | No days or lines are missing between imported statements |
+| R6 | **Own-transfer check** | Money moved between our own accounts (including the nightly plant sweep) arrived |
+| R7 | **Payment posting check** | Every payment out of the bank is recorded in ERPNext |
+| R8 | **Bank balance check** | The bank statement balance = the ERPNext bank ledger balance (weekly) |
+| R9 | **Unknown account check** | No own account is missing from the register |
+
+**How often each bank account is checked:** main accounts **daily**, plant accounts swept every night **weekly**, old (legacy) accounts **monthly**. On screen these show as "A Daily", "B Weekly" and "C Monthly" [RG §3a].
 
 ---
 
-## a. Cashier (LPG POS User)
+## a. Cashier (LPG POS User) — collects payment for every sale
 
 **Daily**
-1. Log in to POS Awesome on your till only. **Open the shift** with the cash float counted with the supervisor.
-2. Check the prices on screen agree with the price board. Report any difference to the PM.
-3. Sell: cash, card on the plant terminal, transfer. **For every transfer, enter the last 6 digits of the Session ID (or the payer's name) in the Transfer reference pop-up.**
-4. Never cancel a receipt yourself: raise a Cancellation Request with the reason.
-5. End of shift: count the cash, **close the shift**, and explain any variance in the remarks.
-6. Hand over the cash to the PM (cash handover) and get it confirmed.
+1. Log in to POS Awesome on your own till. Count the float and **open the shift** with the opening cash voucher [UM §2.1, §2.2, §4.1].
+2. Check the prices on screen agree with the price board. Report any difference to the Plant Manager [UM §3.2].
+3. Collect payment for every sale: cash, card on the plant terminal, or transfer [UM §2.3, §4.2].
+4. **For every transfer, type the last 6 digits of the Session ID (or the payer's name) in the Transfer reference pop-up.** Without it the transfer check cannot match the money [RG §3].
+5. Never cancel a receipt yourself: raise a cancellation request with the reason [UM §12.10].
+6. End of shift: count the cash and **close the shift**. Explain any shortage or overage in the remarks [UM §4.3, §5.2].
+7. Hand the cash to the Plant Manager (cash handover) and get it confirmed [UM §12.10].
 
 **Weekly**
-- Answer any Variance Case waiting for you (shown on your home page and on WhatsApp).
-- Check your Waiting for My Approval list is empty.
+- Answer any variance case waiting for you (home page and WhatsApp) [UM §5.2].
 
 **Monthly**
-- Confirm your payslip and leave balance (Employee self-service).
+- Check your payslip and leave balance [HR].
 
-## b. Supervisor (plant / shift supervisor)
+## b. Plant Manager (LPG Plant Manager) — owns the plant's stock, cash and reconciliation
+
+The Plant Manager is responsible for the **whole plant reconciliation**: stock, cash, card, transfers and deposits. The supervisor may do the stock and filling tasks below, but the Plant Manager signs off the day.
 
 **Daily**
-1. Count the opening float with the cashier; witness the shift opening.
-2. Take or witness the **opening Plant Reading** (tanks and dispenser totalisers) before the first sale.
-3. Watch for a cashier selling outside their till, unpriced items, or transfers without a reference.
-4. Witness the cash count at shift close; check the variance remarks.
-5. Take or witness the **closing Plant Reading** after the last sale.
+1. **Before the first sale:** confirm the day open Plant Reading for every tank and dispenser [UM §12.26].
+2. Receive deliveries: post the Purchase Receipt and move the stock from Goods in Transit into the plant the same day. Check the kg against the waybill [UM §9.1, §9.3].
+3. Receive transfers from other plants the same day. A shortfall opens a variance case [UM §9.2, §9.3, §12.9].
+4. Manage the fillers' rota and the filling bays. Log dispenser, pump and tank faults and maintenance.
+5. Confirm each cashier's cash handover [UM §12.10]. **Bank the cash and record the Sungas Bank Deposit with the teller or agent reference and the slip the same day** [UM §12.10; RG §3, cash deposit check].
+6. **After the last sale:** enter the day close Plant Reading and read the Daily Stock Check result [UM §12.26].
+7. **By 11:00 the next day, close yesterday:** My Plant → Close My Day. Tick the confirmation, and add a note if you have an overdue case [RG §5; UM §12.20].
+   - If not done by 11:00 you get a reminder.
+   - If still not done by **15:00**, the Treasury desk and the Head of Finance are told your plant has not been closed.
+8. **Work your reconciliation cases within 1 working day** [RG §4]:
+   - **transfer check** cases where a transfer sale has no bank credit;
+   - **cash deposit check** cases where a deposit has not reached the bank.
+9. Clear your Waiting for My Approval list (variance cases, cash handovers, stock checks) [UM §5.3, §12.12].
 
 **Weekly**
-- Check the open variance cases and stock check cases for your shifts with the PM.
-- Check the dispensers, scale and safety equipment; report faults.
+- Open the Reconciliation Daily report for your plant: no overdue cases, and the day closed every day [RG §6].
+- Review the week's stock check results; investigate repeated gaps [UM §12.26].
+- If your plant runs home delivery: review late deliveries and failed customer messages [LMD].
+- Raise Material Requests for the next week's stock [UM §9.1].
 
 **Monthly**
-- Attend the stock count with the PM.
-- Review shift roster and leave for the next month with the PM.
+- Physical stock count and stock reconciliation with Operations [UM §9.4].
+- Review your Day Close Scorecard (your on-time rate) with the Head of Operations and Finance [RG §6; UM §12.21].
+- Check the calibration dates of the scale and gauges, and the maintenance log.
+- Send the rota, leave and appraisal inputs to HR [HR].
 
-## c. Plant Manager (LPG Plant Manager)
-
-**Daily**
-1. **By the first sale:** Plant Reading – Opening confirmed.
-2. Receive deliveries: Purchase Receipt / GIT move to the plant the same day; check kg against the waybill.
-3. Receive inter-plant transfers the same day; investigate shortfalls.
-4. Confirm each cashier's cash handover. **Bank the cash and record the Sungas Bank Deposit with the teller or agent reference and the slip the same day.**
-5. **After the last sale:** Plant Reading – Closing; check the Daily Stock Check result.
-6. **By 11:00 next day: Close My Day** (My Plant → Close My Day) for yesterday. Explain any overdue case in the note.
-7. Work your reconciliation cases: **R3 transfer with no bank credit** and **R4 cash deposit missing**, both due in **1 working day**.
-8. Clear your Waiting for My Approval list (variance cases, cash handovers, stock checks).
-
-**Weekly**
-- Review the **Reconciliation Daily** rows for your plant: no overdue cases, day closed every day.
-- Review the stock check results for the week; open cases for repeated gaps.
-- Check the LMD orders for your plant (if LMD runs there): late deliveries, failed customer messages.
-- Raise Material Requests for the next week's stock.
-
-**Monthly**
-- Physical stock count and stock reconciliation with Operations.
-- Review your **Day Close Scorecard** rate with the Head of Operations / Finance.
-- Staff roster, leave and appraisal inputs to HR.
-- Check the plant's equipment calibration dates (scale, gauges).
-
-## d. Regional Officer
-
-**Daily**
-1. Open **Reconciliation Daily** for your plants: day closed by PM, overdue cases, unmatched credits.
-2. Call any PM who has not closed yesterday by 11:00, before the 15:00 escalation to Finance.
-3. Check the missing plant readings summary and stock check cases for your plants.
-
-**Weekly**
-- Visit or call each plant: cash banking discipline, transfer references, stock gaps.
-- Review the open variance and transit loss cases for the region with the Head of Operations.
-
-**Monthly**
-- **Day Close Scorecard** and stock-loss review for the region; agree actions with each PM.
-- Join at least one physical stock count.
-
-## e. Finance team
+## c. Finance team
 
 ### Treasury and Plant Cash Control (account officers, Treasury)
 **Daily**
-1. **By 10:00:** import yesterday's statements for every **A (daily)** account and the provider reports, or check the e-mailed statements have imported (Statement Imports list).
-2. Read the **11:00 import alert**; chase the missing files.
-3. Run or check the nightly matching; work your cases: **R1 card (2 days), R2 payout (3 / 5 days), R3 credit with no sale (5 days)**, and the own-account checks **R5 gap, R6 own-account transfer / sweep, R7 payment out not in ERPNext, R8 bank vs ledger, R9 unknown own account**.
-4. Approve other people's cases (never your own).
-5. Map new codes in **Codes Not in Register**.
-6. Match or reject the PMs' deposit slips.
+1. **By 10:00, import yesterday's statements** for every account checked daily, plus the card provider reports. Where banks e-mail statements, check they have imported by themselves (Statement Imports list) [RG §2, §2a, §3a; UM §12.16, §12.23].
+2. **11:00:** read the import alert and chase any missing files [RG §2].
+3. Work the reconciliation cases assigned to you or to the desk [RG §3, §3a, §4]:
+   - **card sales check:** 2 working days;
+   - **card payout check:** 3 working days, or 5 if only the charge differs;
+   - **transfer check** where a credit has no sale: 5 working days;
+   - **statement gap**, **own-transfer**, **payment posting**, **bank balance** and **unknown account** checks: within 1–3 working days.
+4. Approve other people's cases. You can never approve your own [RG §4].
+5. Give a plant to each new code in the Codes Not in Register report [UM §12.17].
+6. Accept or reject the Plant Managers' deposit slips [RG §3].
 
 **Weekly**
-- Import the **B (weekly)** plant account statements.
-- Clear every **R8 bank vs ledger** difference for the week.
-- Review the provider refunds and the charges against the agreed rates.
-- Monday: read the **Monday pack**; act on the overdue items listed under you.
+- Import the statements for the plant accounts checked weekly [RG §3a].
+- Explain or clear every **bank balance check** difference for the week [RG §3a].
+- Check the provider refunds, and the charges against the agreed rates [RG §7].
+- Monday: read the Monday pack e-mail and act on the overdue items under your name [RG §6; UM §12.18].
 
 **Monthly**
-- Import the **C (monthly)** legacy account statements; reclassify accounts unused for 30 days; propose closures (Head of Finance approval after the 90-day check for credits).
-- Confirm every active account has its bank GL and tier on its Collection Account.
+- Import the statements for the old (legacy) accounts checked monthly. Reclassify accounts unused for 30 days. Propose closures; the Head of Finance approves after checking 90 days for credits [RG §7].
+- Check every active account has its bank ledger and how-often-checked setting on its Collection Account [RG §7].
 
 ### Accounts (Accounts User / Accounts Manager)
 **Daily**
-- Post supplier and expense payments in ERPNext **before or on the day they are paid**.
-- **12:00: clear the payment posting nudge list.** Anything left becomes an R7 case on the date shown.
-- Sales invoices and receipts for account customers; Purchase Invoices against receipts.
-- Decide the receipt cancellation requests within the response time.
+- Post supplier and expense payments in ERPNext **before or on the day they leave the bank** [UM §12.25].
+- **12:00:** clear the payment posting nudge list. Anything still missing on the date shown becomes a payment posting check case [UM §12.25; RG §2].
+- Sales invoices and receipts for account customers; Purchase Invoices against receipts [UM §9.1].
+- Decide receipt cancellation requests within 2 hours [UM §12.10].
 
 **Weekly**
 - Supplier statement reconciliations; ageing of receivables and payables.
-- Weekly finance review of cancellations.
 
 **Monthly**
-- Payroll posting and remittances: PAYE per state, pension (within 7 working days), NHF, NSITF, HMO.
-- VAT and WHT returns; fixed asset depreciation; prepayments and accruals.
-- Month-end close: every R8 difference explained, bank and ledger agree, management accounts.
+- Post the payroll and pay the remittances: PAYE per state, pension within 7 working days, NHF, NSITF, HMO [HR; UAT_PAYROLL P4–P5].
+- VAT and WHT returns, depreciation, accruals and prepayments.
+- Month-end close: every bank balance difference explained, and the bank and ledger agree [RG §3a].
 
 ### Head of Finance
 **Daily**
-- Approve purchase orders on your tier, price changes and approvals waiting for you (WhatsApp or ERPNext).
-- Act on escalations: overdue cases, plants not closed by 15:00, late statements.
+- Approve the purchase orders, price changes and other approvals waiting for you, on WhatsApp or in ERPNext [UM §3.5, §12.12, §12.24].
+- Act on escalations: overdue cases, plants whose Plant Manager has not closed yesterday by 15:00, and late statements [RG §2, §4].
 - Authorise bank payments as signatory.
 
 **Weekly**
-- Monday pack: open cases by age, overdue owners, write-offs, legacy accounts, same-person refunds, plants not closed, statements not imported.
-- The Day Close Scorecard by plant.
+- Read the Monday pack and the Day Close Scorecard [RG §6].
 
 **Monthly**
-- Payroll payment (bank upload file, second signatory).
-- Account closures; review the provider charge rates.
-- Management accounts sign-off.
+- Payroll payment: bank upload file and second signatory [HR].
+- Approve account closures; review the provider charge rates [RG §7].
+- Sign off the management accounts.
 
 ### Internal Control
-**Daily**: watch R4 cash and R6 / R7 own-account escalations.
-**Weekly**: Monday pack, write-offs and same-person refunds; spot-check 5 cleared cases.
-**Monthly**: payroll check (before COO approval); surprise cash count at one plant; access review (who holds which role).
+- **Daily:** watch the cash deposit, own-transfer and payment posting escalations [RG §3, §3a].
+- **Weekly:** read the Monday pack (write-offs, refunds released and signed by the same person); spot-check 5 cleared cases [RG §6].
+- **Monthly:** check the payroll before COO approval [HR]; surprise cash count at one plant; access review of who holds which role [UM §1, §12.19].
 
-## f. Operations team
+## d. Operations team
 
 ### Head of Operations
-**Daily**
-- Approve the POs on your tier, variance cases and transit loss cases.
-- GIT ageing reviews (deliveries in transit more than 72 h).
-- Missing stock check / reading escalations.
-
-**Weekly**
-- Stock check results and losses by plant; transfer plan between plants.
-- LMD service: late deliveries, rider availability, failed customer messages.
-
-**Monthly**
-- Stock counts; Day Close Scorecard with the PMs; supplier performance; trip costing review.
+- **Daily:**
+  - approve the purchase orders on your tier, variance cases and transit loss cases [UM §5.3, §12.12];
+  - review deliveries in transit more than 72 h [UM §9.3];
+  - follow up missing readings and stock checks [UM §12.10, §12.26].
+- **Weekly:** stock losses by plant; the transfer plan between plants; home-delivery service (late deliveries, rider availability) [LMD].
+- **Monthly:** stock counts; the Day Close Scorecard with the Plant Managers [RG §6]; supplier performance.
 
 ### Procurement (Central Procurement Lead)
-**Daily**: Material Requests → Purchase Orders; follow the PO approvals; supplier delivery schedule.
-**Weekly**: open POs and late deliveries; GIT not yet received.
-**Monthly**: supplier price and performance review; procurement policy thresholds.
+- **Daily:** Material Requests → Purchase Orders; follow the PO approvals; supplier delivery schedule [UM §9.1, §12.12].
+- **Weekly:** open POs, late deliveries, and stock in transit not yet received [UM §9.3].
+- **Monthly:** supplier price and performance review.
 
-### LMD Desk (PTL / CSE)
-**Daily**
-1. Riders clocked in and on shift before opening; the vehicles available.
-2. Watch the order board: paid orders assigned, riders moving, deliveries closed with the code.
-3. Open the order drawer for any complaint: the WhatsApp messages box shows delivered / read / failed. **Call the customer when a message failed.**
-4. Pricing exceptions flagged for review (route fallback).
+### LMD Desk (delivery desk staff)
+- **Daily:**
+  - riders clocked in and on shift before opening;
+  - paid orders assigned, and deliveries closed with the customer's code [LMD];
+  - open the order panel for any complaint; the WhatsApp messages box shows delivered, read or failed. **Call the customer when a message failed** [LMD].
+- **Weekly:** rider performance and delivery times; customer complaints.
+- **Monthly:** delivery rate review with Finance. Changes go through the ERPNext Delivery Pricing Rule [UM §12.14].
 
-**Weekly**: rider performance and delivery-time review; customer complaints.
-**Monthly**: rate card review with Finance (changes go through the ERPNext Delivery Pricing Rule).
-
-## g. Sales team
+## e. Sales team
 
 ### Head of Sales / Deputy
-**Daily**: decide the customer group change requests; raise or approve Price Change Requests; follow up large account orders.
-**Weekly**: Weekly Engagement Plans approved; kg actual vs plan per account officer.
-**Monthly**: Commercial Accounts Performance (kg targets, On Track / Behind); price review by plant; new account onboarding.
+- **Daily:** decide customer group change requests; raise or approve Price Change Requests [UM §3.5]; follow up large account orders.
+- **Weekly:** approve Weekly Engagement Plans; kg actual vs plan per sales officer.
+- **Monthly:** Commercial Accounts Performance (kg targets, On Track / Behind); price review by plant [UM §3].
 
 ### Sales officers
-**Daily**: Sales Orders for account customers (price and stock available now checked); delivery follow-up; collections.
-**Weekly**: submit the **Weekly Engagement Plan** on time; update visits and outcomes.
-**Monthly**: account reviews; overdue receivables with Accounts.
+- **Daily:** Sales Orders for account customers (price and stock available now are checked) [UM §9.6]; delivery follow-up; collections.
+- **Weekly:** submit the Weekly Engagement Plan on time; update visits and outcomes.
+- **Monthly:** account reviews; overdue receivables with Accounts.
 
-## h. HR team
-
-**Daily**
-- Keep Employee records complete: **mobile number** (needed for WhatsApp alerts), user ID, bank, BVN, TIN, pension, NHF.
-- Process leave applications and approvals; attendance exceptions.
-- Joiners: Employee + Salary Structure Assignment; leavers: status Left + relieving date.
-
-**Weekly**
-- Missing mobile numbers (WhatsApp health check list).
-- Onboarding and exit checklists; probation reviews due.
-
-**Monthly**
-- **Payroll** (see UAT_PAYROLL.md for the steps): build → accuracy check → forward → IC → COO → Finance pays → payslips e-mailed.
-- Additional Salary for arrears and recoveries; leave accruals; statutory reports with Accounts.
-- Access review with IC: only HR roles see employee records.
+## f. HR team
+- **Daily:**
+  - keep Employee records complete: **mobile number** (needed for WhatsApp alerts), user ID, bank, BVN, TIN, pension, NHF [HR; UM §12.24];
+  - process leave and attendance [HR];
+  - joiners: Employee record + Salary Structure Assignment; leavers: status Left + relieving date [HR].
+- **Weekly:** chase missing mobile numbers; onboarding and exit checklists; probation reviews [HR].
+- **Monthly:**
+  - **payroll**: build → accuracy check → forward → Internal Control → COO → Finance pays → payslips e-mailed [HR; UM §12.13; UAT_PAYROLL];
+  - Additional Salary for arrears and recoveries;
+  - access review with Internal Control: only HR sees employee records [UM §12.19].
