@@ -263,7 +263,11 @@ doc_events = {
         # Patch 0067 -- unclosed till receipts count against stock.
         'before_submit': 'sungas.stock_available.guard',
         # Patch 0019 -- a submitted receipt may complete its trip.
-        'on_submit': 'sungas.overrides.trip_auto_close.on_stock_entry_submit',
+        'on_submit': [
+            'sungas.overrides.trip_auto_close.on_stock_entry_submit',
+            # Patch 0089 -- bell + email + WhatsApp: on the way (receiving plant) / received (sending plant).
+            'sungas.transfer_alerts.on_submit',
+        ],
     },
     "Daily Loading Schedule": {
         'validate': [

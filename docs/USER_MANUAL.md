@@ -968,3 +968,12 @@ The structure is created once and is never overwritten, so your edits and videos
 3. Site → **Apps** → **Install App** → **Learning**.
 
 The next update builds the courses.
+
+## 12.29 Stock transfer alerts between plants (patch 0089)
+Each alert goes out three ways: the ERPNext bell, email and WhatsApp.
+- **When stock is dispatched** (plant → Goods In Transit), the **receiving plant's** Plant Manager and secondary manager are told: *"Stock on the way to Itele: 3,000 Kg from Aseese"*. The alert links to the draft receipt they must count and Submit.
+- **When it is received**, the **sending plant's** managers and the person who dispatched it are told how much arrived: *"Stock received at Itele: 2,950 of 3,000 sent from Aseese -- 50 short, a variance case is open"*.
+- **Who gets them:** the managers are taken from the Warehouse fields *Outlet Plant Manager* and *Outlet Secondary Manager*. If a plant has neither, the Head of Operations is told instead.
+- **WhatsApp** reaches only people whose Employee record has a mobile number.
+
+Once the trip is fully received, Finance is told to settle the trip costs. This goes to users holding *LPG Head of Finance* or *Accounts Manager* (§12.24).

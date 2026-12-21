@@ -21,7 +21,7 @@
 						"</p>"
 				)
 				.join("") +
-				`<p class="text-muted small"><a href="/lms/courses" target="_blank">${__("All training courses")}</a></p>`
+				`<p class="text-muted small"><a href="${list[0].url.startsWith("/lms") ? "/lms/courses" : "/courses"}" target="_blank">${__("All training courses")}</a></p>`
 		);
 		d.show();
 	}

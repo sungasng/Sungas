@@ -141,13 +141,22 @@ def _ensure_field():
 
 
 def build():
-    """Idempotent: adds missing courses / chapters / lessons, never edits existing ones."""
+    """Idempotent: adds missing courses / chapters / lessons, never edits existing ones.
+    Never breaks a migrate: any problem is logged (Error Log 'sungas.training.build')."""
     if "lms" not in frappe.get_installed_apps():
         return
+    try:
+        _build()
+    except Exception:
+        frappe.db.rollback()
+        frappe.log_error(frappe.get_traceback(), "sungas.training.build")
+
+
+def _build():
     _ensure_field()
     if (frappe.db.get_single_value("System Settings", "max_file_size") or 0) < VIDEO_MAX_MB:
         frappe.db.set_single_value("System Settings", "max_file_size", VIDEO_MAX_MB)
-    if not frappe.db.exists("LMS Category", CATEGORY):
+    if frappe.db.exists("DocType", "LMS Category") and not frappe.db.exists("LMS Category", CATEGORY):
         frappe.get_doc({"doctype": "LMS Category", "category": CATEGORY}).insert(ignore_permissions=True)
     for title, intro, chapters in CURRICULUM:
         name = frappe.db.get_value("LMS Course", {"title": title})
@@ -178,7 +187,9 @@ def _lesson_url(lesson):
     course = frappe.get_doc("LMS Course", lesson.course)
     ci = next((r.idx for r in course.chapters if r.chapter == lesson.chapter), None)
     li = frappe.db.get_value("Lesson Reference", {"parent": lesson.chapter, "lesson": lesson.name}, "idx")
-    return f"/lms/courses/{course.name}/learn/{ci}-{li}" if ci and li else f"/lms/courses/{course.name}"
+    if frappe.get_meta("Course Lesson").has_field("content"):  # current Learning app
+        return f"/lms/courses/{course.name}/learn/{ci}-{li}" if ci and li else f"/lms/courses/{course.name}"
+    return f"/courses/{course.name}/learn/{ci}.{li}" if ci and li else f"/courses/{course.name}"  # 2023 release
 
 
 @frappe.whitelist()
