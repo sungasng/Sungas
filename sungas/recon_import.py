@@ -11,8 +11,9 @@ ALIASES = {
     "value_date": ("value date", "value. date", "valuedate"),
     "description": ("description", "remarks", "narration", "details", "transaction details"),
     "reference": ("reference", "ref", "reference number", "ref. no", "cheque no"),
-    "debit": ("debits", "debit", "withdrawals", "withdrawal", "dr", "debit amount"),
-    "credit": ("credits", "credit", "lodgements", "deposits", "deposit", "cr", "credit amount"),
+    "debit": ("debits", "debit", "withdrawals", "withdrawal", "dr", "debit amount", "pay out", "money out", "outflow"),
+    "credit": ("credits", "credit", "lodgements", "deposits", "deposit", "cr", "credit amount", "pay in", "money in",
+               "inflow"),
     "balance": ("balance", "closing balance", "running balance"),
 }
 SESSION = re.compile(r"(?<!\d)(\d{30})(?!\d)")
@@ -22,12 +23,16 @@ BULK = re.compile(r"(\w+?)_(DR|PR|SR)_\d{8}\s+BO INTERSWIT", re.I)
 SQUAD = re.compile(r"AUTO PAYOUT SQUAD\s*-\s*(\w+)\s*-", re.I)
 PAYER = (re.compile(r"TRANSFER FROM\s+(.+?)(?:-[A-Z ]+-|\s+TO\s+|$)", re.I),
          re.compile(r"\bFROM\s+(.+?)\s+TO\s+SQUAD", re.I),
-         re.compile(r"SQUAD SUNGAS COMPANY LIMITED/[^|]*\|\s*(.+)$", re.I))
+         re.compile(r"SQUAD SUNGAS COMPANY LIMITED/[^|]*\|\s*(.+)$", re.I),
+         # GTBank NIP: <session>-<narration>-<sender bank>-<sender name>
+         re.compile(r"\d{30}-.*-[A-Z][A-Z0-9 &]{1,30}-\s*([A-Z][A-Z .,'&]+?)\s*(?:\.\s*(?:VAM Transfer Transaction)?)?$"))
+ACCOUNT_NO = re.compile(r"Account\s*(?:Number|No\.?)\s*:?\s*(\d{10})", re.I)
 SWEEP = re.compile(r"DAILY (?:SWEEP )?FROM SUNGAS|Recurring Transfer for DAIL|SWEEP SI FRM SUNGAS|STANDING INSTRUCTION DAILY", re.I)
 INTERNAL = re.compile(r"INTERNAL|GAPS|OWN ACCOUNT|FIPIB|COB TRF", re.I)
-CHARGE = re.compile(r"COMMISSION|\bVAT\b|STAMP DUTY|-FEE|\bFEE\b|MAINTENANCE|CHARGES", re.I)
+REVERSAL = re.compile(r"^\s*REV(?:/|\s|ERSAL\b)|\bREVERSAL\b|\bREV\s*$", re.I)
+CHARGE = re.compile(r"COMMISSION|\bVAT\b|STAMP DUTY|-FEE|\bFEE\b|MAINTENANCE|\bCHARGES?\b|SMS ALERT|SOFT TOKEN", re.I)
 PLANT_ALIAS = {"ijuota": "Iju-Otta", "ijuoja": "Iju-Otta", "assese": "Aseese", "asese": "Aseese",
-               "okhorom": "Okhuoromi", "okhoroumi": "Okhuoromi", "umission": "Upper Mission",
+               "okhorom": "Okhuoromi", "okhoroum": "Okhuoromi", "okhoroumi": "Okhuoromi", "umission": "Upper Mission",
                "ekehwaun": "Ekehuan", "idowmina": "Idowina", "osiota": "Osi-Otta"}
 
 
@@ -58,7 +63,7 @@ def rows_from_file(name: str, content: bytes) -> list[list]:
     raise ValueError("Use a .csv, .xlsx or .xls file.")
 
 
-def to_date(v):
+def to_date(v, mdy=False):
     if v in (None, ""):
         return None
     if isinstance(v, datetime):
@@ -69,7 +74,9 @@ def to_date(v):
         return (datetime(1899, 12, 30) + timedelta(days=float(v))).date() if 20000 < v < 80000 else None
     s = str(v).strip().lstrip("'")
     for cand in (s, s.split(" ")[0], s.split("T")[0]):
-        for fmt in ("%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%b-%y", "%d/%m/%y", "%d %b %Y", "%b %d, %Y %H:%M"):
+        fmts = ("%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%b-%y", "%d/%m/%y", "%d %b %Y", "%b %d, %Y %H:%M",
+                "%d/%b/%Y")
+        for fmt in (("%m/%d/%Y", "%m/%d/%y") + fmts) if mdy else fmts:
             try:
                 return datetime.strptime(cand, fmt).date()
             except ValueError:
@@ -105,13 +112,36 @@ def find_header(rows) -> tuple[int, dict]:
     raise ValueError("No header row with date, description, debit and credit columns was found.")
 
 
+def statement_account(rows):
+    """Account number printed above the header (Stanbic 'Account Number :', GTBank 'Account No:'), if any."""
+    for r in rows[:25]:
+        for c in r:
+            if c and (m := ACCOUNT_NO.search(str(c))):
+                return m.group(1)
+    return None
+
+
+def month_first(values) -> bool:
+    """US-style 11/6/2026 (Fidelity exports) vs 6/11/2026: decided per file from dates that can only be one way."""
+    first = second = False
+    for v in values:
+        if isinstance(v, (datetime, date)) or not v:
+            continue
+        m = re.match(r"\s*'?(\d{1,2})/(\d{1,2})/\d{2,4}", str(v))
+        if m:
+            first |= int(m.group(1)) > 12
+            second |= int(m.group(2)) > 12
+    return second and not first
+
+
 def parse_statement(rows) -> list[dict]:
     """Bank statement rows -> lines. A row with no date continues the previous line's narration."""
     h, cols = find_header(rows)
     out = []
+    mdy = month_first(r[cols["date"]] for r in rows[h + 1:] if cols["date"] < len(r))
     for r in rows[h + 1:]:
         get = lambda k: r[cols[k]] if k in cols and cols[k] < len(r) else None  # noqa: E731
-        d = to_date(get("date"))
+        d = to_date(get("date"), mdy)
         text = " ".join(str(get(k) or "").strip() for k in ("description", "reference")).strip()
         if not d:
             if out and text:
@@ -120,7 +150,7 @@ def parse_statement(rows) -> list[dict]:
         dr, cr = abs(to_amount(get("debit"))), abs(to_amount(get("credit")))
         if not dr and not cr:
             continue
-        out.append({"posting_date": d, "value_date": to_date(get("value_date")) or d,
+        out.append({"posting_date": d, "value_date": to_date(get("value_date"), mdy) or d,
                     "direction": "Credit" if cr else "Debit", "amount": cr or dr,
                     "balance": to_amount(get("balance")) if get("balance") not in (None, "") else None,
                     "description": " ".join(str(get("description") or "").split()),
@@ -144,6 +174,8 @@ def classify(line: dict, plants: list[str]) -> dict:
         info.update(kind="Squad payout", **({"merchant_id": code} if len(code) > 10 else {"terminal_id": code}))
     elif (m := PWT.search(t)) and line["direction"] == "Credit":
         info.update(kind="Transfer in", virtual_account=m.group(1))
+    elif REVERSAL.search(t):
+        info["kind"] = "Reversal"  # 0087b: bank reversals of our own payments are not sales
     elif SWEEP.search(t):
         info["kind"] = "Plant sweep"
         info["plant_hint"] = plant_from_text(t, plants)
@@ -155,7 +187,7 @@ def classify(line: dict, plants: list[str]) -> dict:
     elif line["direction"] == "Credit":
         info["kind"] = "Transfer in"
         for p in PAYER:
-            if (pm := p.search(t)):
+            if (pm := p.search(line["description"])):
                 info["payer_name"] = " ".join(pm.group(1).split())[:140]
                 break
     else:
@@ -264,6 +296,10 @@ def _bulk(doctype, records, key="name"):
 
 def _import_statement(doc, rows):
     import frappe
+    printed = statement_account(rows)
+    if printed and printed != doc.collection_account:
+        raise ValueError(f"This file is the statement for account {printed}, not {doc.collection_account}. "
+                         "Pick the right Collection Account and import again.")
     lines = parse_statement(rows)
     plants = frappe.get_all("Warehouse", filters={"is_group": 0}, pluck="name")
     chan = {}
@@ -281,7 +317,7 @@ def _import_statement(doc, rows):
                      "balance": x["balance"], "description": x["description"][:1000], "reference": x["reference"],
                      "session_id": c["session_id"], "terminal_id": c["terminal_id"], "merchant_id": c["merchant_id"],
                      "payer_name": c["payer_name"], "virtual_account": c["virtual_account"], "kind": c["kind"], "plant": plant, "import_ref": doc.name,
-                     "match_status": "Not for matching" if c["kind"] in ("Charge", "Internal transfer") else "Unmatched"})
+                     "match_status": "Not for matching" if c["kind"] in ("Charge", "Internal transfer", "Reversal") else "Unmatched"})
     new, dup = _bulk("Sungas Bank Event", recs)
     ds = [x["posting_date"] for x in lines]
     return new, dup, min(ds) if ds else None, max(ds) if ds else None

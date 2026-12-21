@@ -38,6 +38,18 @@ Rules that always apply:
 
 Treasury can also run the match at once from the **Reconciliation Cases** list (Run matching now), for example right after an import.
 
+## 2a. Statement formats the importer reads (checked on real exports, Dec 2026)
+
+Pick the **Collection Account** on the Statement Import, attach the file (CSV / XLSX / XLS) and save. If the file shows an account number (Stanbic, GTBank) and it is not the account picked, the import is refused.
+
+| Bank | File | Columns | Notes |
+|---|---|---|---|
+| Stanbic (0019677175) | AccountStatement .xlsx | S/N, Posting Date, Value Date, Description, Debit, Credit, Balance | Card settlements per terminal (NIBSS-NIP-POS/terminal), Interswitch bulk settlements (merchant 2039ED001967717), plant sweeps. 286 lines for 14–20 Dec, balances agree line by line. |
+| GTBank (0001830144, Squad) | Customer statement .xlsx | Trans Date, Reference, Value Date, Debit, Credit, Balance, Remarks | Squad auto-payouts (terminal or merchant code), customer transfers with Session ID and payer name (payer read on 95% of transfers). 17,140 lines for 1 Nov–19 Dec, balances agree. |
+| Fidelity (5610049710) | Fidelity-Statement .xlsx | Transaction Date, Value Date, Posted Date, Channel, Details, Pay In, Pay Out, Balance | No account number in the file, so pick the account carefully. Dates are month-first (11/27/2026); the importer detects this per file. "REV/BT…" reversals of bulk payments are kept out of matching. |
+
+The same file, or an overlapping period, can be imported again safely: lines already in the log are skipped.
+
 ## 3. The four matches
 
 | Match | Compares | Case owner | Days to clear | Escalates to |
@@ -104,11 +116,12 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | 0085b | Finance page Sungas · Bank Balance chart; collection accounts linked to bank GLs |
 | posa-0054 / 0055 / 0056 | Till asks for the transfer Session ID digits / payer name in a pop-up |
 | **0087a** | Plant Day Close Scorecard on the Finance page |
+| **0087b** | Statement readers fixed on real exports: Fidelity Pay In / Pay Out and month-first dates, GTBank payer names, reversals kept out of matching, SMS / token charges, wrong-account file refused, Okhuoromi sweep spelling |
 | **0087** | Plant Day Close, import alert, missing-close escalation, PM sees only own plants' cases and dashboard rows, day close in the dashboard and Monday pack |
 
 ## 9. Open items
 
-- Treasury to map the unknown codes found on the first imports (terminals 2039JQ63, 2039JO3U; Squad codes NHVL7ECV, 85T3TNHY, GTPOABX5YS, VBDZEW4M; check 2039NHFV vs 2039NHFW).
+- Treasury to map the codes found in the December sample statements that are not in the register: Interswitch merchant **2039ED001967717** (Stanbic, ₦73.6m in 7 days), Squad merchant **2058ED021182202** (₦308.3m), Squad codes **NHVL7ECV, GTPONV6D9B, GTPO2UDV1X, VBDZEW4M, GTPOABX5YS, 85T3TNHY, GTPOSTFPJ2**. Also say which plant the sweeps marked **CS / CS 118**, **BULK SALES** and the unnamed GT standing-instruction sweep come from.
 - Treasury to link the collection accounts still missing a **Bank account (GL)**. Confirm 0663669342 is GT Bank, and Zenith 0104539407 vs 1014539407.
 - Provider-report importers for ALAT, Moniepoint, Keystone and First Bank once samples arrive.
 - First real Stanbic statement and Squad report import to confirm the readers on live exports.

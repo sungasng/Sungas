@@ -876,3 +876,9 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - Finance workspace → **Day Close Scorecard**. For any month it shows, per plant: the Plant Manager, the **on-time rate %**, days due, closed on time, late, not closed, closed by cover (Treasury / Head of Finance) and the average close time.
 - **On time** means closed before **15:00 the next day**, the moment missing closes go to Finance. Counting starts from the first day close recorded on the system, so days before Plant Day Close went live are not counted as missed.
 - The worst plants are listed first, with a bar chart. The **Plant Day Closes** button opens the individual closes.
+
+## 12.22 Statement readers checked on real exports (Patch 0087b)
+- Checked on December 2026 exports: Stanbic 0019677175, GTBank 0001830144 and Fidelity 5610049710. Every line is read and the running balance agrees line by line.
+- Fidelity files have no account number, so pick the Collection Account carefully. Their month-first dates are handled. "REV/BT" reversals are no longer treated as sales credits.
+- If a Stanbic or GTBank file shows a different account number from the one picked, the import fails and tells you which account the file belongs to.
+- See RECONCILIATION.md §2a.
