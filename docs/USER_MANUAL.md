@@ -929,3 +929,39 @@ Case screens, the Reconciliation Daily report, the Monday pack and alerts now sh
 - Unknown account check
 
 Each case reads *check: what is wrong*, for example "Cash deposit check: deposit missing or differs". When you run the migration, existing cases are renamed automatically. The list of all names is in the Reconciliation Guide §0.
+
+## 12.28 Sungas Academy: training inside ERPNext (patch 0088)
+The User Manual is now a set of courses in the **Frappe Learning** app, which is installed on the same site and uses the same login. Open it at **/lms/courses**.
+
+**Courses:**
+- ERP Basics for Everyone
+- Cashier at the Till (POS Awesome)
+- Plant Operations
+- Pricing
+- Finance and Reconciliation
+- Last-Mile Delivery (LMD)
+- HR and Payroll
+
+Each course has chapters and lessons. Every lesson points to its section in this manual.
+
+**Adding a video:**
+1. Open the lesson.
+2. Click **Edit**.
+3. Either paste a YouTube link in **Video**, or use the editor's **upload / embed** block.
+4. Save.
+
+The structure is created once and is never overwritten, so your edits and videos are kept. New courses, for example Safety, HSE or Customer Service, can be added under any category.
+
+**How to button:** each lesson has a field **Show on screens**, for example `Stock Entry, posapp`. Any screen listed there gets a **How to** button that opens the lesson; on the POS page it is a round button at the bottom right.
+
+**Installing the app (once, on Frappe Cloud):**
+1. Bench → **Apps** → **Add App** → **Learning** (frappe/lms).
+2. **Deploy**.
+3. Site → **Apps** → **Install App** → **Learning**.
+
+The next update builds the courses.
+
+**Where to keep videos:**
+- **YouTube (Unlisted):** free, plays well on phones, adds no storage to the ERP. This is the recommended option.
+- **Vimeo:** paid, no adverts, can be locked to your site.
+- **Uploaded into ERPNext:** private to logged-in staff, but uses your Frappe Cloud storage. For many videos, use a storage add-on such as AWS S3, Cloudflare R2 or Wasabi.

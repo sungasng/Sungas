@@ -13,7 +13,8 @@ app_license = "Proprietary"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/sungas/css/sungas.css"
-# app_include_js = "/assets/sungas/js/sungas.js"
+# Patch 0088: "How to" button on every screen that has a Sungas Academy lesson.
+app_include_js = ["/assets/sungas/js/training_help.js"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/sungas/css/sungas.css"
@@ -113,6 +114,8 @@ after_migrate = [
     "sungas.scheduled_jobs.morning_briefing.ensure_skip_field",
     # Patch 0028: no automatic Item Price creation from typed rates.
     "sungas.overrides.price_edit_lock.ensure_no_auto_price_insert",
+    # Patch 0088: Sungas Academy curriculum (only when the Frappe Learning app is installed).
+    "sungas.training.build",
 ]
 
 # Desk Notifications
