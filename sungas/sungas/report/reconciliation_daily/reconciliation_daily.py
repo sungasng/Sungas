@@ -26,6 +26,7 @@ def execute(filters=None):
         {"fieldname": "r2", "label": _("R2 payout"), "fieldtype": "Int", "width": 80},
         {"fieldname": "r3", "label": _("R3 transfer"), "fieldtype": "Int", "width": 85},
         {"fieldname": "r4", "label": _("R4 cash"), "fieldtype": "Int", "width": 75},
+        {"fieldname": "own", "label": _("Own accounts R5-R9"), "fieldtype": "Int", "width": 110},
         {"fieldname": "open_amount", "label": _("Open differences"), "fieldtype": "Currency", "width": 140},
         {"fieldname": "unmatched_lines", "label": _("Unmatched credits"), "fieldtype": "Int", "width": 120},
         {"fieldname": "unmatched", "label": _("Unmatched amount"), "fieldtype": "Currency", "width": 140},

@@ -4,6 +4,8 @@
 > **Audience:** Cashiers, Outlet Managers, Sales Managers, Approvers (Plant Manager / Head of Sales / Head of Operations / Head of Finance), Accountants, Inventory Officers, System Administrators.
 > **Scope:** Daily operations, POS Awesome, pricing tier engine + price change request workflow, sequential variance approval workflow (Wave D-1), variance JE handling, FIRS receipt compliance, role-based access. Covers everything live in production as of the date above. Roadmap items are explicitly flagged in §13.
 
+> **UAT scripts and task lists:** [UAT_END_TO_END.md](UAT_END_TO_END.md), [UAT_PAYROLL.md](UAT_PAYROLL.md), [ROLE_TASK_LISTS.md](ROLE_TASK_LISTS.md).
+
 > **Bank & POS reconciliation:** the complete guide (who does what, daily timeline, R1–R4, cases, Plant Day Close, tracking, Monday pack) is in **[RECONCILIATION.md](RECONCILIATION.md)**. §12.15–12.20 below are the patch-by-patch notes.
 
 ---
@@ -882,3 +884,17 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - Fidelity files have no account number, so pick the Collection Account carefully. Their month-first dates are handled. "REV/BT" reversals are no longer treated as sales credits.
 - If a Stanbic or GTBank file shows a different account number from the one picked, the import fails and tells you which account the file belongs to.
 - See RECONCILIATION.md §2a.
+
+## 12.23 Own-account checks, tiers and e-mailed statements (Patch 0087c)
+- Six new Treasury case types: **R5** statement gap, **R6** own-account transfer not received / plant sweep missing, **R7** payment out not in ERPNext, **R8** bank and ledger balances differ (weekly), **R9** own account not in register. Details: RECONCILIATION.md §3a.
+- **Post every payment in ERPNext before or on the day it leaves the bank.** Otherwise R7 opens a case after 2 working days.
+- Collection Accounts have **How often checked** (A Daily / B Weekly / C Monthly) and, for e-mailed statements, **Statement e-mail sender / subject**.
+- Bank statements e-mailed to the **Bank Statements** mailbox are imported by themselves every 15 minutes.
+- Plant sweeps no longer show as unmatched credits; they are paired with the plant account's debit when both statements are in.
+
+## 12.24 WhatsApp alerts and approvals (Patches 0032, 0033, 0078 + LMD Direct Send)
+- Every approval in ERPNext sends a bell, an e-mail and a **WhatsApp** message to the approver, if their mobile number is on their Employee record. This covers leave, expense claims, payroll, purchase receipts, POs, prices, variance and stock check cases, cash handovers, bank deposits and cancellations.
+- From 22 Dec 2026 these go by WhatsApp **Direct Send**, so they arrive even if the approver has not messaged Sungas in the last 24 hours. Each has an **Open to approve** / **View details** button.
+- **One-tap approval without logging in** works for **Purchase Orders, Price Change Requests and Bulk Price Uploads**. The link is personal, works once, expires after 24 hours and dies if the document moves on.
+- Everything else (leave, expense, payroll, cases, deposits) opens the document in ERPNext, where the approver must log in.
+- Status updates to the requester go by WhatsApp for prices, variance cases, POs and customer group requests.

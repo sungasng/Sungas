@@ -1,6 +1,6 @@
 # Sungas Bank & POS Reconciliation — Complete Guide
 
-Version 1.1 · 22 December 2026 · patches 0082–0085b, 0087 (Sungas ERPNext), posa-0054–0056 (POS Awesome).
+Version 1.2 · 22 December 2026 · patches 0082–0085b, 0087–0087c (Sungas ERPNext), posa-0054–0056 (POS Awesome).
 Agreed in Reconciliation Plan v1.1 (BA response in Requirements Brief v0.13 §21; Head of Finance and COO concurred 20 December 2026).
 
 ERPNext is the record for reconciliation. LMD Desk is not involved, except that LMD orders reach ERPNext as POS / Sales Invoices like any other sale.
@@ -61,6 +61,38 @@ The same file, or an overlapping period, can be imported again safely: lines alr
 
 Working days skip Saturday and Sunday. A match is not judged until one working day after the item's date, so normal next-day credits don't raise cases.
 
+## 3a. Own-account checks: no loss hidden between our accounts (patch 0087c)
+
+The nightly run also proves that money moving between our own accounts, or leaving them, is accounted for. All these cases go to the **Treasury desk**.
+
+| Check | What it proves | Case | Days | Escalates to |
+|---|---|---|---|---|
+| **R5** Statement continuity | Each day opens at the balance the last imported day closed at (works even when lines are out of order) | R5 Statement gap or balance jump | 1 | Head of Finance |
+| **R6** Own-account transfers | Money out of one of our accounts arrives in another (same amount, within 3 days). Both legs are marked Matched. | R6 Own-account transfer not received (after 1 working day) | 1 | Head of Finance + Internal Control |
+| **R6** Plant sweeps | A plant whose account is swept nightly (tier B) and took transfers shows its sweep by the next working day | R6 Plant sweep missing | 1 | Head of Finance |
+| **R7** Payments out | Every bank debit (not charges, reversals or own transfers) has a Payment Entry or Journal Entry on the account's bank GL: one to one, or by day total (e.g. one salary JE for many salary lines) | R7 Payment out not in ERPNext (after 2 working days) | 2 | Head of Finance + Internal Control |
+| **R8** Bank = ledger | The statement closing balance on the last day of each week equals the ERPNext bank GL balance | R8 Bank and ledger balances differ (one per account per week) | 3 | Head of Finance |
+| **R9** Unknown own accounts | A 10-digit account number on an own-account transfer is in the Collection Account register | R9 Own account not in register | 2 | Head of Finance |
+
+R8 is the closing proof: a loss anywhere makes the bank and ledger disagree. R5–R7 show where the difference came from. R9 keeps every account in the proof. R7 and R8 need the account's **Bank account (GL)** to be linked.
+
+### How often each account is checked (tiers)
+
+| Tier | Accounts | Statement due | Note |
+|---|---|---|---|
+| **A Daily** | Central / multi-plant / non-plant accounts (Stanbic 0019677175, GTBank 0001830144, Fidelity 5610049710 …) | Last working day | Default for non-plant accounts |
+| **B Weekly** | Plant accounts swept nightly | 7 days | The sweep into the main account is checked every day (R6) |
+| **C Monthly** | Legacy / retired accounts | 31 days | Moves to **A Daily** by itself, with an alert, if it shows any line in the last 31 days |
+
+The tier is on each Collection Account (**How often checked**). Blank = set automatically from the account type. The 11:00 import alert and the Monday pack use each account's tier.
+
+### Statements e-mailed by the bank (automatic import)
+
+1. Ask each bank's relationship manager for a **daily statement e-mail (CSV or XLSX)** to one address, e.g. `statements@sungas.org`.
+2. System Manager: set up an incoming **Email Account** named **Bank Statements** for that address (or set site config `recon_statement_inbox`).
+3. For files without an account number (Fidelity), fill **Statement e-mail sender** (and optionally the subject text) on the Collection Account.
+4. Every 15 minutes each new attachment is placed on its account, imported and matched. A file that cannot be placed is sent to the Treasury desk to import by hand.
+
 ## 4. Reconciliation cases
 
 1. **Opened** by the nightly run. There is one case per item (rule + till/plant/deposit + date), so re-running never duplicates. The owner gets a bell, e-mail and WhatsApp alert. If no owner is set, the case goes to the Treasury desk.
@@ -87,7 +119,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 
 | Where | What it shows | Who sees it |
 |---|---|---|
-| **Reconciliation Daily** (report) | Per plant: whether the PM closed the day, open, overdue, awaiting approval, oldest case age, R1–R4 counts, open differences, unmatched credits. Top line: statements / reports not imported. | Finance, Internal Control, COO (all plants); Plant Manager (own plants only) |
+| **Reconciliation Daily** (report) | Per plant: whether the PM closed the day, open, overdue, awaiting approval, oldest case age, R1–R4 counts, own-account R5–R9 (row "(no plant)"), open differences, unmatched credits. Top line: statements / reports not imported. | Finance, Internal Control, COO (all plants); Plant Manager (own plants only) |
 | **Reconciliation Cases** (list) | Every case with status, owner, due date and difference | Finance (all); Plant Manager (own plants plus cases assigned to them) |
 | **Plant Day Closes** (list) | Who closed which plant and day, with the case snapshot | Finance (all); Plant Manager (own plants) |
 | **Plant Day Close Scorecard** (report, Finance page) | Per plant for the chosen month: Plant Manager, **on-time rate %**, days due, closed on time (before 15:00 the next day), late, not closed, closed by cover, average close time. Worst first, with a chart. Counting starts from the first day close ever recorded. | Finance, Internal Control, COO |
@@ -116,6 +148,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | 0085b | Finance page Sungas · Bank Balance chart; collection accounts linked to bank GLs |
 | posa-0054 / 0055 / 0056 | Till asks for the transfer Session ID digits / payer name in a pop-up |
 | **0087a** | Plant Day Close Scorecard on the Finance page |
+| **0087c** | Own-account checks R5–R9 (statement continuity, own transfers and sweeps, payments out vs ERPNext, weekly bank = ledger proof, unknown own accounts), account tiers A/B/C, automatic import of e-mailed statements; plant sweeps no longer counted as unmatched credits |
 | **0087b** | Statement readers fixed on real exports: Fidelity Pay In / Pay Out and month-first dates, GTBank payer names, reversals kept out of matching, SMS / token charges, wrong-account file refused, Okhuoromi sweep spelling |
 | **0087** | Plant Day Close, import alert, missing-close escalation, PM sees only own plants' cases and dashboard rows, day close in the dashboard and Monday pack |
 

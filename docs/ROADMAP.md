@@ -332,6 +332,9 @@ Built in the Sungas app itself (not the Bank-Statement app below). Guide: [RECON
 | R-4 | First real Stanbic + Squad import on live; map unknown codes; link remaining GLs | 🟡 Treasury |
 | R-5 | Provider importers for ALAT, Moniepoint, Keystone, First Bank | 🟡 awaiting samples |
 | R-6 | Employee records visible to HR only | ✅ 0086 |
+| R-7 | Own-account checks R5–R9, account tiers, automatic e-mailed statement import | ✅ 0087c (needs the Bank Statements mailbox + bank e-mails set up) |
+| R-8 | One-tap WhatsApp approval for leave, expense claims and cases (today only POs and prices) | 🟡 proposed |
+| R-9 | Supervisor and Regional Officer roles with regional read access | 🟡 proposed |
 
 ## 14b. 🟡 Bank Statement App (Existing, Needs UAT)
 

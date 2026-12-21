@@ -21,6 +21,13 @@ RULES = {  # rule: (owner, working days to clear, escalates to)
     "R3 Transfer with no bank credit": ("Plant Manager", 1, (HOF,)),
     "R3 Bank credit with no sale": ("Account officer", 5, (HOF,)),
     "R4 Cash deposit missing or differs": ("Plant Manager", 1, (HOF, IC)),
+    # 0087c -- no loss hidden between our own accounts (sungas.recon_accounts)
+    "R5 Statement gap or balance jump": ("Treasury desk", 1, (HOF,)),
+    "R6 Own-account transfer not received": ("Treasury desk", 1, (HOF, IC)),
+    "R6 Plant sweep missing": ("Treasury desk", 1, (HOF,)),
+    "R7 Payment out not in ERPNext": ("Treasury desk", 2, (HOF, IC)),
+    "R8 Bank and ledger balances differ": ("Treasury desk", 3, (HOF,)),
+    "R9 Own account not in register": ("Treasury desk", 2, (HOF,)),
 }
 
 
@@ -87,7 +94,10 @@ def charge(amount, rate, cap):
 
 # ---------------------------------------------------------------- Frappe side
 
-class Run:
+from sungas.recon_accounts import AccountChecks  # noqa: E402
+
+
+class Run(AccountChecks):
     def __init__(self, frm, to):
         import frappe
         from frappe.utils import getdate, today
@@ -97,6 +107,8 @@ class Run:
 
     # helpers
     def officer_user(self, plant):
+        if not plant:
+            return None
         if plant not in self.officers:
             f = self.f
             row = f.db.get_value("Sungas Account Officer", plant, ["account_officer", "cover_officer"], as_dict=True) or {}
@@ -194,6 +206,9 @@ class Run:
             join `tabPOS Profile` prof on prof.name = pi.pos_profile
             where pi.docstatus = 1 and pi.posting_date between %s and %s and p.mode_of_payment in %s
             group by pi.name""", (self.fd, self.td, tuple(modes)), as_dict=True)
+        self.transfer_days = defaultdict(float)  # 0087c: used by the plant-sweep check
+        for i in invs:
+            self.transfer_days[(i.plant, i.d)] += float(i.amount or 0)
         evs = f.get_all("Sungas Bank Event", filters={"direction": "Credit", "kind": "Transfer in",
                         "posting_date": ["between", [self.fd - timedelta(days=1), self.td + timedelta(days=1)]]},
                         fields=["name", "amount", "posting_date", "session_id", "payer_name", "description", "plant",
@@ -285,7 +300,7 @@ class Run:
                 f.db.set_value(CASE, name.name, {k: x.get(k) for k in ("expected", "actual", "difference", "detail")})
                 continue
             user = x.pop("assign", None) or (self.pm_user(x.get("plant")) if owner == "Plant Manager"
-                                             else self.officer_user(x.get("plant")))
+                                             else None if owner == "Treasury desk" else self.officer_user(x.get("plant")))
             doc = f.get_doc({"doctype": CASE, "case_key": key, "status": "Open", "owner_role": owner,
                              "assigned_to": user, "escalate_to": " + ".join(e.replace("LPG ", "") for e in esc),
                              "due_date": add_working_days(x["case_date"], days), **x})
@@ -304,7 +319,7 @@ class Run:
         return opened, cleared
 
     def go(self):
-        for step in (self.r1, self.r2, self.r3, self.r4):
+        for step in (self.tiers, self.r1, self.r2, self.r3, self.r4, self.r5, self.r6, self.r7, self.r8, self.r9):
             try:
                 step()
             except Exception:

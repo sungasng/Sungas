@@ -10,7 +10,8 @@ from frappe.utils import add_days, date_diff, fmt_money, getdate, today
 
 CASE = "Sungas Reconciliation Case"
 OPEN = ["Open", "Investigating", "Awaiting approval"]
-RULE_COL = {"R1": "r1", "R2": "r2", "R3": "r3", "R4": "r4"}
+RULE_COL = {"R1": "r1", "R2": "r2", "R3": "r3", "R4": "r4", "R5": "own", "R6": "own", "R7": "own", "R8": "own",
+            "R9": "own"}  # 0087c: own-account checks
 BUCKETS = (("0-2 days", 0, 2), ("3-5 days", 3, 5), ("6-10 days", 6, 10), ("Over 10 days", 11, 10**6))
 
 
@@ -20,7 +21,7 @@ def bucket(age: int) -> str:
 
 def daily_rows(on=None):
     on = getdate(on or add_days(today(), -1))
-    rows = defaultdict(lambda: {"open": 0, "overdue": 0, "oldest": 0, "r1": 0, "r2": 0, "r3": 0, "r4": 0,
+    rows = defaultdict(lambda: {"open": 0, "overdue": 0, "oldest": 0, "r1": 0, "r2": 0, "r3": 0, "r4": 0, "own": 0,
                                 "awaiting": 0, "open_amount": 0.0, "unmatched": 0.0, "unmatched_lines": 0})
     for c in frappe.get_all(CASE, filters={"status": ["in", OPEN]},
                             fields=["plant", "rule", "status", "case_date", "due_date", "difference"]):
@@ -54,11 +55,20 @@ def freshness():
         if getdate(last_wd).weekday() < 5:
             break
     out = []
-    for a in frappe.get_all("Sungas Collection Account", filters={"status": ["!=", "Retired"]}, fields=["name", "bank"]):
-        last = frappe.db.sql("select max(posting_date) from `tabSungas Bank Event` where collection_account = %s",
-                             a.name)[0][0]
-        if not last or getdate(last) < getdate(last_wd):  # 0087: never imported counts as late too
-            out.append({"what": f"{a.bank} {a.name}", "last": last})
+    from sungas.recon_accounts import TIERS, default_tier
+
+    for a in frappe.get_all("Sungas Collection Account", filters={"status": ["!=", "Retired"]},
+                            fields=["name", "bank", "check_tier", "account_type", "status"]):
+        # 0087c: covered-up-to = latest statement period or line; due by the account's tier (A daily, B weekly, C monthly)
+        last = max([x for x in (
+            frappe.db.sql("""select max(period_to) from `tabSungas Statement Import` where collection_account = %s
+                             and status = 'Imported'""", a.name)[0][0],
+            frappe.db.sql("select max(posting_date) from `tabSungas Bank Event` where collection_account = %s",
+                          a.name)[0][0]) if x], default=None)
+        tier = a.check_tier or default_tier(a.account_type, a.status)
+        due = getdate(last_wd) if TIERS[tier] == 1 else add_days(getdate(today()), -TIERS[tier])
+        if not last or getdate(last) < getdate(due):  # 0087: never imported counts as late too
+            out.append({"what": f"{a.bank} {a.name} ({tier.split()[1].lower()})", "last": last})
     for p in frappe.get_all("Sungas Payment Provider", filters={"enabled": 1}, pluck="name"):
         last = frappe.db.sql("select max(txn_date) from `tabSungas Provider Transaction` where provider = %s", p)[0][0]
         if last and getdate(last) < getdate(last_wd):

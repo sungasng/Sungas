@@ -438,6 +438,8 @@ scheduler_events = {
         # Patch 0087 -- plant day close reminder + statement import alert (11:00), missing closes to Finance (15:00).
         "0 11 * * *": ["sungas.recon_close.remind", "sungas.recon_close.check_imports"],
         "0 15 * * *": ["sungas.recon_close.escalate_missing"],
+        # Patch 0087c -- bank statement e-mails imported by themselves
+        "*/15 * * * *": ["sungas.recon_mail.pick_up"],
         # Patch 0034 -- Tuesday 23:00 behind-target nudge (owners + desk portfolio view).
         "0 23 * * 2": ["sungas.commercial_desk.target_nudge"],
         # Patch 0035 -- engagement plan deadlines (configurable in Sungas Engagement Settings).

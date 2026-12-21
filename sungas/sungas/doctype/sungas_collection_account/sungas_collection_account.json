@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "owner": "Administrator",
  "creation": "2026-12-20 12:00:00.000000",
- "modified": "2026-12-20 12:00:00.000000",
+ "modified": "2026-12-22 16:00:00.000000",
  "modified_by": "Administrator",
  "istable": 0,
  "track_changes": 1,
@@ -66,6 +66,25 @@
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "check_tier",
+   "fieldtype": "Select",
+   "label": "How often checked",
+   "options": "\nA Daily\nB Weekly\nC Monthly",
+   "description": "A: main / settlement accounts, daily. B: plant accounts swept nightly, weekly (the sweep is checked daily). C: legacy, monthly; moves to Daily by itself if it becomes active. Blank = set from the account type."
+  },
+  {
+   "fieldname": "statement_email_from",
+   "fieldtype": "Data",
+   "label": "Statement e-mail sender",
+   "description": "For daily statements e-mailed by the bank: the sender address (or part of it). Needed when the file has no account number (Fidelity)."
+  },
+  {
+   "fieldname": "statement_email_subject",
+   "fieldtype": "Data",
+   "label": "Statement e-mail subject contains",
+   "description": "Optional: text that is always in the subject of this account's statement e-mail."
   },
   {
    "fieldname": "confirmed",

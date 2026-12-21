@@ -317,7 +317,8 @@ def _import_statement(doc, rows):
                      "balance": x["balance"], "description": x["description"][:1000], "reference": x["reference"],
                      "session_id": c["session_id"], "terminal_id": c["terminal_id"], "merchant_id": c["merchant_id"],
                      "payer_name": c["payer_name"], "virtual_account": c["virtual_account"], "kind": c["kind"], "plant": plant, "import_ref": doc.name,
-                     "match_status": "Not for matching" if c["kind"] in ("Charge", "Internal transfer", "Reversal") else "Unmatched"})
+                     "match_status": "Not for matching" if c["kind"] in ("Charge", "Internal transfer", "Reversal", "Plant sweep")
+                     else "Unmatched"})
     new, dup = _bulk("Sungas Bank Event", recs)
     ds = [x["posting_date"] for x in lines]
     return new, dup, min(ds) if ds else None, max(ds) if ds else None
