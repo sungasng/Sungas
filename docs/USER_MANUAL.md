@@ -944,11 +944,19 @@ The User Manual is now a set of courses in the **Frappe Learning** app, which is
 
 Each course has chapters and lessons. Every lesson points to its section in this manual.
 
-**Adding a video:**
-1. Open the lesson.
-2. Click **Edit**.
-3. Either paste a YouTube link in **Video**, or use the editor's **upload / embed** block.
-4. Save.
+**Adding a video (kept inside ERPNext, private):**
+1. Open the lesson and click **Edit**.
+2. Click **+**, choose **Upload** and pick the video file.
+3. Save.
+
+The upload goes in pieces, so large files work, and it is stored as a **private** file: only signed-in staff can watch it. A copied link opens nothing for anyone who is not signed in.
+
+**Recording tips:**
+- MP4, 720p, 3–8 minutes per lesson, under 300 MB. The site limit is set to 500 MB.
+- Record on a test customer, not a real one.
+- Do not show bank details or staff pay in general lessons.
+
+**Storage:** videos use the site's Frappe Cloud storage. Check *Site → Overview → Storage* each month. Move to an S3 / Cloudflare R2 add-on if it gets close to the plan limit.
 
 The structure is created once and is never overwritten, so your edits and videos are kept. New courses, for example Safety, HSE or Customer Service, can be added under any category.
 
@@ -960,8 +968,3 @@ The structure is created once and is never overwritten, so your edits and videos
 3. Site → **Apps** → **Install App** → **Learning**.
 
 The next update builds the courses.
-
-**Where to keep videos:**
-- **YouTube (Unlisted):** free, plays well on phones, adds no storage to the ERP. This is the recommended option.
-- **Vimeo:** paid, no adverts, can be locked to your site.
-- **Uploaded into ERPNext:** private to logged-in staff, but uses your Frappe Cloud storage. For many videos, use a storage add-on such as AWS S3, Cloudflare R2 or Wasabi.

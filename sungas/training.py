@@ -10,7 +10,9 @@ import json
 import frappe
 
 CATEGORY = "ERP Training"
-VIDEO_SOON = "*Video coming soon.* A trainer adds it on this lesson (Edit, then Video)."
+VIDEO_SOON = ("*Video coming soon.* Trainers: Edit this lesson, click + and choose Upload, pick the MP4. "
+              "Uploads are private: only signed-in staff can watch.")
+VIDEO_MAX_MB = 500  # site upload limit raised to this so training videos fit
 
 # (course, intro, [(chapter, [(lesson, screens, manual_ref, steps)])])
 CURRICULUM = [
@@ -143,6 +145,8 @@ def build():
     if "lms" not in frappe.get_installed_apps():
         return
     _ensure_field()
+    if (frappe.db.get_single_value("System Settings", "max_file_size") or 0) < VIDEO_MAX_MB:
+        frappe.db.set_single_value("System Settings", "max_file_size", VIDEO_MAX_MB)
     if not frappe.db.exists("LMS Category", CATEGORY):
         frappe.get_doc({"doctype": "LMS Category", "category": CATEGORY}).insert(ignore_permissions=True)
     for title, intro, chapters in CURRICULUM:
