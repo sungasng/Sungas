@@ -977,3 +977,13 @@ Each alert goes out three ways: the ERPNext bell, email and WhatsApp.
 - **WhatsApp** reaches only people whose Employee record has a mobile number.
 
 Once the trip is fully received, Finance is told to settle the trip costs. This goes to users holding *LPG Head of Finance* or *Accounts Manager* (§12.24).
+
+## 12.30 Receiving from another plant: own plant only, and the receipt time limit (patch 0090)
+- **Own plant only:** a receipt from Goods In Transit can only be Submitted by the receiving plant's *Outlet Plant Manager* or *Outlet Secondary Manager*, as set on its Warehouse. Anyone else is refused with "Only Itele's Plant Manager or secondary manager can receive this stock", and the Head of Operations gets a bell, email and WhatsApp saying who tried.
+  - The Head of Operations or COO can still receive on a plant's behalf; the Head of Operations is told.
+  - Supplier deliveries (Purchase Receipt discharge) are not affected.
+- **Receipt time limit:** set *Inter-Plant Receipt SLA (Hours)* on Sungas Procurement Policy. The default is 4 hours.
+  - Past the limit, the receiving plant's managers get one reminder by bell, email and WhatsApp.
+  - Past twice the limit, the Head of Operations is told.
+  - This is checked every hour. Set the limit to 0 to turn it off.
+- **Training:** Sungas Academy → Plant Operations → *Receiving stock from other plants* has the full steps (Aseese → Itele example).

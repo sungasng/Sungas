@@ -58,7 +58,24 @@ CURRICULUM = [
             ("Day open readings (tanks and dispensers)", "Sungas Plant Reading", "User Manual §12.26", []),
         ]),
         ("Stock in and out", [
-            ("Receiving stock at a plant", "Purchase Receipt, Stock Entry", "User Manual §9.1-9.3", []),
+            ("Receiving stock from other plants", "Stock Entry", "User Manual §9.2-9.3, §12.29", [
+                "Example: Aseese sends 3,000 kg to Itele. When Aseese dispatches, ERPNext moves the stock into "
+                "Goods In Transit and creates a draft receipt for Itele.",
+                "Itele's Plant Manager gets a bell, an email and a WhatsApp: \"Stock on the way to Itele: 3,000 Kg "
+                "from Aseese\". Open the link. If you missed it: Stock Entry list, filter To Warehouse = your plant "
+                "and Status = Draft.",
+                "When the truck arrives, count the stock: weigh it, or read the tank before and after discharge.",
+                "In the draft receipt, check the From (Goods In Transit) and To (your plant) warehouses and the item.",
+                "In each row, change Qty to what you actually received. Do not copy the dispatched figure.",
+                "Save, then Submit. Only your plant's Plant Manager or secondary manager can Submit; anyone else is "
+                "refused and the Head of Operations is told.",
+                "If you received less than was sent: up to 0.5% is posted as transit loss automatically. Above "
+                "0.5%, the Head of Operations must sign off and a variance case opens for you to explain.",
+                "Aseese's managers and the dispatcher are told what arrived. Receive within the receipt time limit "
+                "(Inter-Plant Receipt SLA, default 4 hours): after it you get a reminder, after twice that the Head "
+                "of Operations is told.",
+            ]),
+            ("Receiving a supplier delivery", "Purchase Receipt", "User Manual §9.1", []),
             ("Sending stock to another plant", "Stock Entry", "User Manual §9.2-9.3", []),
             ("Stock that is not enough on screen", "Stock Entry, Delivery Note", "User Manual §12.5, §9.6", []),
             ("Stock count and adjustment", "Stock Reconciliation", "User Manual §9.4", []),

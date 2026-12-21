@@ -261,7 +261,11 @@ doc_events = {
     "Stock Entry": {
         'before_validate': 'sungas.overrides.haulage_costing.apply_standard_haulage',
         # Patch 0067 -- unclosed till receipts count against stock.
-        'before_submit': 'sungas.stock_available.guard',
+        'before_submit': [
+            'sungas.stock_available.guard',
+            # Patch 0090 -- only the receiving plant's managers (or HoO / COO) may Submit an inter-plant receipt.
+            'sungas.transfer_alerts.check_receiver',
+        ],
         # Patch 0019 -- a submitted receipt may complete its trip.
         'on_submit': [
             'sungas.overrides.trip_auto_close.on_stock_entry_submit',
@@ -410,6 +414,8 @@ scheduler_events = {
     # git_stale_hours (default 72). Idempotent via existing-Open-ToDo
     # check so re-runs are safe.
     "hourly": [
+        # Patch 0090 -- inter-plant receipt past the SLA -> Plant Manager; past 2x SLA -> Head of Operations.
+        "sungas.transfer_alerts.overdue_receipts",
         # Patch 0052 -- variance case past its time limit -> reminder + next person up.
         "sungas.variance_case.nudge",
         # Patch 0058 -- open variance cases digest at the hour set on Sungas Close Policy (default 08:00 site time).

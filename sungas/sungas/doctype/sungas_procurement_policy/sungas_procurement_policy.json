@@ -27,6 +27,7 @@
   "git_stale_hours",
   "column_break_git_1",
   "git_reviewer_role",
+  "interplant_receipt_sla_hours",
   "section_pr_receiving",
   "hoi_cost_center"
  ],
@@ -172,6 +173,13 @@
    "fieldtype": "Link",
    "label": "GIT Ageing Reviewer Role",
    "options": "Role"
+  },
+  {
+   "default": "4",
+   "fieldname": "interplant_receipt_sla_hours",
+   "fieldtype": "Int",
+   "label": "Inter-Plant Receipt SLA (Hours)",
+   "description": "Hours the receiving plant has to count and Submit stock sent from another plant. Past this: WhatsApp + bell to its Plant Manager; past twice this: Head of Operations too. 0 = off."
   },
   {
    "collapsible": 1,
