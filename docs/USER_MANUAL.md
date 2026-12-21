@@ -898,3 +898,8 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **One-tap approval without logging in** works for **Purchase Orders, Price Change Requests and Bulk Price Uploads**. The link is personal, works once, expires after 24 hours and dies if the document moves on.
 - Everything else (leave, expense, payroll, cases, deposits) opens the document in ERPNext, where the approver must log in.
 - Status updates to the requester go by WhatsApp for prices, variance cases, POs and customer group requests.
+
+## 12.25 Payment posting nudge (Patch 0087d)
+- At **12:00 on working days**, Accounts Users and Accounts Managers get a bell and an e-mail. It lists every bank payment out (from imported statements) that has no Payment Entry or Journal Entry on the bank GL yet.
+- Each line shows the account, the date paid, the amount, the narration and **the date it becomes an R7 case** (2 working days after payment).
+- Post each one with the same amount and date. It drops off the list by the next day and never becomes a case.

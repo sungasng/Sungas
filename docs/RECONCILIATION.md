@@ -32,6 +32,7 @@ Rules that always apply:
 | By 10:00 next working day | Import yesterday's bank statements (CSV / XLSX) and provider reports into **Statement Imports**. Re-importing the same file adds nothing. | Treasury desk |
 | 11:00 working days | **Import alert:** any account or provider report not imported up to the last working day, or never imported, goes to the Treasury desk and the Head of Finance. | System |
 | 11:00 daily | **Day close reminder** to each Plant Manager whose plant has no Plant Day Close for yesterday. | System |
+| 12:00 working days | **Payment posting nudge:** Accounts get the bank payments not yet in ERPNext, each with the date it becomes an R7 case (patch 0087d) | System |
 | 15:00 daily | **Missing day closes** go to the Treasury desk and the Head of Finance. | System |
 | Nightly | **Matching run** over the last 10 days (R1–R4). New exceptions open cases. Items that now match clear their case automatically. Overdue cases escalate. | System |
 | Monday 08:00 | **Monday pack** e-mail to the Head of Finance, the Treasury desk and Internal Control. | System |
@@ -148,6 +149,7 @@ Plants that need a close are those on the Account Officer register with a Plant 
 | 0085b | Finance page Sungas · Bank Balance chart; collection accounts linked to bank GLs |
 | posa-0054 / 0055 / 0056 | Till asks for the transfer Session ID digits / payer name in a pop-up |
 | **0087a** | Plant Day Close Scorecard on the Finance page |
+| **0087d** | 12:00 payment posting nudge to Accounts (bank debits not yet in ERPNext, before R7) |
 | **0087c** | Own-account checks R5–R9 (statement continuity, own transfers and sweeps, payments out vs ERPNext, weekly bank = ledger proof, unknown own accounts), account tiers A/B/C, automatic import of e-mailed statements; plant sweeps no longer counted as unmatched credits |
 | **0087b** | Statement readers fixed on real exports: Fidelity Pay In / Pay Out and month-first dates, GTBank payer names, reversals kept out of matching, SMS / token charges, wrong-account file refused, Okhuoromi sweep spelling |
 | **0087** | Plant Day Close, import alert, missing-close escalation, PM sees only own plants' cases and dashboard rows, day close in the dashboard and Monday pack |

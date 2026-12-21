@@ -108,6 +108,72 @@ def week_end(d: date) -> date:
 
 # ---------------------------------------------------------------- Frappe side (mixed into recon_match.Run)
 
+def erp_outflows(f, gl, lo, hi) -> list[dict]:
+    """Submitted Payment Entries paid from, and Journal Entry credits to, a bank GL between two dates."""
+    rows = [dict(amount=r.amount, date=r.d, doctype="Payment Entry", name=r.name) for r in f.db.sql(
+        """select name, posting_date d, paid_amount amount from `tabPayment Entry` where docstatus = 1
+           and paid_from = %s and posting_date between %s and %s""", (gl, lo, hi), as_dict=True)]
+    rows += [dict(amount=r.amount, date=r.d, doctype="Journal Entry", name=r.name) for r in f.db.sql(
+        """select je.name, je.posting_date d, jea.credit_in_account_currency amount from `tabJournal Entry` je
+           join `tabJournal Entry Account` jea on jea.parent = je.name where je.docstatus = 1
+           and jea.account = %s and jea.credit_in_account_currency > 0 and je.posting_date between %s and %s""",
+        (gl, lo, hi), as_dict=True)]
+    return rows
+
+
+def pending_payments(f, today_: date, add_working_days) -> list[dict]:
+    """Bank debits not yet in ERPNext that are still inside the 2-working-day grace (tomorrow's R7 cases)."""
+    out = []
+    lo = today_ - timedelta(days=7)
+    for a in f.get_all("Sungas Collection Account", filters={"status": ["!=", "Retired"], "gl_account": ["is", "set"]},
+                       fields=["name", "bank", "gl_account"]):
+        debits = [e for e in f.get_all("Sungas Bank Event", filters={
+            "collection_account": a.name, "direction": "Debit", "kind": ["not in", NOT_OUTFLOW],
+            "posting_date": [">=", lo], "match_status": ["!=", "Matched"]},
+            fields=["name", "posting_date", "amount", "description", "collection_account"])]
+        if not debits:
+            continue
+        _, unmatched = match_outflows(debits, erp_outflows(f, a.gl_account, lo - timedelta(days=7), today_))
+        for d in unmatched:
+            due = add_working_days(d["posting_date"], 2)
+            if due >= today_ and not f.db.exists("Sungas Reconciliation Case", {"case_key": f"R7:{d['name']}"}):
+                out.append({"account": f"{a.bank} {a.name}", "gl": a.gl_account, "date": d["posting_date"],
+                            "amount": d["amount"], "narration": (d.get("description") or "")[:120], "case_on": due})
+    return sorted(out, key=lambda r: (r["case_on"], -r["amount"]))
+
+
+def payment_nudge():
+    """12:00 working days -- Accounts get the bank payments still missing from ERPNext, before R7 opens cases."""
+    import frappe
+    from frappe.utils import getdate, today
+    from sungas.recon_match import add_working_days, role_users
+
+    t = getdate(today())
+    if t.weekday() >= 5:
+        return
+    rows = pending_payments(frappe, t, add_working_days)
+    if not rows:
+        return
+    users = role_users(["Accounts User", "Accounts Manager"])
+    from sungas.utils.bell import ring
+
+    total = sum(r["amount"] for r in rows)
+    subject = f"Post {len(rows)} bank payment(s) in ERPNext (₦{total:,.2f}) before they become cases"
+    ring(users, subject, "Payment Entry / Journal Entry on the bank GL, same amount and date. List e-mailed.",
+         "Sungas Bank Event", None, any_subject_dedupe=True)
+    head = "".join(f"<th style='text-align:left;padding:4px'>{h}</th>" for h in
+                   ("Account", "Bank GL", "Paid on", "Amount", "Narration", "Becomes a case on"))
+    body = "".join("<tr>" + "".join(f"<td style='padding:4px;border-top:1px solid #ddd'>{v}</td>" for v in (
+        r["account"], r["gl"], r["date"], f"{r['amount']:,.2f}", frappe.utils.escape_html(r["narration"]), r["case_on"]))
+        + "</tr>" for r in rows)
+    emails = [e for e in (frappe.db.get_value("User", u, "email") for u in users) if e]
+    if emails:
+        frappe.sendmail(recipients=emails, subject=subject, message=(
+            "<p>These payments left the bank but are not in ERPNext yet. Post each one as a Payment Entry or Journal "
+            "Entry on the bank GL with the same amount and date. Anything still missing on the date shown becomes an "
+            "R7 reconciliation case for the Treasury desk.</p>"
+            f"<table style='border-collapse:collapse;font-size:12px'><tr>{head}</tr>{body}</table>"))
+
 class AccountChecks:
     def _accounts(self):
         if not hasattr(self, "_accts"):
@@ -192,15 +258,7 @@ class AccountChecks:
             if not a.gl_account:
                 self.log[f"R7: {a.name} has no bank GL linked"] += 1
                 continue
-            lo, hi = self.fd - timedelta(days=7), self.td + timedelta(days=7)
-            erp = [dict(amount=r.amount, date=r.d, doctype="Payment Entry", name=r.name) for r in f.db.sql(
-                """select name, posting_date d, paid_amount amount from `tabPayment Entry` where docstatus = 1
-                   and paid_from = %s and posting_date between %s and %s""", (a.gl_account, lo, hi), as_dict=True)]
-            erp += [dict(amount=r.amount, date=r.d, doctype="Journal Entry", name=r.name) for r in f.db.sql(
-                """select je.name, je.posting_date d, jea.credit_in_account_currency amount from `tabJournal Entry` je
-                   join `tabJournal Entry Account` jea on jea.parent = je.name where je.docstatus = 1
-                   and jea.account = %s and jea.credit_in_account_currency > 0 and je.posting_date between %s and %s""",
-                (a.gl_account, lo, hi), as_dict=True)]
+            erp = erp_outflows(f, a.gl_account, self.fd - timedelta(days=7), self.td + timedelta(days=7))
             matched, unmatched = match_outflows(debits, erp)
             for d, p in matched:
                 self.mark([d], p["doctype"], p["name"])

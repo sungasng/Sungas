@@ -104,7 +104,8 @@ Times are site time (Lagos). **Bold** items are system deadlines: missing them r
 
 ### Accounts (Accounts User / Accounts Manager)
 **Daily**
-- Post supplier and expense payments in ERPNext **before or on the day they are paid** (otherwise R7 opens a case).
+- Post supplier and expense payments in ERPNext **before or on the day they are paid**.
+- **12:00: clear the payment posting nudge list.** Anything left becomes an R7 case on the date shown.
 - Sales invoices and receipts for account customers; Purchase Invoices against receipts.
 - Decide the receipt cancellation requests within the response time.
 

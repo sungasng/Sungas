@@ -440,6 +440,8 @@ scheduler_events = {
         "0 15 * * *": ["sungas.recon_close.escalate_missing"],
         # Patch 0087c -- bank statement e-mails imported by themselves
         "*/15 * * * *": ["sungas.recon_mail.pick_up"],
+        # Patch 0087d -- bank payments not yet posted in ERPNext, to Accounts before they become R7 cases
+        "0 12 * * *": ["sungas.recon_accounts.payment_nudge"],
         # Patch 0034 -- Tuesday 23:00 behind-target nudge (owners + desk portfolio view).
         "0 23 * * 2": ["sungas.commercial_desk.target_nudge"],
         # Patch 0035 -- engagement plan deadlines (configurable in Sungas Engagement Settings).
