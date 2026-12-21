@@ -11,9 +11,9 @@ Version 1.0 · 22 December 2026 · ERPNext (Sungas app to 0087c), POS Awesome (t
 
 ## What the reconciliation checks are called
 
-Screens and alerts show a short code in front of each check. This is what each one means.
+Since patch 0087f, screens and alerts show the plain name of each check (for example "Transfer check: bank credit with no sale"). The old short codes are kept here because older reports and emails use them.
 
-| On screen | Plain name | What it checks |
+| Old code | Plain name (on screen) | What it checks |
 |---|---|---|
 | R1 | **Card sales check** | Card sales on each till = the card provider's report |
 | R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |
@@ -159,14 +159,14 @@ Screens and alerts show a short code in front of each check. This is what each o
 
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|
-| K1 | TRS | Import Stanbic for 14–15 Dec and 17 Dec (skip the 16th). | **R5 Statement gap or balance jump** case for 17 Dec. Import the 16th → the case clears by itself. | |
+| K1 | TRS | Import Stanbic for 14–15 Dec and 17 Dec (skip the 16th). | **Statement gap check: gap or balance jump** case for 17 Dec. Import the 16th → the case clears by itself. | |
 | K2 ★ | TRS | Stanbic → Fidelity internal transfer (e.g. ₦2.7m on 16 Dec), both statements imported. | Both legs are marked Matched to each other. | |
-| K3 | TRS | Import only Stanbic (not Fidelity) for a day with an internal transfer out. | After 1 working day: **R6 Own-account transfer not received**. | |
-| K4 | TRS | A plant (tier B) with transfer sales but no sweep the next working day. | **R6 Plant sweep missing** for that plant. | |
-| K5 ★ | Accounts | A bank debit (e.g. haulage payment) with **no** Payment Entry / Journal Entry on the bank GL. | After 2 working days: **R7 Payment out not in ERPNext**. Post the Payment Entry → the case clears on the next run. | |
+| K3 | TRS | Import only Stanbic (not Fidelity) for a day with an internal transfer out. | After 1 working day: **Own-transfer check: transfer not received**. | |
+| K4 | TRS | A plant (tier B) with transfer sales but no sweep the next working day. | **Own-transfer check: plant sweep missing** for that plant. | |
+| K5 ★ | Accounts | A bank debit (e.g. haulage payment) with **no** Payment Entry / Journal Entry on the bank GL. | After 2 working days: **Payment posting check: payment out not in ERPNext**. Post the Payment Entry → the case clears on the next run. | |
 | K6 ★ | Payroll | Fidelity salary debits vs the payroll bank Journal Entry. | Matched by the day total (one JE for many salary lines). | |
-| K7 ★ | TRS | Week end: the statement closing balance vs the ERPNext bank GL balance. | Equal = no case. Different = **R8 Bank and ledger balances differ** for that account and week. | |
-| K8 | TRS | An internal transfer narration with an account number not in the register. | **R9 Own account not in register**. | |
+| K7 ★ | TRS | Week end: the statement closing balance vs the ERPNext bank GL balance. | Equal = no case. Different = **Bank balance check: bank and ledger differ** for that account and week. | |
+| K8 | TRS | An internal transfer narration with an account number not in the register. | **Unknown account check: own account not in register**. | |
 | K9 | TRS | Set a legacy account to "C Monthly", then import a line on it. | The account moves to **A Daily** and TRS + HOF are told. | |
 
 ## L. Finance oversight

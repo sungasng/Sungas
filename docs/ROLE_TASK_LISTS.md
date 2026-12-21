@@ -11,9 +11,9 @@ Version 1.1 · 22 December 2026 · matches ERPNext (Sungas app to 0087d), POS Aw
 
 ### What the reconciliation checks are called
 
-Screens and alerts show a short code in front of each check. This is what each one means.
+Since patch 0087f, screens and alerts show the plain name of each check (for example "Transfer check: bank credit with no sale"). The old short codes are kept here because older reports and emails use them.
 
-| On screen | Plain name | What it checks |
+| Old code | Plain name (on screen) | What it checks |
 |---|---|---|
 | R1 | **Card sales check** | Card sales on each till = the card provider's report |
 | R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |

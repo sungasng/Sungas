@@ -10,8 +10,7 @@ from frappe.utils import add_days, date_diff, fmt_money, getdate, today
 
 CASE = "Sungas Reconciliation Case"
 OPEN = ["Open", "Investigating", "Awaiting approval"]
-RULE_COL = {"R1": "r1", "R2": "r2", "R3": "r3", "R4": "r4", "R5": "own", "R6": "own", "R7": "own", "R8": "own",
-            "R9": "own"}  # 0087c: own-account checks
+RULE_COL = {"Card sales check": "r1", "Card payout check": "r2", "Transfer check": "r3", "Cash deposit check": "r4"}
 BUCKETS = (("0-2 days", 0, 2), ("3-5 days", 3, 5), ("6-10 days", 6, 10), ("Over 10 days", 11, 10**6))
 
 
@@ -27,7 +26,7 @@ def daily_rows(on=None):
                             fields=["plant", "rule", "status", "case_date", "due_date", "difference"]):
         r = rows[c.plant or "(no plant)"]
         r["open"] += 1
-        r[RULE_COL[c.rule[:2]]] += 1
+        r[RULE_COL.get(c.rule.split(":")[0], "own")] += 1
         r["awaiting"] += c.status == "Awaiting approval"
         r["overdue"] += bool(c.due_date and getdate(c.due_date) < getdate(today()))
         r["oldest"] = max(r["oldest"], date_diff(today(), c.case_date) if c.case_date else 0)

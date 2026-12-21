@@ -915,3 +915,17 @@ Finance workspace > Collection Accounts, Payment Channels, Payment Providers, Ac
 - **Cash handover** after each till close; the Plant Manager confirms the cash received (§12.10).
 - **Sungas Bank Deposit** for the cash held, with the teller or agent reference and the slip (§12.10). The cash deposit check then matches it to the bank (Reconciliation Guide §3).
 - **Close My Day** the next morning by 11:00 (§12.20).
+
+## 12.27 Reconciliation case names on screen (patch 0087f)
+Case screens, the Reconciliation Daily report, the Monday pack and alerts now show each check by its plain name instead of R1–R9:
+- Card sales check
+- Card payout check
+- Transfer check
+- Cash deposit check
+- Statement gap check
+- Own-transfer check
+- Payment posting check
+- Bank balance check
+- Unknown account check
+
+Each case reads *check: what is wrong*, for example "Cash deposit check: deposit missing or differs". When you run the migration, existing cases are renamed automatically. The list of all names is in the Reconciliation Guide §0.

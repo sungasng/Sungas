@@ -15,19 +15,19 @@ TRANSFER_RE = re.compile(r"transfer|bank|virtual|ussd", re.I)
 CARD_RE = re.compile(r"card|pos|terminal", re.I)
 HOF, IC = "LPG Head of Finance", "Internal Control"
 RULES = {  # rule: (owner, working days to clear, escalates to)
-    "R1 Card sales differ": ("Account officer", 2, (HOF,)),
-    "R2 Payout missing or short": ("Account officer", 3, (HOF,)),
-    "R2 Charge differs from agreed rate": ("Account officer", 5, (HOF,)),
-    "R3 Transfer with no bank credit": ("Plant Manager", 1, (HOF,)),
-    "R3 Bank credit with no sale": ("Account officer", 5, (HOF,)),
-    "R4 Cash deposit missing or differs": ("Plant Manager", 1, (HOF, IC)),
+    "Card sales check: card sales differ": ("Account officer", 2, (HOF,)),
+    "Card payout check: payout missing or short": ("Account officer", 3, (HOF,)),
+    "Card payout check: charge differs from agreed rate": ("Account officer", 5, (HOF,)),
+    "Transfer check: transfer with no bank credit": ("Plant Manager", 1, (HOF,)),
+    "Transfer check: bank credit with no sale": ("Account officer", 5, (HOF,)),
+    "Cash deposit check: deposit missing or differs": ("Plant Manager", 1, (HOF, IC)),
     # 0087c -- no loss hidden between our own accounts (sungas.recon_accounts)
-    "R5 Statement gap or balance jump": ("Treasury desk", 1, (HOF,)),
-    "R6 Own-account transfer not received": ("Treasury desk", 1, (HOF, IC)),
-    "R6 Plant sweep missing": ("Treasury desk", 1, (HOF,)),
-    "R7 Payment out not in ERPNext": ("Treasury desk", 2, (HOF, IC)),
-    "R8 Bank and ledger balances differ": ("Treasury desk", 3, (HOF,)),
-    "R9 Own account not in register": ("Treasury desk", 2, (HOF,)),
+    "Statement gap check: gap or balance jump": ("Treasury desk", 1, (HOF,)),
+    "Own-transfer check: transfer not received": ("Treasury desk", 1, (HOF, IC)),
+    "Own-transfer check: plant sweep missing": ("Treasury desk", 1, (HOF,)),
+    "Payment posting check: payment out not in ERPNext": ("Treasury desk", 2, (HOF, IC)),
+    "Bank balance check: bank and ledger differ": ("Treasury desk", 3, (HOF,)),
+    "Unknown account check: own account not in register": ("Treasury desk", 2, (HOF,)),
 }
 
 
@@ -79,11 +79,11 @@ def payout_result(gross, refunds, actual, agreed):
     expected = round(gross - refunds - agreed, 2)
     diff = round(expected - actual, 2)
     if actual <= TOL and expected > TOL:
-        return "R2 Payout missing or short", expected, diff
+        return "Card payout check: payout missing or short", expected, diff
     if diff > CHARGE_TOL:
-        return "R2 Payout missing or short", expected, diff
+        return "Card payout check: payout missing or short", expected, diff
     if diff < -CHARGE_TOL:
-        return "R2 Charge differs from agreed rate", expected, diff
+        return "Card payout check: charge differs from agreed rate", expected, diff
     return None, expected, diff
 
 
@@ -140,7 +140,7 @@ class Run(AccountChecks):
                 continue
             key = f"R1|{r['till']}|{r['date']}"
             if r["status"] == "Difference":
-                self.exception(key, "R1 Card sales differ", r["date"], plant=r["plant"], expected=r["erp_card"],
+                self.exception(key, "Card sales check: card sales differ", r["date"], plant=r["plant"], expected=r["erp_card"],
                                actual=r["provider"], difference=r["difference"], source_doctype="POS Profile",
                                source_name=r["till"], detail=f"Terminal(s) {r['terminals']}: ERPNext card sales "
                                f"{r['erp_card']:,.2f}, provider report {r['provider']:,.2f}.")
@@ -244,7 +244,7 @@ class Run(AccountChecks):
             if abs(e_amt - c_amt) <= TOL:
                 self.ok(key)
                 continue
-            rule = "R3 Transfer with no bank credit" if e_amt > c_amt else "R3 Bank credit with no sale"
+            rule = "Transfer check: transfer with no bank credit" if e_amt > c_amt else "Transfer check: bank credit with no sale"
             self.exception(key, rule, d, plant=plant, expected=e_amt, actual=c_amt, difference=round(e_amt - c_amt, 2),
                            detail=f"ERPNext transfers {e_amt:,.2f}; credits found for the plant {c_amt:,.2f} "
                            "(bank virtual accounts, provider report and transfers matched by Session ID or payer name).")
@@ -266,7 +266,7 @@ class Run(AccountChecks):
             already = f.db.get_value("Sungas Bank Event", {"matched_name": d.name}, ["name", "amount"], as_dict=True)
             if already:
                 self.ok(key) if abs(already.amount - d.amount_banked) <= TOL else self.exception(
-                    key, "R4 Cash deposit missing or differs", d.deposit_date, plant=d.plant, collection_account=acct,
+                    key, "Cash deposit check: deposit missing or differs", d.deposit_date, plant=d.plant, collection_account=acct,
                     expected=d.amount_banked, actual=already.amount, difference=d.amount_banked - already.amount,
                     source_doctype="Sungas Bank Deposit", source_name=d.name, assign=d.plant_manager,
                     detail="The bank credit for this deposit differs from the amount banked.")
@@ -280,7 +280,7 @@ class Run(AccountChecks):
                 self.mark([e], "Sungas Bank Deposit", d.name)
                 self.ok(key)
             elif add_working_days(d.deposit_date, 1) <= self.today:
-                self.exception(key, "R4 Cash deposit missing or differs", d.deposit_date, plant=d.plant,
+                self.exception(key, "Cash deposit check: deposit missing or differs", d.deposit_date, plant=d.plant,
                                collection_account=acct, expected=d.amount_banked, actual=e.amount if e else 0,
                                difference=d.amount_banked - (e.amount if e else 0), source_doctype="Sungas Bank Deposit",
                                source_name=d.name, assign=d.plant_manager,

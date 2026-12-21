@@ -15,7 +15,7 @@
    "fieldname": "rule",
    "fieldtype": "Select",
    "label": "Exception",
-   "options": "R1 Card sales differ\nR2 Payout missing or short\nR2 Charge differs from agreed rate\nR3 Transfer with no bank credit\nR3 Bank credit with no sale\nR4 Cash deposit missing or differs\nR5 Statement gap or balance jump\nR6 Own-account transfer not received\nR6 Plant sweep missing\nR7 Payment out not in ERPNext\nR8 Bank and ledger balances differ\nR9 Own account not in register",
+   "options": "Card sales check: card sales differ\nCard payout check: payout missing or short\nCard payout check: charge differs from agreed rate\nTransfer check: transfer with no bank credit\nTransfer check: bank credit with no sale\nCash deposit check: deposit missing or differs\nStatement gap check: gap or balance jump\nOwn-transfer check: transfer not received\nOwn-transfer check: plant sweep missing\nPayment posting check: payment out not in ERPNext\nBank balance check: bank and ledger differ\nUnknown account check: own account not in register",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,

@@ -170,8 +170,8 @@ def payment_nudge():
     if emails:
         frappe.sendmail(recipients=emails, subject=subject, message=(
             "<p>These payments left the bank but are not in ERPNext yet. Post each one as a Payment Entry or Journal "
-            "Entry on the bank GL with the same amount and date. Anything still missing on the date shown becomes an "
-            "R7 reconciliation case for the Treasury desk.</p>"
+            "Entry on the bank GL with the same amount and date. Anything still missing on the date shown becomes a "
+            "payment posting check case for the Treasury desk.</p>"
             f"<table style='border-collapse:collapse;font-size:12px'><tr>{head}</tr>{body}</table>"))
 
 class AccountChecks:
@@ -198,7 +198,7 @@ class AccountChecks:
                     self.ok(f"R5:{a.name}:{d}")
             for d, exp, act in gaps(by_day):
                 if self.fd <= d <= self.td:
-                    self.exception(f"R5:{a.name}:{d}", "R5 Statement gap or balance jump", d, collection_account=a.name,
+                    self.exception(f"R5:{a.name}:{d}", "Statement gap check: gap or balance jump", d, collection_account=a.name,
                                    expected=exp, actual=act, difference=round(act - exp, 2), assign=None,
                                    detail=f"{a.bank} {a.name}: the day opens at {act:,.2f} but the last imported day "
                                           f"closed at {exp:,.2f}. Import the missing statement lines.")
@@ -218,7 +218,7 @@ class AccountChecks:
             if add_working_days(dr.posting_date, 1) >= self.today:
                 self.ok(key)
                 continue
-            self.exception(key, "R6 Own-account transfer not received", dr.posting_date, assign=None,
+            self.exception(key, "Own-transfer check: transfer not received", dr.posting_date, assign=None,
                            collection_account=dr.collection_account, expected=dr.amount, actual=0, difference=-dr.amount,
                            detail=f"{dr.amount:,.2f} left {dr.collection_account} on {dr.posting_date} to one of our "
                                   "accounts and has not arrived in any imported statement. Import the receiving "
@@ -242,7 +242,7 @@ class AccountChecks:
             if any((plant, x) in swept for x in (d, d + timedelta(days=1), nxt)):
                 self.ok(key)
             else:
-                self.exception(key, "R6 Plant sweep missing", d, plant=plant, expected=amount, actual=0,
+                self.exception(key, "Own-transfer check: plant sweep missing", d, plant=plant, expected=amount, actual=0,
                                difference=-amount, assign=None,
                                detail=f"{plant} took {amount:,.2f} in transfers on {d} but no sweep from its account "
                                       "reached a main account by the next working day.")
@@ -267,7 +267,7 @@ class AccountChecks:
                 key = f"R7:{d.name}"
                 if not (self.fd <= d.posting_date <= self.td) or add_working_days(d.posting_date, 2) >= self.today:
                     continue
-                self.exception(key, "R7 Payment out not in ERPNext", d.posting_date, collection_account=a.name,
+                self.exception(key, "Payment posting check: payment out not in ERPNext", d.posting_date, collection_account=a.name,
                                expected=0, actual=d.amount, difference=-d.amount, assign=None,
                                detail=f"{d.amount:,.2f} left {a.bank} {a.name} on {d.posting_date} with no matching "
                                       f"Payment Entry or Journal Entry on {a.gl_account}: {(d.description or '')[:140]}")
@@ -296,7 +296,7 @@ class AccountChecks:
                 if abs(diff) <= TOL:
                     self.ok(key)
                 else:
-                    self.exception(key, "R8 Bank and ledger balances differ", d, collection_account=a.name,
+                    self.exception(key, "Bank balance check: bank and ledger differ", d, collection_account=a.name,
                                    expected=float(gl), actual=oc[1], difference=diff, assign=None,
                                    detail=f"{a.bank} {a.name} closed {d} at {oc[1]:,.2f}; ERPNext {a.gl_account} shows "
                                           f"{float(gl):,.2f}. List the items not yet in both, or correct the posting.")
@@ -308,7 +308,7 @@ class AccountChecks:
                 if no in known:
                     continue
                 key = f"R9:{no}"
-                self.exception(key, "R9 Own account not in register", e.posting_date, collection_account=e.collection_account,
+                self.exception(key, "Unknown account check: own account not in register", e.posting_date, collection_account=e.collection_account,
                                expected=0, actual=e.amount, difference=0, assign=None,
                                detail=f"Account {no} appears on an own-account transfer ({(e.description or '')[:120]}). "
                                       "Add it to Collection Accounts with its tier, or explain.")

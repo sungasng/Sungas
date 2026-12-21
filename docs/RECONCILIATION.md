@@ -7,9 +7,9 @@ ERPNext is the record for reconciliation. LMD Desk is not involved, except that 
 
 ## 0. What the reconciliation checks are called
 
-Screens and alerts show a short code in front of each check. This is what each one means.
+Since patch 0087f, screens and alerts show the plain name of each check (for example "Transfer check: bank credit with no sale"). The old short codes are kept here because older reports and emails use them.
 
-| On screen | Plain name | What it checks |
+| Old code | Plain name (on screen) | What it checks |
 |---|---|---|
 | R1 | **Card sales check** | Card sales on each till = the card provider's report |
 | R2 | **Card payout check** | The money the provider paid us = card sales − refunds − the agreed charge |
@@ -86,12 +86,12 @@ The nightly run also proves that money moving between our own accounts, or leavi
 
 | Check | What it proves | Case | Days | Escalates to |
 |---|---|---|---|---|
-| **Statement gap check (R5)** | Each day opens at the balance the last imported day closed at (works even when lines are out of order) | R5 Statement gap or balance jump | 1 | Head of Finance |
-| **Own-transfer check (R6)** | Money out of one of our accounts arrives in another (same amount, within 3 days). Both legs are marked Matched. | R6 Own-account transfer not received (after 1 working day) | 1 | Head of Finance + Internal Control |
-| **Own-transfer check (R6): plant sweeps** | A plant whose account is swept nightly (tier B) and took transfers shows its sweep by the next working day | R6 Plant sweep missing | 1 | Head of Finance |
-| **Payment posting check (R7)** | Every bank debit (not charges, reversals or own transfers) has a Payment Entry or Journal Entry on the account's bank GL: one to one, or by day total (e.g. one salary JE for many salary lines) | R7 Payment out not in ERPNext (after 2 working days) | 2 | Head of Finance + Internal Control |
-| **Bank balance check (R8)** | The statement closing balance on the last day of each week equals the ERPNext bank GL balance | R8 Bank and ledger balances differ (one per account per week) | 3 | Head of Finance |
-| **Unknown account check (R9)** | A 10-digit account number on an own-account transfer is in the Collection Account register | R9 Own account not in register | 2 | Head of Finance |
+| **Statement gap check (R5)** | Each day opens at the balance the last imported day closed at (works even when lines are out of order) | Statement gap check: gap or balance jump | 1 | Head of Finance |
+| **Own-transfer check (R6)** | Money out of one of our accounts arrives in another (same amount, within 3 days). Both legs are marked Matched. | Own-transfer check: transfer not received (after 1 working day) | 1 | Head of Finance + Internal Control |
+| **Own-transfer check (R6): plant sweeps** | A plant whose account is swept nightly (tier B) and took transfers shows its sweep by the next working day | Own-transfer check: plant sweep missing | 1 | Head of Finance |
+| **Payment posting check (R7)** | Every bank debit (not charges, reversals or own transfers) has a Payment Entry or Journal Entry on the account's bank GL: one to one, or by day total (e.g. one salary JE for many salary lines) | Payment posting check: payment out not in ERPNext (after 2 working days) | 2 | Head of Finance + Internal Control |
+| **Bank balance check (R8)** | The statement closing balance on the last day of each week equals the ERPNext bank GL balance | Bank balance check: bank and ledger differ (one per account per week) | 3 | Head of Finance |
+| **Unknown account check (R9)** | A 10-digit account number on an own-account transfer is in the Collection Account register | Unknown account check: own account not in register | 2 | Head of Finance |
 
 R8 is the closing proof: a loss anywhere makes the bank and ledger disagree. R5–R7 show where the difference came from. R9 keeps every account in the proof. R7 and R8 need the account's **Bank account (GL)** to be linked.
 
