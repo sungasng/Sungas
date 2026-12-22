@@ -137,6 +137,35 @@ def rollup_states(state_by_emp, minimum):
     return {e: (st if st and st in TAX_STATES and counts[st] >= minimum else OTHER) for e, st in state_by_emp.items()}
 
 
+# Patch 0101: amounts HR enters each month as Additional Salary (overtime and the three deduction types).
+VARIABLE_COMPONENTS = {
+    "Overtime Allowance": ("Earning", "OT", "9101", 1),
+    "Shortage Recovery": ("Deduction", "SHR", "2610", 0),
+    "Disciplinary Fine": ("Deduction", "FINE", "7207", 0),
+    "Unearned Pay Recovery": ("Deduction", "UPR", "9101", 0),
+}
+FINES_ACCOUNT = ("7207", "Staff Fines and Penalties", "7200 - Other Income")
+
+
+def ensure_variable_components():
+    for company in frappe.get_all("Company", pluck="name"):
+        abbr = frappe.get_cached_value("Company", company, "abbr")
+        no, name, parent = FINES_ACCOUNT
+        if not frappe.db.get_value("Account", {"account_number": no, "company": company}) and frappe.db.exists(
+                "Account", f"{parent} - {abbr}"):
+            frappe.get_doc({"doctype": "Account", "account_name": name, "account_number": no, "company": company,
+                            "parent_account": f"{parent} - {abbr}", "account_type": "Income Account",
+                            "is_group": 0}).insert(ignore_permissions=True)
+        for comp, (ctype, cabbr, acc_no, taxable) in VARIABLE_COMPONENTS.items():
+            acc = frappe.db.get_value("Account", {"account_number": acc_no, "company": company, "is_group": 0}, "name")
+            if frappe.db.exists("Salary Component", comp) or not acc:
+                continue
+            frappe.get_doc({"doctype": "Salary Component", "salary_component": comp, "salary_component_abbr": cabbr,
+                            "type": ctype, "is_tax_applicable": taxable, "depends_on_payment_days": 0,
+                            "description": "Patch 0101: entered by HR each month as Additional Salary.",
+                            "accounts": [{"company": company, "account": acc}]}).insert(ignore_permissions=True)
+
+
 def ensure_accounts():
     """after_migrate: payroll liability accounts carry no Account Type (ERPNext demands a party otherwise, and
     rejects a typed payroll payable account); 13th month -> 9107 Bonus, staff loans -> 2605 (brief 7.4A)."""
@@ -166,19 +195,24 @@ def employer_costs(slip, structure):
 
 
 def build_rows(lines, company_cc, payable, reference, state_field="tax_state"):
-    """lines: (account, cost_center, branch, region, tax_state, debit, credit). Merges like lines, adds net pay."""
+    """lines: (account, cost_center, branch, region, tax_state, debit, credit[, employee]). Merges like lines,
+    adds net pay. An employee is kept only on receivable lines (2610 shortage recovery clears that person)."""
     agg = defaultdict(lambda: [0.0, 0.0])
-    for acc, cc, br, rg, ts, dr, cr in lines:
-        agg[(acc, cc, br, rg, ts)][0] += flt(dr)
-        agg[(acc, cc, br, rg, ts)][1] += flt(cr)
+    for line in lines:
+        acc, cc, br, rg, ts, dr, cr = line[:7]
+        party = line[7] if len(line) > 7 else None
+        agg[(acc, cc, br, rg, ts, party)][0] += flt(dr)
+        agg[(acc, cc, br, rg, ts, party)][1] += flt(cr)
     rows = []
-    for (acc, cc, br, rg, ts), (dr, cr) in sorted(agg.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
+    for (acc, cc, br, rg, ts, party), (dr, cr) in sorted(agg.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
         net = flt(dr - cr, 2)
         if net:
             row = {"account": acc, "cost_center": cc, "branch": br, "sungas_region": rg,
                    "debit_in_account_currency": max(net, 0), "credit_in_account_currency": max(-net, 0)}
             if ts and state_field:
                 row[state_field] = ts
+            if party:
+                row.update(party_type="Employee", party=party)
             rows.append(row)
     net_pay = flt(sum(r["debit_in_account_currency"] - r["credit_in_account_currency"] for r in rows), 2)
     rows.append({"account": payable, "cost_center": company_cc, "credit_in_account_currency": net_pay,
@@ -215,7 +249,13 @@ def accrual_lines(pe, slips):
             if not d.statistical_component and not d.do_not_include_in_total:
                 acc = acc_of(d.salary_component)
                 ts = states[slip.employee] if acc.startswith(PAYE_ACCOUNT) else None
-                lines.append((acc, pe.cost_center, None, None, ts, 0, d.amount))
+                root, acc_type = frappe.get_cached_value("Account", acc, ["root_type", "account_type"])
+                if root == "Expense":  # unearned pay recovered: reduces that plant's salary cost
+                    lines.append((acc, cc, br, rg, None, 0, d.amount))
+                elif acc_type == "Receivable":  # shortage recovery clears what that person owes
+                    lines.append((acc, pe.cost_center, None, None, None, 0, d.amount, slip.employee))
+                else:
+                    lines.append((acc, pe.cost_center, None, None, ts, 0, d.amount))
         itf = flt(slip.gross_pay * ITF_RATE, 2)
         lines.append((itf_exp, cc, br, rg, None, itf, 0))
         lines.append((itf_pay, pe.cost_center, None, None, None, 0, itf))
