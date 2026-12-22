@@ -1,0 +1,38 @@
+"""Patch 0096: Internal Control and the COO can open the payroll and its draft salary slips before approving.
+
+Before this only HR could read Payroll Entry / Salary Slip, so the reviewers could not see what they approved
+(and could not apply the workflow action, which needs write; the COO's Approve also needs submit).
+Runs on every migrate; only adds what is missing."""
+import frappe
+
+PERMS = {
+    ("Payroll Entry", "Internal Control"): dict(read=1, write=1, print=1, export=1, report=1),
+    ("Payroll Entry", "COO"): dict(read=1, write=1, submit=1, print=1, export=1, report=1),
+    ("Salary Slip", "Internal Control"): dict(read=1, print=1, export=1, report=1),
+    ("Salary Slip", "COO"): dict(read=1, print=1, export=1, report=1),
+}
+REVIEWER_ROLES = ("Internal Control", "COO")
+
+
+def ensure():
+    from frappe.permissions import add_permission, update_permission_property
+    for (dt, role), rights in PERMS.items():
+        if not frappe.db.exists("Role", role):
+            continue
+        if not frappe.db.exists("Custom DocPerm", {"parent": dt, "role": role, "permlevel": 0}):
+            add_permission(dt, role, 0)
+        for prop, val in rights.items():
+            update_permission_property(dt, role, 0, prop, val)
+    unrestrict_reviewers()
+
+
+def unrestrict_reviewers():
+    """HRMS gives every staff login a User Permission on their own Employee that applies to all doctypes,
+    which would limit a reviewer to their own payslip. For reviewers it is narrowed to the Employee doctype
+    (patch 0086 already keeps Employee records private)."""
+    users = set(frappe.get_all("Has Role", filters={"role": ["in", REVIEWER_ROLES], "parenttype": "User"},
+                               pluck="parent"))
+    for up in frappe.get_all("User Permission", filters={"user": ["in", list(users) or [""]], "allow": "Employee",
+                                                         "apply_to_all_doctypes": 1}, pluck="name"):
+        frappe.db.set_value("User Permission", up, {"apply_to_all_doctypes": 0, "applicable_for": "Employee"})
+    frappe.clear_cache()

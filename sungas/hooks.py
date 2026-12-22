@@ -114,6 +114,8 @@ after_migrate = [
     "sungas.scheduled_jobs.morning_briefing.ensure_skip_field",
     # Patch 0028: no automatic Item Price creation from typed rates.
     "sungas.overrides.price_edit_lock.ensure_no_auto_price_insert",
+    # Patch 0096: Internal Control and the COO can read the payroll and draft slips they approve.
+    "sungas.payroll.reviewer_access.ensure",
     # Patch 0088: Sungas Academy curriculum (only when the Frappe Learning app is installed).
     "sungas.training.build",
 ]

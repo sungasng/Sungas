@@ -1049,3 +1049,15 @@ From 0094:
 **Leave Allowance Due** (report, HR → Reports).
 - Pick any date in a month. The report lists who has a Leave Allowance that month, with grade, junior or senior, anniversary date, years of service, monthly basic and the amount (§12.34), plus the total.
 - On the **20th of each month**, HR Managers get next month's list by bell and email, so dates of joining and grades can be checked before payroll.
+
+## 12.37 How Internal Control and the COO review draft payslips (patch 0096)
+Internal Control and the COO can now open the payroll and every draft salary slip; they cannot change the slips.
+
+To review:
+1. Open the Payroll Entry from the bell, the email or the WhatsApp link, or from **Payroll → Payroll Entry**.
+2. **Review → Download Review Sheet** gives one row per slip in Excel (§12.32). This is the quickest way to review.
+3. Open **Connections → Salary Slip** for the list of slips. Click a slip to see its earnings and deductions, or use **Print** to see the payslip as staff will get it.
+4. Use the **Salary Register** report (Payroll → Reports) with *Document Status = Draft* for an on-screen table of all slips.
+5. Then **Actions → Approve** (COO) / **Forward** (Internal Control), or **Reject** with a reason.
+
+Reviewers are no longer limited to their own payslip. Their link to their own employee record now only applies to the Employee list, which stays private (§12.19).
