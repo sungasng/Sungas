@@ -1023,3 +1023,11 @@ The original rule is saved in a comment on the Salary Structure (Sungas Standard
 In a year the 13th month is approved:
 1. The HR Manager pastes that formula back on the 13th Month row, which needs an amendment or a support patch.
 2. Use *Eligible for 13th Month* on the Employee record to leave out individual staff.
+
+## 12.34 Leave Allowance rules (patches 0093b, 0093c; staff handbooks)
+- **When it is paid:** in the month of the employee's anniversary start date, from the first anniversary. Someone who joined on 3 Nov 2025 is paid in November 2026.
+- **How much:**
+  - **Junior staff (G4–G7):** 10% of annual basic.
+  - **Senior staff (G1–G3):** ₦27,000 or 10% of annual basic, whichever is higher.
+  - **No grade** (service providers): no allowance.
+- **Annual leave days:** G1 20 days, G2 15 days, G3–G7 10 days. Leave is granted after 12 months' continuous service.
