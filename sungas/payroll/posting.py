@@ -82,7 +82,7 @@ def cost_centre_changes():
                             fields=["name", "employee_name", "branch", "department", "payroll_cost_center"]):
         new = target_cost_center(e.branch, e.department, e.payroll_cost_center)
         if new and new != e.payroll_cost_center:
-            rows.append({**e, "new_cost_center": new})
+            rows.append(frappe._dict(e, new_cost_center=new))
     return rows
 
 
