@@ -1103,3 +1103,15 @@ After **Get Employees**, the payroll shows a coloured note at the top:
 The table's top tick-box only selects the rows on the page you are viewing. You never need it to include everyone, because **Get Employees** and **Rebuild Salary Slips** always cover the whole list.
 
 The accuracy check now shows leavers who are still marked Active as a *note*, not a warning.
+
+## 12.40 Overtime and deductions from pay (patch 0101)
+HR enters these each month as **Additional Salary** (*Payroll → Additional Salary → New*): Employee, Salary Component, Amount, and Payroll Date (any date inside the payroll month). Save and **Submit**, then click **Rebuild Salary Slips** on the payroll. For many people at once, use *Data Import → Additional Salary → Insert New Records*.
+
+| Salary Component | Use it for | Accounts |
+|---|---|---|
+| **Overtime Allowance** | overtime worked | Dr 9101 Salaries, at the person's plant. It is part of gross pay, so PAYE and ITF apply. |
+| **Shortage Recovery** | cash or stock shortage the person must repay | Cr 2610 Staff Variance Recovery **against that person**, clearing what the reconciliation recorded as owed |
+| **Disciplinary Fine** | a penalty under the handbook | Cr 7207 Staff Fines and Penalties (other income) |
+| **Unearned Pay Recovery** | pay received for days not worked | Cr 9101 Salaries at the person's plant, which reduces that plant's salary cost |
+
+Internal Control sees every amount as its own column on the **Review Sheet** (§12.32) before the COO approves. Every Additional Salary needs the HR approver's submit, and each record shows who entered it.
