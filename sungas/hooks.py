@@ -440,6 +440,8 @@ scheduler_events = {
         "sungas.lpg_fill.month_end_reclass",
     ],
     "cron": {
+        # Patch 0095 -- on the 20th, next month's Leave Allowance list to HR.
+        "0 8 20 * *": ["sungas.sungas.report.leave_allowance_due.leave_allowance_due.notify_hr"],
         "0 7 * * *": [
             "sungas.scheduled_jobs.shift_age_escalation.run",
             # Patch 0024 -- 7 AM manager morning briefing (bell + email).

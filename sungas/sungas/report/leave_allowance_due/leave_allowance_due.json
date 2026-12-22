@@ -1,0 +1,40 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2026-12-22 12:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "is_standard": "Yes",
+ "letter_head": "",
+ "modified": "2026-12-22 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sungas",
+ "name": "Leave Allowance Due",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Salary Structure Assignment",
+ "report_name": "Leave Allowance Due",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "LPG Head of Finance"
+  },
+  {
+   "role": "Internal Control"
+  },
+  {
+   "role": "COO"
+  }
+ ]
+}

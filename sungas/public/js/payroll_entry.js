@@ -47,6 +47,23 @@ frappe.ui.form.on("Payroll Entry", {
                     });
             }).addClass("btn-primary");
         }
+        // Patch 0095: one-click rebuild of this payroll's draft slips after a fix (Draft / Rejected only).
+        const editable = ["Draft", "Rejected", undefined, null, ""].includes(frm.doc.workflow_state);
+        if (frm.doc.docstatus === 0 && frm.doc.salary_slips_created && editable
+            && (frappe.user.has_role("HR Manager") || frappe.user.has_role("HR User"))) {
+            frm.add_custom_button(__("Rebuild Salary Slips"), () => {
+                frappe.confirm(__("Delete this payroll's draft salary slips and make them again with the current salary rules?"), () => {
+                    frappe.call({ method: "sungas.overrides.payroll_entry.rebuild_slips", args: { payroll_entry: frm.doc.name },
+                                  freeze: true, freeze_message: __("Rebuilding salary slips...") })
+                        .then((r) => {
+                            frappe.show_alert({ message: __("{0} slips deleted and being made again. Refresh in a minute, then Run Accuracy Check.", [r.message]), indicator: "blue" });
+                            frm.reload_doc();
+                        });
+                });
+            }, __("Review"));
+        }
+        // Outside Draft / Rejected the employee list must not change.
+        if (frm.doc.docstatus === 0 && !editable) frm.remove_custom_button(__("Get Employees"));
         // Patch 0092: review spreadsheet -- one row per slip, every earning / deduction, last month and flags.
         if (frm.doc.salary_slips_created && REVIEW_ROLES.some((r) => frappe.user.has_role(r))) {
             frm.add_custom_button(__("Download Review Sheet"), () => {

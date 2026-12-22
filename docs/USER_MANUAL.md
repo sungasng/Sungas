@@ -1039,3 +1039,13 @@ From 0094:
 - Slips that belong to **this** payroll no longer block the COO's **Approve**.
 - On approval the payroll is submitted and the existing slips are kept; they are not made again.
 - Slips for the same dates in **another** payroll still block, as before, so no one is paid twice.
+
+## 12.36 Rebuild Salary Slips and Leave Allowance Due (patch 0095)
+**Rebuild Salary Slips.** On a payroll that is **Draft** or **Rejected**, HR can use **Review → Rebuild Salary Slips** after a fix, for example a salary rule, an assignment or a joining date.
+- It deletes this payroll's draft slips and makes them again with the current rules, then leaves a note on the payroll.
+- It is refused once the payroll is with Internal Control or the COO, or once any slip is submitted.
+- Outside Draft and Rejected, **Get Employees** is hidden, so the staff list cannot change during review.
+
+**Leave Allowance Due** (report, HR → Reports).
+- Pick any date in a month. The report lists who has a Leave Allowance that month, with grade, junior or senior, anniversary date, years of service, monthly basic and the amount (§12.34), plus the total.
+- On the **20th of each month**, HR Managers get next month's list by bell and email, so dates of joining and grades can be checked before payroll.

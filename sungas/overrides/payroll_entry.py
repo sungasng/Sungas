@@ -31,3 +31,31 @@ class PayrollEntryOverride(PayrollEntry):
             self.db_set({"status": "Submitted", "salary_slips_created": 1, "error_message": ""})
             return
         super().on_submit()
+
+
+HR_ROLES = ("HR Manager", "HR User", "System Manager")
+REBUILD_STATES = ("Draft", "Rejected", None, "")
+
+
+@frappe.whitelist()
+def rebuild_slips(payroll_entry: str):
+    """Patch 0095: after a fix (salary rule, assignment, attendance), delete this payroll's draft slips and make
+    them again in one go. Only HR, only while the payroll is Draft or Rejected."""
+    if not set(frappe.get_roles()) & set(HR_ROLES):
+        frappe.throw(_("Only HR can rebuild salary slips."), frappe.PermissionError)
+    pe = frappe.get_doc("Payroll Entry", payroll_entry)
+    if pe.docstatus != 0 or pe.get("workflow_state") not in REBUILD_STATES:
+        frappe.throw(_("Slips can only be rebuilt while the payroll is Draft or Rejected (now: {0}).").format(
+            pe.get("workflow_state")))
+    if frappe.db.exists("Salary Slip", {"payroll_entry": pe.name, "docstatus": 1}):
+        frappe.throw(_("Some slips of this payroll are already submitted; they cannot be rebuilt."))
+    drafts = frappe.get_all("Salary Slip", filters={"payroll_entry": pe.name, "docstatus": 0}, pluck="name")
+    for name in drafts:
+        frappe.delete_doc("Salary Slip", name, ignore_permissions=True, delete_permanently=True)
+    pe.db_set({"salary_slips_created": 0, "status": "Draft", "error_message": ""})
+    pe.add_comment("Info", _("Rebuilt salary slips: {0} draft slips deleted and made again by {1}.").format(
+        len(drafts), frappe.session.user))
+    frappe.db.commit()
+    pe.reload()
+    pe.create_salary_slips()
+    return len(drafts)
