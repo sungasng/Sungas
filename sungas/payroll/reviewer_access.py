@@ -10,6 +10,12 @@ PERMS = {
     ("Payroll Entry", "COO"): dict(read=1, write=1, submit=1, print=1, export=1, report=1),
     ("Salary Slip", "Internal Control"): dict(read=1, print=1, export=1, report=1),
     ("Salary Slip", "COO"): dict(read=1, print=1, export=1, report=1),
+    # Patch 0099: the Payroll Entry form looks up its Bank Account link (Payment Account is fetched from it); HR and
+    # the reviewers got 'No permission for Bank Account' on save. 'select' lets the link resolve without opening records.
+    ("Bank Account", "HR Manager"): dict(select=1),
+    ("Bank Account", "HR User"): dict(select=1),
+    ("Bank Account", "Internal Control"): dict(select=1),
+    ("Bank Account", "COO"): dict(select=1),
 }
 REVIEWER_ROLES = ("Internal Control", "COO")
 
