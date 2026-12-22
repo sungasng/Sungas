@@ -51,7 +51,7 @@ Version 1.0 · 22 December 2026 · ERPNext HR & Payroll (Sungas app to 0087c)
 
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|
-| P3.1 | IC | Read the accuracy comment; compare the totals with last month; open at least 10 slips; check the joiner, leaver, pay rise and deductions. | Approve or reject with a comment. | |
+| P3.1 | IC | Read the accuracy comment; **Review → Download Review Sheet** (one row per slip, every earning and deduction, last month's net, change and flags; patch 0092); filter the Flags column; open at least 10 slips; check the joiner, leaver, pay rise and deductions. | Approve or reject with a comment. | |
 | P3.2 | IC | Reject once with a reason. | Back to HR with the reason; HR is notified. | |
 | P3.3 | COO | Approve. | The Payroll Entry is submitted; HOF is told to pay. | |
 | P3.4 | Anyone | Try to edit after approval. | Not possible. Corrections go into next month as Additional Salary. | |

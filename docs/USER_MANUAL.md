@@ -998,3 +998,19 @@ Once the trip is fully received, Finance is told to settle the trip costs. This 
   - Before slips exist, every staff member shows this warning.
   - After the slips are made, the warnings that remain are staff who are left out of the payroll. Usually that is because they have a **Relieving Date** before the month but are still marked **Active**.
   - Set their Status to **Left** and the warning clears.
+
+## 12.32 Payroll review sheet for Internal Control (patch 0092)
+On a Payroll Entry that has salary slips, click **Review → Download Review Sheet**. It is available to HR, Internal Control, the COO and Finance, at any stage of approval. The Excel file has two sheets.
+- **Slips:** one row per staff member.
+  - Columns: branch, department, designation, joining and relieving dates, working and payment days, **every earning and deduction as its own column**, gross pay, total deductions, net pay, **last month's net, change and change %**, and **Flags**.
+  - Flags are shaded:
+    - Joiner;
+    - Leaver;
+    - Pro-rated;
+    - Pay change of more than 10%;
+    - No previous slip;
+    - No bank account.
+  - The header row is frozen and has filters. The TOTAL row recalculates when you filter.
+- **Summary:** staff paid, gross, deductions and net; totals per earning and per deduction; staff, gross and net per branch and per department.
+
+The file is saved privately on the Payroll Entry (Attachments), so the review has a record.

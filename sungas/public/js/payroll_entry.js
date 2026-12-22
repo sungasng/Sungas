@@ -8,6 +8,8 @@
  * Server endpoint: sungas.payroll.bank_upload.generate_bank_upload
  */
 
+const REVIEW_ROLES = ["Internal Control", "COO", "HR Manager", "HR User", "LPG Head of Finance",
+                      "Accounts Manager", "System Manager"];
 const BANK_UPLOAD_ROLES = ["LPG Head of Finance", "Accounts Manager", "System Manager"];
 
 const SUPPORTED_BANKS = [
@@ -44,6 +46,14 @@ frappe.ui.form.on("Payroll Entry", {
                         frm.reload_doc();
                     });
             }).addClass("btn-primary");
+        }
+        // Patch 0092: review spreadsheet -- one row per slip, every earning / deduction, last month and flags.
+        if (frm.doc.salary_slips_created && REVIEW_ROLES.some((r) => frappe.user.has_role(r))) {
+            frm.add_custom_button(__("Download Review Sheet"), () => {
+                frappe.call({ method: "sungas.payroll.review_sheet.generate", args: { payroll_entry: frm.doc.name },
+                              freeze: true, freeze_message: __("Building the review sheet...") })
+                    .then((r) => { if (r.message) window.open(r.message.file_url, "_blank"); });
+            }, __("Review"));
         }
         // Patch 0091: bank upload only once the COO has approved, and only for Finance.
         if (frm.doc.docstatus === 1 && BANK_UPLOAD_ROLES.some((r) => frappe.user.has_role(r))) {
