@@ -1014,3 +1014,12 @@ On a Payroll Entry that has salary slips, click **Review → Download Review She
 - **Summary:** staff paid, gross, deductions and net; totals per earning and per deduction; staff, gross and net per branch and per department.
 
 The file is saved privately on the Payroll Entry (Attachments), so the review has a record.
+
+## 12.33 13th month: discretionary, off for 2026 (patch 0093a)
+The 13th month is not mandatory, and it is **not being paid for 2026**. The *13th Month* line on the salary structure now has the formula **0**, so December slips show nothing for it.
+
+The original rule is saved in a comment on the Salary Structure (Sungas Standard). It paid 1× base in December to eligible staff with 12 months' service who joined before August.
+
+In a year the 13th month is approved:
+1. The HR Manager pastes that formula back on the 13th Month row, which needs an amendment or a support patch.
+2. Use *Eligible for 13th Month* on the Employee record to leave out individual staff.
