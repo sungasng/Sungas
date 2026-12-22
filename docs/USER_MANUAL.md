@@ -1092,3 +1092,14 @@ Reviewers are no longer limited to their own payslip. Their link to their own em
 **Leave allowance** is costed in the month it is paid, as Finance decided on 23 Dec. It is not spread over the year.
 
 **Not yet built:** pension by PFA, waiting for the PFA list.
+
+## 12.39 Is everyone on the payroll? (patch 0100)
+After **Get Employees**, the payroll shows a coloured note at the top:
+- **Green:** all *N* qualifying staff for the period are on this payroll. Qualifying means Active, a salary structure in place by the end of the month, and not left before the month.
+- **Red:** some qualifying staff are NOT on the payroll. Their IDs are listed. Click **Get Employees** again.
+- **Orange:** some staff left before this period (they have a relieving date) but are still marked **Active**. They are rightly left off the payroll. HR should set their status to **Left**.
+- **Blue:** active staff with no salary structure, such as vigilantes, interns and freelancers. They are paid outside payroll (the off-payroll memo).
+
+The table's top tick-box only selects the rows on the page you are viewing. You never need it to include everyone, because **Get Employees** and **Rebuild Salary Slips** always cover the whole list.
+
+The accuracy check now shows leavers who are still marked Active as a *note*, not a warning.

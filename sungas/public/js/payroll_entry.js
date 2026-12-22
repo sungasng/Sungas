@@ -19,6 +19,25 @@ const SUPPORTED_BANKS = [
 
 frappe.ui.form.on("Payroll Entry", {
     refresh: function (frm) {
+        // Patch 0100: say plainly whether every qualifying staff member is on this payroll.
+        if (!frm.is_new() && (frm.doc.employees || []).length) {
+            frappe.call({ method: "sungas.overrides.payroll_entry.employee_coverage", args: { payroll_entry: frm.doc.name },
+                callback: (r) => {
+                    const c = r.message; if (!c) return;
+                    const period = `${frappe.datetime.str_to_user(frm.doc.start_date)} - ${frappe.datetime.str_to_user(frm.doc.end_date)}`;
+                    if (c.missing.length) {
+                        frm.dashboard.add_comment(__("{0} staff on this payroll, but {1} active staff with a salary structure for {2} are NOT on it: {3}. Click Get Employees.",
+                            [c.on_list, c.missing.length, period, c.missing.join(", ")]), "red", true);
+                    } else {
+                        frm.dashboard.add_comment(__("All {0} qualifying staff for {1} are on this payroll (active, salary structure in place, not left before the period).",
+                            [c.on_list, period]), "green", true);
+                    }
+                    if (c.left.length) frm.dashboard.add_comment(__("{0} staff left before this period but are still marked Active, so they are correctly left off: {1}. HR should set them to Left.",
+                        [c.left.length, c.left.join(", ")]), "orange", true);
+                    if (c.no_structure.length) frm.dashboard.add_comment(__("{0} active staff have no salary structure and are paid outside this payroll (e.g. vigilantes, interns, freelancers).",
+                        [c.no_structure.length]), "blue", true);
+                } });
+        }
         // Patch 0080: red banner when staff in this run share a mobile, NIN, BVN or bank account.
         if (!frm.is_new() && (frm.doc.employees || []).length) {
             frappe.call({

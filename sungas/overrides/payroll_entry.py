@@ -81,3 +81,33 @@ def rebuild_slips(payroll_entry: str):
     pe.reload()
     pe.create_salary_slips()
     return len(drafts)
+
+
+def classify_coverage(on_list, active, ssa_from, start, end):
+    """Patch 0100: why each active staff member is or is not on this payroll."""
+    out = {"on_list": len(on_list), "missing": [], "left": [], "no_structure": [], "not_joined": []}
+    for e in active:
+        if e["name"] in on_list:
+            continue
+        if e.get("relieving_date") and str(e["relieving_date"]) < str(start):
+            out["left"].append(e["name"])
+        elif e.get("date_of_joining") and str(e["date_of_joining"]) > str(end):
+            out["not_joined"].append(e["name"])
+        elif not ssa_from.get(e["name"]) or str(ssa_from[e["name"]]) > str(end):
+            out["no_structure"].append(e["name"])
+        else:
+            out["missing"].append(e["name"])
+    return out
+
+
+@frappe.whitelist()
+def employee_coverage(payroll_entry: str):
+    pe = frappe.get_doc("Payroll Entry", payroll_entry)
+    pe.check_permission("read")
+    active = frappe.get_all("Employee", filters={"status": "Active", "company": pe.company},
+                            fields=["name", "relieving_date", "date_of_joining"], limit_page_length=0)
+    ssa_from = {}
+    for a in frappe.get_all("Salary Structure Assignment", filters={"docstatus": 1, "company": pe.company},
+                            fields=["employee", "from_date"], order_by="from_date asc", limit_page_length=0):
+        ssa_from.setdefault(a.employee, a.from_date)
+    return classify_coverage({r.employee for r in pe.employees}, active, ssa_from, pe.start_date, pe.end_date)

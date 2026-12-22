@@ -28,3 +28,4 @@ sungas.patches.v2.no_13th_month_2026
 sungas.patches.v2.leave_allowance_first_anniversary
 sungas.patches.v2.leave_allowance_senior_minimum
 sungas.patches.v2.leave_allowance_on_basic
+sungas.patches.v2.accuracy_check_leavers
