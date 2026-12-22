@@ -5,6 +5,7 @@ from frappe.utils import add_months, flt, get_first_day, get_last_day, getdate, 
 
 SENIOR = ("G1", "G2", "G3")
 MINIMUM = 27000
+BASIC_SHARE = 0.40  # Basic Pay = 40% of monthly pay (Sungas Standard)
 
 
 def due(month_start):
@@ -21,11 +22,12 @@ def due(month_start):
                                    order_by="from_date desc")
         if base is None:
             continue
-        amount = 0.10 * flt(base) * 12
+        basic = flt(base) * BASIC_SHARE
+        amount = 0.10 * basic * 12
         if e.grade_level in SENIOR and amount < MINIMUM:
             amount = MINIMUM
         rows.append({**e, "years": start.year - j.year, "anniversary": j.replace(year=start.year) if not (j.month == 2 and j.day == 29) else end,
-                     "base": flt(base), "amount": amount, "staff": "Senior" if e.grade_level in SENIOR else "Junior"})
+                     "base": basic, "amount": amount, "staff": "Senior" if e.grade_level in SENIOR else "Junior"})
     return sorted(rows, key=lambda r: (r["anniversary"], r["employee_name"]))
 
 

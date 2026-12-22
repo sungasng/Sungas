@@ -1061,3 +1061,27 @@ To review:
 5. Then **Actions → Approve** (COO) / **Forward** (Internal Control), or **Reject** with a reason.
 
 Reviewers are no longer limited to their own payslip. Their link to their own employee record now only applies to the Employee list, which stays private (§12.19).
+
+## 12.38 How payroll posts to the accounts (patch 0097; Requirements Brief 7.4A)
+**One journal per payroll run**, made when the COO approves. It names no employee. Finance cannot edit it; a correction is a reversal and a new run.
+
+| Dr / Cr | Account | What | Cost centre, Branch, Region |
+|---|---|---|---|
+| Dr | 9101 Salary and wages | Basic, allowances, leave allowance | the person's plant |
+| Dr | 9107 Bonus | 13th month (nil for 2026) | the person's plant |
+| Dr | 9247 Employer's Contribution – Pension | 10% of basic + housing + transport | the person's plant |
+| Dr | 9108 NSITF – Exp | 1% of monthly pay | the person's plant |
+| Dr | 9102 Medical insurance | company-paid HMO, if any | the person's plant |
+| Cr | 6212 PAYE · 6211 Pension (staff 8% + company 10%) · 6209 NSITF · 6221 HMO · 6222/6223 Co-op · 2605 Staff Loan | amounts owed | head office (Main), no plant |
+| Cr | 6207 Salary Control Account | net pay | head office (Main) |
+
+**Bank payment:** Dr 6207, Cr 1408 Fidelity. After every run, 6207 must be back to zero, apart from payments the bank rejects.
+**Paying an agency:** Dr 6212 / 6211 / 6209 / 6221, Cr the bank.
+
+**Rules the system now enforces:**
+- **Posting Date** must be inside the payroll month, normally its last day. November's payroll posts on 30 Nov.
+- **Cost centre follows Branch.** Plant staff use their plant's Operations (xx004) centre, or Sales (xx002) for sales and customer-service staff. Head-office staff use their department's 70xxx centre. Oshodi counts as Bolade and Ebute as Ebutte. Every update re-applies this to the staff record and salary assignment, with a note on the staff record.
+- **No Account Type** on the payroll accounts (6207, 6209–6212, 6221–6223). ERPNext otherwise asks for an employee on each line, and refuses a typed Salary Control Account.
+- **Leave Allowance** is 10% of annual basic (basic = 40% of monthly pay). Senior staff (G1–G3) get at least ₦27,000.
+
+**Not yet built:** PAYE by state and pension by PFA (Brief 7.4A). Staff records have no state-of-residence or PFA field yet, so these need that data first. ITF is also not yet posted: Finance is to add the ITF accounts and confirm the rate.

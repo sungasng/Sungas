@@ -10,6 +10,28 @@ from hrms.payroll.doctype.payroll_entry.payroll_entry import PayrollEntry
 
 
 class PayrollEntryOverride(PayrollEntry):
+    def validate(self):
+        super().validate()
+        # Patch 0097: salaries are a cost of the month worked (accrual basis), not of the day they are approved.
+        if self.posting_date and self.start_date and self.end_date and not (
+                str(self.start_date) <= str(self.posting_date) <= str(self.end_date)):
+            frappe.throw(_("Posting Date must fall inside the payroll period ({0} to {1}), normally its last day.")
+                         .format(frappe.format_value(self.start_date, "Date"), frappe.format_value(self.end_date, "Date")),
+                         title=_("Posting Date outside the payroll month"))
+
+    def make_accrual_jv_entry(self, submitted_salary_slips):
+        """Patch 0097: one journal per run as in the Requirements Brief 7.4A (see sungas.payroll.posting)."""
+        from sungas.payroll.posting import accrual_lines, build_rows
+        self.check_permission("write")
+        slips = [s.name if hasattr(s, "name") else s for s in submitted_salary_slips]
+        rows, _net = build_rows(accrual_lines(self, slips), self.cost_center, self.payroll_payable_account,
+                                (self.doctype, self.name))
+        return self.make_journal_entry(rows, [frappe.get_cached_value("Company", self.company, "default_currency")],
+                                       self.payroll_payable_account, voucher_type="Journal Entry",
+                                       user_remark=_("Accrual Journal Entry for salaries from {0} to {1}").format(
+                                           self.start_date, self.end_date),
+                                       submit_journal_entry=True, submitted_salary_slips=submitted_salary_slips)
+
     def _other_slips(self):
         if not self.employees:
             return []

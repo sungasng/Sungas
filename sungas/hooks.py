@@ -116,6 +116,9 @@ after_migrate = [
     "sungas.overrides.price_edit_lock.ensure_no_auto_price_insert",
     # Patch 0096: Internal Control and the COO can read the payroll and draft slips they approve.
     "sungas.payroll.reviewer_access.ensure",
+    # Patch 0097: payroll accounts untyped, 13th month -> 9107, loans -> 2605; cost centre follows Branch.
+    "sungas.payroll.posting.ensure_accounts",
+    "sungas.payroll.posting.align_cost_centres",
     # Patch 0088: Sungas Academy curriculum (only when the Frappe Learning app is installed).
     "sungas.training.build",
 ]
