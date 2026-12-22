@@ -17,6 +17,12 @@ PERMS = {
     ("Bank Account", "Internal Control"): dict(select=1),
     ("Bank Account", "COO"): dict(select=1),
 }
+# Patch 0102: Employee bank fields were moved to permission level 1 (privacy) but no role was given level 1, so
+# nobody could see or enter bank details and imports silently dropped them. HR gets level 1 on Employee.
+LEVEL1 = {
+    ("Employee", "HR Manager"): dict(read=1, write=1),
+    ("Employee", "HR User"): dict(read=1, write=1),
+}
 REVIEWER_ROLES = ("Internal Control", "COO")
 
 
@@ -29,6 +35,13 @@ def ensure():
             add_permission(dt, role, 0)
         for prop, val in rights.items():
             update_permission_property(dt, role, 0, prop, val)
+    for (dt, role), rights in LEVEL1.items():
+        if not frappe.db.exists("Role", role):
+            continue
+        if not frappe.db.exists("Custom DocPerm", {"parent": dt, "role": role, "permlevel": 1}):
+            add_permission(dt, role, 1)
+        for prop, val in rights.items():
+            update_permission_property(dt, role, 1, prop, val)
     unrestrict_reviewers()
 
 
