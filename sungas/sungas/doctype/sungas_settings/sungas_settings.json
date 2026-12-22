@@ -8,7 +8,8 @@
  "field_order": [
   "delivery_stop_type",
   "payroll_section",
-  "email_payslips_to_staff"
+  "email_payslips_to_staff",
+  "payroll_dimension_min_staff"
  ],
  "fields": [
   {
@@ -28,12 +29,19 @@
    "label": "Email payslips to staff",
    "default": "0",
    "description": "ON: when payroll is approved and the salary slips are submitted, each staff member is e-mailed their payslip PDF (Sungas Payslip format, bank number masked) at their preferred e-mail. OFF: no payslip e-mails. Staff without an e-mail receive nothing."
+  },
+  {
+   "fieldname": "payroll_dimension_min_staff",
+   "fieldtype": "Int",
+   "label": "Payroll journal: fewest staff per state",
+   "default": "5",
+   "description": "Patch 0098: PAYE lines on the payroll journal carry the employee's Tax State. A state with fewer staff than this in a run (or staff with no State of Residence) posts under 'Other', so nobody can work out one person's tax from the ledger. The Head of Finance clears 'Other' from the per-state schedule."
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-18 12:00:00.000000",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sungas",
  "name": "Sungas Settings",

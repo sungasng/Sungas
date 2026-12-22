@@ -1,10 +1,10 @@
 """Patch 0097: payroll journal as in the Requirements Brief 7.4A.
 
 One journal per payroll run, no employee party:
-  Dr earnings (9101 / 9107) and employer costs (9247 pension, 9108 NSITF, 9102 HMO) by the employee's plant cost
+  Dr earnings (9101 / 9107) and employer costs (9247 pension, 9108 NSITF, 9102 HMO, 9248 ITF) by the employee's plant cost
      centre, Branch and Sungas Region;
   Cr deductions (6212 PAYE, 6211 pension, 2605 loans, 6222/6223 co-op, 6221 HMO) and the employer-cost payables
-     (6211, 6209, 6221) with no plant cost centre;
+     (6211, 6209, 6221, 6226 ITF) with no plant cost centre; PAYE lines carry the Tax State dimension;
   Cr 6207 Salary Control Account with net pay. Paying the bank file clears 6207."""
 from collections import defaultdict
 
@@ -14,8 +14,15 @@ from frappe.utils import flt
 
 # statistical component -> (expense account no., payable account no.)
 EMPLOYER_COSTS = {"Pension Employer": ("9247", "6211"), "NSITF": ("9108", "6209"), "Medical Allowance": ("9102", "6221")}
+# Patch 0098: Industrial Training Fund levy, 1% of monthly pay, accrued each run (Brief 7.4A; Finance 22 Dec).
+ITF_RATE = 0.01
+ITF_ACCOUNTS = {"9248": ("ITF - Exp", "9200 - 9499 - Other Operating Expense", "Expense Account"),
+                "6226": ("ITF - Payable", "6200 - Other Payables", "")}
+PAYE_ACCOUNT = "6212"
+TAX_STATES = ("Lagos", "Edo", "Delta", "Rivers", "Ogun", "Oyo", "Other")
+OTHER = "Other"
 COMPONENT_ACCOUNTS = {"13th Month": "9107", "Loan Repayment": "2605"}
-PAYROLL_LIABILITIES = ("6207", "6209", "6210", "6211", "6212", "6221", "6222", "6223")
+PAYROLL_LIABILITIES = ("6207", "6209", "6210", "6211", "6212", "6221", "6222", "6223", "6226")
 BRANCH_ALIAS = {"Oshodi": "Bolade", "Ebute": "Ebutte"}
 HEAD_OFFICE = "Headquarters"
 SALES_WORDS = ("sales", "marketing", "customer service")
@@ -95,10 +102,46 @@ def align_cost_centres():
                         f" -> {r.new_cost_center} (Branch {r.branch})."}).insert(ignore_permissions=True)
 
 
+def ensure_itf_accounts(company):
+    abbr = frappe.get_cached_value("Company", company, "abbr")
+    for no, (name, parent, acc_type) in ITF_ACCOUNTS.items():
+        if frappe.db.get_value("Account", {"account_number": no, "company": company}):
+            continue
+        parent_name = f"{parent} - {abbr}"
+        if not frappe.db.exists("Account", parent_name):
+            continue
+        frappe.get_doc({"doctype": "Account", "account_name": name, "account_number": no, "company": company,
+                        "parent_account": parent_name, "account_type": acc_type, "is_group": 0}).insert(
+            ignore_permissions=True)
+
+
+def ensure_tax_state_dimension():
+    """Patch 0098: 'Tax State' accounting dimension (Brief 7.4A: PAYE by state on the single account 6212)."""
+    for st in TAX_STATES:
+        if not frappe.db.exists("Sungas Tax State", st):
+            frappe.get_doc({"doctype": "Sungas Tax State", "state_name": st}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Accounting Dimension", {"document_type": "Sungas Tax State"}):
+        frappe.get_doc({"doctype": "Accounting Dimension", "document_type": "Sungas Tax State",
+                        "label": "Tax State"}).insert(ignore_permissions=True)
+
+
+def tax_state_field():
+    return frappe.db.get_value("Accounting Dimension", {"document_type": "Sungas Tax State", "disabled": 0}, "fieldname")
+
+
+def rollup_states(state_by_emp, minimum):
+    """State with fewer than `minimum` staff in the run, or no state, becomes Other."""
+    counts = defaultdict(int)
+    for st in state_by_emp.values():
+        counts[st] += 1
+    return {e: (st if st and st in TAX_STATES and counts[st] >= minimum else OTHER) for e, st in state_by_emp.items()}
+
+
 def ensure_accounts():
     """after_migrate: payroll liability accounts carry no Account Type (ERPNext demands a party otherwise, and
     rejects a typed payroll payable account); 13th month -> 9107 Bonus, staff loans -> 2605 (brief 7.4A)."""
     for company in frappe.get_all("Company", pluck="name"):
+        ensure_itf_accounts(company)
         for no in PAYROLL_LIABILITIES:
             name = frappe.db.get_value("Account", {"account_number": no, "company": company}, "name")
             if name and frappe.db.get_value("Account", name, "account_type") and not frappe.db.exists(
@@ -122,18 +165,21 @@ def employer_costs(slip, structure):
     return out
 
 
-def build_rows(lines, company_cc, payable, reference):
-    """lines: (account, cost_center, branch, region, debit, credit). Merges like lines and adds the net-pay line."""
+def build_rows(lines, company_cc, payable, reference, state_field="tax_state"):
+    """lines: (account, cost_center, branch, region, tax_state, debit, credit). Merges like lines, adds net pay."""
     agg = defaultdict(lambda: [0.0, 0.0])
-    for acc, cc, br, rg, dr, cr in lines:
-        agg[(acc, cc, br, rg)][0] += flt(dr)
-        agg[(acc, cc, br, rg)][1] += flt(cr)
+    for acc, cc, br, rg, ts, dr, cr in lines:
+        agg[(acc, cc, br, rg, ts)][0] += flt(dr)
+        agg[(acc, cc, br, rg, ts)][1] += flt(cr)
     rows = []
-    for (acc, cc, br, rg), (dr, cr) in sorted(agg.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
+    for (acc, cc, br, rg, ts), (dr, cr) in sorted(agg.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
         net = flt(dr - cr, 2)
         if net:
-            rows.append({"account": acc, "cost_center": cc, "branch": br, "sungas_region": rg,
-                         "debit_in_account_currency": max(net, 0), "credit_in_account_currency": max(-net, 0)})
+            row = {"account": acc, "cost_center": cc, "branch": br, "sungas_region": rg,
+                   "debit_in_account_currency": max(net, 0), "credit_in_account_currency": max(-net, 0)}
+            if ts and state_field:
+                row[state_field] = ts
+            rows.append(row)
     net_pay = flt(sum(r["debit_in_account_currency"] - r["credit_in_account_currency"] for r in rows), 2)
     rows.append({"account": payable, "cost_center": company_cc, "credit_in_account_currency": net_pay,
                  "reference_type": reference[0], "reference_name": reference[1]})
@@ -152,22 +198,31 @@ def accrual_lines(pe, slips):
                 frappe.throw(_("Salary Component {0} has no account for {1}.").format(comp, pe.company))
         return comp_acc[comp]
 
-    for name in slips:
-        slip = frappe.get_doc("Salary Slip", name)
+    docs = [frappe.get_doc("Salary Slip", n) for n in slips]
+    minimum = frappe.db.get_single_value("Sungas Settings", "payroll_dimension_min_staff") or 5
+    states = rollup_states({d.employee: frappe.get_cached_value("Employee", d.employee, "state_of_residence")
+                            for d in docs}, minimum)
+    itf_exp, itf_pay = account("9248", pe.company), account("6226", pe.company)
+    for slip in docs:
         emp = frappe.get_cached_value("Employee", slip.employee, ["branch", "department", "payroll_cost_center"],
                                       as_dict=True)
         cc = target_cost_center(emp.branch, emp.department, emp.payroll_cost_center) or pe.cost_center
         br, rg = emp.branch, region_for(emp.branch)
         for e in slip.earnings:
             if not e.statistical_component and not e.do_not_include_in_total:
-                lines.append((acc_of(e.salary_component), cc, br, rg, e.amount, 0))
+                lines.append((acc_of(e.salary_component), cc, br, rg, None, e.amount, 0))
         for d in slip.deductions:
             if not d.statistical_component and not d.do_not_include_in_total:
-                lines.append((acc_of(d.salary_component), pe.cost_center, None, None, 0, d.amount))
+                acc = acc_of(d.salary_component)
+                ts = states[slip.employee] if acc.startswith(PAYE_ACCOUNT) else None
+                lines.append((acc, pe.cost_center, None, None, ts, 0, d.amount))
+        itf = flt(slip.gross_pay * ITF_RATE, 2)
+        lines.append((itf_exp, cc, br, rg, None, itf, 0))
+        lines.append((itf_pay, pe.cost_center, None, None, None, 0, itf))
         structure = structures.setdefault(slip.salary_structure, frappe.get_cached_doc("Salary Structure",
                                                                                          slip.salary_structure))
         for comp, amt in employer_costs(slip, structure).items():
             exp_no, pay_no = EMPLOYER_COSTS[comp]
-            lines.append((account(exp_no, pe.company), cc, br, rg, amt, 0))
-            lines.append((account(pay_no, pe.company), pe.cost_center, None, None, 0, amt))
+            lines.append((account(exp_no, pe.company), cc, br, rg, None, amt, 0))
+            lines.append((account(pay_no, pe.company), pe.cost_center, None, None, None, 0, amt))
     return lines

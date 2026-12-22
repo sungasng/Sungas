@@ -1072,7 +1072,8 @@ Reviewers are no longer limited to their own payslip. Their link to their own em
 | Dr | 9247 Employer's Contribution – Pension | 10% of basic + housing + transport | the person's plant |
 | Dr | 9108 NSITF – Exp | 1% of monthly pay | the person's plant |
 | Dr | 9102 Medical insurance | company-paid HMO, if any | the person's plant |
-| Cr | 6212 PAYE · 6211 Pension (staff 8% + company 10%) · 6209 NSITF · 6221 HMO · 6222/6223 Co-op · 2605 Staff Loan | amounts owed | head office (Main), no plant |
+| Dr | 9248 ITF – Exp | 1% of monthly pay (patch 0098) | the person's plant |
+| Cr | 6212 PAYE (with **Tax State**) · 6211 Pension (staff 8% + company 10%) · 6209 NSITF · 6226 ITF – Payable · 6221 HMO · 6222/6223 Co-op · 2605 Staff Loan | amounts owed | head office (Main), no plant |
 | Cr | 6207 Salary Control Account | net pay | head office (Main) |
 
 **Bank payment:** Dr 6207, Cr 1408 Fidelity. After every run, 6207 must be back to zero, apart from payments the bank rejects.
@@ -1084,4 +1085,10 @@ Reviewers are no longer limited to their own payslip. Their link to their own em
 - **No Account Type** on the payroll accounts (6207, 6209–6212, 6221–6223). ERPNext otherwise asks for an employee on each line, and refuses a typed Salary Control Account.
 - **Leave Allowance** is 10% of annual basic (basic = 40% of monthly pay). Senior staff (G1–G3) get at least ₦27,000.
 
-**Not yet built:** PAYE by state and pension by PFA (Brief 7.4A). Staff records have no state-of-residence or PFA field yet, so these need that data first. ITF is also not yet posted: Finance is to add the ITF accounts and confirm the rate.
+**PAYE by state (patch 0098).** Each PAYE line carries the **Tax State** reporting tag, taken from *Employee → State of Residence*. A state with fewer than 5 staff in the run (setting: *Sungas Settings → Payroll journal: fewest staff per state*), or staff with no state recorded, posts under **Other**. That way no single person's tax can be read from the ledger. The Head of Finance pays each state from the per-state schedule and clears **Other** against it. To see the 6212 balance per state, run General Ledger or Trial Balance grouped by Tax State.
+
+**ITF (patch 0098).** The update creates 9248 ITF – Exp (under 9200–9499) and 6226 ITF – Payable (under 6200). Each run accrues 1% of monthly pay. The annual payment to ITF clears 6226 (Dr 6226, Cr bank).
+
+**Leave allowance** is costed in the month it is paid, as Finance decided on 23 Dec. It is not spread over the year.
+
+**Not yet built:** pension by PFA, waiting for the PFA list.

@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "autoname": "field:state_name",
+ "creation": "2026-12-23 09:00:00.000000",
+ "description": "Patch 0098: state that receives an employee's PAYE (from Employee > State of Residence). Used as the Tax State accounting dimension on 6212 PAYE - Payable. 'Other' holds states with fewer staff than the threshold in Sungas Settings.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["state_name", "disabled"],
+ "fields": [
+  {"fieldname": "state_name", "fieldtype": "Data", "label": "State", "reqd": 1, "unique": 1, "in_list_view": 1},
+  {"default": "0", "fieldname": "disabled", "fieldtype": "Check", "label": "Disabled"}
+ ],
+ "links": [],
+ "modified": "2026-12-23 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sungas",
+ "name": "Sungas Tax State",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "export": 1, "print": 1, "read": 1, "report": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "export": 1, "print": 1, "read": 1, "report": 1, "write": 1, "role": "LPG Head of Finance"},
+  {"read": 1, "report": 1, "role": "Accounts Manager"},
+  {"read": 1, "report": 1, "role": "Accounts User"},
+  {"read": 1, "report": 1, "role": "HR Manager"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -21,11 +21,11 @@ class PayrollEntryOverride(PayrollEntry):
 
     def make_accrual_jv_entry(self, submitted_salary_slips):
         """Patch 0097: one journal per run as in the Requirements Brief 7.4A (see sungas.payroll.posting)."""
-        from sungas.payroll.posting import accrual_lines, build_rows
+        from sungas.payroll.posting import accrual_lines, build_rows, tax_state_field
         self.check_permission("write")
         slips = [s.name if hasattr(s, "name") else s for s in submitted_salary_slips]
         rows, _net = build_rows(accrual_lines(self, slips), self.cost_center, self.payroll_payable_account,
-                                (self.doctype, self.name))
+                                (self.doctype, self.name), tax_state_field())
         return self.make_journal_entry(rows, [frappe.get_cached_value("Company", self.company, "default_currency")],
                                        self.payroll_payable_account, voucher_type="Journal Entry",
                                        user_remark=_("Accrual Journal Entry for salaries from {0} to {1}").format(

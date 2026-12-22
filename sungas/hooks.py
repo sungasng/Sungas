@@ -117,6 +117,7 @@ after_migrate = [
     # Patch 0096: Internal Control and the COO can read the payroll and draft slips they approve.
     "sungas.payroll.reviewer_access.ensure",
     # Patch 0097: payroll accounts untyped, 13th month -> 9107, loans -> 2605; cost centre follows Branch.
+    "sungas.payroll.posting.ensure_tax_state_dimension",
     "sungas.payroll.posting.ensure_accounts",
     "sungas.payroll.posting.align_cost_centres",
     # Patch 0088: Sungas Academy curriculum (only when the Frappe Learning app is installed).
