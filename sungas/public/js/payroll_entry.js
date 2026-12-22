@@ -8,6 +8,8 @@
  * Server endpoint: sungas.payroll.bank_upload.generate_bank_upload
  */
 
+const BANK_UPLOAD_ROLES = ["LPG Head of Finance", "Accounts Manager", "System Manager"];
+
 const SUPPORTED_BANKS = [
     { value: "stanbic", label: "Stanbic IBTC" },
     { value: "fidelity", label: "Fidelity Bank" },
@@ -28,13 +30,27 @@ frappe.ui.form.on("Payroll Entry", {
                 },
             });
         }
-        // Only meaningful once the entry has slips (i.e. saved or submitted).
-        if (frm.doc.docstatus === 2) return;
-        if (frm.is_new()) return;
-
-        frm.add_custom_button(__("Generate Bank Upload"), function () {
-            show_bank_upload_dialog(frm);
-        }, __("Bank Upload"));
+        if (frm.is_new() || frm.doc.docstatus === 2) return;
+        // Patch 0091: the approval workflow hides HRMS's own "Create Salary Slips" (it submits the entry).
+        // HR creates the draft slips here, so the accuracy check and the approvers have slips to review.
+        if (frm.doc.docstatus === 0 && (frm.doc.employees || []).length && !frm.doc.salary_slips_created
+            && ["Draft", "Rejected", undefined, null, ""].includes(frm.doc.workflow_state)
+            && (frappe.user.has_role("HR Manager") || frappe.user.has_role("HR User"))) {
+            frm.add_custom_button(__("Create Salary Slips"), () => {
+                frm.call({ doc: frm.doc, method: "create_salary_slips", freeze: true,
+                           freeze_message: __("Creating salary slips...") })
+                    .then(() => {
+                        frappe.show_alert({ message: __("Salary slips are being created. Refresh in a minute, then Run Accuracy Check."), indicator: "blue" });
+                        frm.reload_doc();
+                    });
+            }).addClass("btn-primary");
+        }
+        // Patch 0091: bank upload only once the COO has approved, and only for Finance.
+        if (frm.doc.docstatus === 1 && BANK_UPLOAD_ROLES.some((r) => frappe.user.has_role(r))) {
+            frm.add_custom_button(__("Generate Bank Upload"), function () {
+                show_bank_upload_dialog(frm);
+            }, __("Bank Upload"));
+        }
     },
 });
 

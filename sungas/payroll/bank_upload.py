@@ -364,6 +364,9 @@ BUILDERS = {
 # Public API
 # ---------------------------------------------------------------------------
 
+BANK_UPLOAD_ROLES = ("LPG Head of Finance", "Accounts Manager", "System Manager")
+
+
 @frappe.whitelist()
 def generate_bank_upload(
     payroll_entry: str,
@@ -380,6 +383,16 @@ def generate_bank_upload(
                           Defaults to 0 (submitted only). Used for parallel dry runs.
     :return: { "file_url": "/private/files/...", "file_name": "...", "row_count": N }
     """
+    # Patch 0091: only Finance, and only on a payroll the COO has approved (submitted).
+    if not set(frappe.get_roles()) & set(BANK_UPLOAD_ROLES):
+        frappe.throw(_("Only Finance (Head of Finance / Accounts Manager) can generate the salary bank upload."),
+                     frappe.PermissionError)
+    if frappe.db.get_value("Payroll Entry", payroll_entry, "docstatus") != 1:
+        frappe.throw(_("Payroll {0} is not approved yet. The bank upload is available once the COO has approved it.")
+                     .format(payroll_entry))
+    if int(include_draft or 0) and "System Manager" not in frappe.get_roles():
+        frappe.throw(_("Only a System Manager can include draft salary slips (dry run)."))
+
     bank_key = (bank or "").lower().strip()
     if bank_key not in SUPPORTED_BANKS:
         frappe.throw(_("Unsupported bank '{0}'. Supported: {1}").format(

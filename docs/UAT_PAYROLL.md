@@ -40,7 +40,7 @@ Version 1.0 · 22 December 2026 · ERPNext HR & Payroll (Sungas app to 0087c)
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|
 | P2.1 | HR | HR > **Payroll Entry** > New: company, posting date, Monthly, start and end dates, payroll payable account. | Saved. | |
-| P2.2 | HR | **Get Employees** → **Create Salary Slips**. | One slip per active staff member; the joiner and leaver are pro-rated. | |
+| P2.2 | HR | **Get Employees** → Save → **Create Salary Slips** (blue button, draft entry; patch 0091). Wait a minute, refresh. | One slip per active staff member; the joiner and leaver are pro-rated. | |
 | P2.3 | HR | Put two staff on the same bank account (test). | **Duplicate-staff warning** to Finance: shared mobile / NIN / BVN / bank account (0080). | |
 | P2.4 | HR | **Run Accuracy Check**. | Indicator Passed / Passed with warnings / Failed. PAYE is checked independently against the NTAA 2025 bands (gross pay, pension, rent relief). | |
 | P2.5 | HR | Change a slip amount by hand (should not be done). | The accuracy check fails. The fix is to correct the source (Employee / assignment / Additional Salary) and recreate the slips. | |
@@ -61,7 +61,7 @@ Version 1.0 · 22 December 2026 · ERPNext HR & Payroll (Sungas app to 0087c)
 | # | Who | Step | Expected result | P/F |
 |---|---|---|---|---|
 | P4.1 | HR / ACC | **Submit Salary Slip** on the approved Payroll Entry. | The slips are submitted and the salary accrual journal is posted. | |
-| P4.2 | HOF | Generate the **bank upload file** (Stanbic or Fidelity button). | XLSX; bank codes and account numbers keep their leading zeros; the total equals net pay. | |
+| P4.2 | HOF | Generate the **bank upload file** (Bank Upload menu; shows only after COO approval and only for Finance, patch 0091). HR trying it: not shown / refused. | XLSX; bank codes and account numbers keep their leading zeros; the total equals net pay. | |
 | P4.3 | HOF | Upload to the bank; a second bank signatory authorises. | Paid at the bank. | |
 | P4.4 | ACC | **Make Bank Entry** → Actions > **Release Payment**. | The payroll shows Paid; the bank GL is credited. | |
 | P4.5 | TRS | Import the paying account's statement (e.g. Fidelity 5610049710). | **R7**: the salary debits are matched to the payroll bank Journal Entry by the day total. Any salary debit not covered → R7 case. | |

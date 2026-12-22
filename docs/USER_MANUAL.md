@@ -987,3 +987,14 @@ Once the trip is fully received, Finance is told to settle the trip costs. This 
   - Past twice the limit, the Head of Operations is told.
   - This is checked every hour. Set the limit to 0 to turn it off.
 - **Training:** Sungas Academy → Plant Operations → *Receiving stock from other plants* has the full steps (Aseese → Itele example).
+
+## 12.31 Payroll: creating slips before approval, and bank upload only after (patch 0091)
+- **Create Salary Slips on a draft payroll.** The approval workflow (HR → Internal Control → COO) hides ERPNext's own button, because that button would also submit the payroll. In Draft (or after a Rejection), HR now sees a blue **Create Salary Slips** button.
+  1. Click Get Employees, then Save.
+  2. Click **Create Salary Slips**. For more than 30 staff, the slips are made in the background; refresh after a minute.
+  3. Click **Run Accuracy Check**, then forward.
+- **Bank upload.** The **Bank Upload** menu appears only once the COO has approved, which submits the payroll, and only for the Head of Finance, an Accounts Manager or a System Manager. The server refuses anyone else, and any payroll not yet approved.
+- **"Active with a salary structure but no slip" warnings:**
+  - Before slips exist, every staff member shows this warning.
+  - After the slips are made, the warnings that remain are staff who are left out of the payroll. Usually that is because they have a **Relieving Date** before the month but are still marked **Active**.
+  - Set their Status to **Left** and the warning clears.
