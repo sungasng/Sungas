@@ -175,7 +175,9 @@ has_permission = {
 
 override_doctype_class = {
     "Customer": "sungas.overrides.customer.CustomerOverride",
-    "POS Invoice": "sungas.overrides.pos_invoice.POSInvoiceOverride"
+    "POS Invoice": "sungas.overrides.pos_invoice.POSInvoiceOverride",
+    # Patch 0094 -- draft slips made before approval don't block the COO's approval.
+    "Payroll Entry": "sungas.overrides.payroll_entry.PayrollEntryOverride",
 }
 
 # Document Events

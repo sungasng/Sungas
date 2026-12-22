@@ -1031,3 +1031,11 @@ In a year the 13th month is approved:
   - **Senior staff (G1–G3):** ₦27,000 or 10% of annual basic, whichever is higher.
   - **No grade** (service providers): no allowance.
 - **Annual leave days:** G1 20 days, G2 15 days, G3–G7 10 days. Leave is granted after 12 months' continuous service.
+
+## 12.35 COO approval with draft slips (patch 0094)
+Normally ERPNext only makes salary slips when the payroll is submitted. It refuses to submit if slips already exist ("Duplicate Entry: Salary Slip already exists for …"). With patch 0091, HR makes the draft slips before approval.
+
+From 0094:
+- Slips that belong to **this** payroll no longer block the COO's **Approve**.
+- On approval the payroll is submitted and the existing slips are kept; they are not made again.
+- Slips for the same dates in **another** payroll still block, as before, so no one is paid twice.
