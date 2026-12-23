@@ -1126,3 +1126,11 @@ Internal Control sees every amount as its own column on the **Review Sheet** (§
 - **Moving someone from cash to bank:** enter their bank details, set Salary Mode to **Bank**, then click **Rebuild Salary Slips**.
 
 **Sending a rejected payroll again (patch 0104).** Once the payroll is **Rejected**, HR fixes the issue, clicks **Review → Rebuild Salary Slips**, runs the accuracy check, and then uses **Actions → Forward to Internal Control**. The payroll then goes through Internal Control and the COO again.
+
+## 12.42 After the COO approves: Finance's steps (patch 0105)
+1. Open the payroll and click **Submit Salary Slip**. This finalises all slips and posts the payroll journal (§12.38). Approval alone does not do this.
+2. Click **Bank Upload → Generate Bank Upload** and pick the **paying bank's** file layout (Fidelity or Stanbic). Every staff member paid by bank is in the file, whatever bank they hold their own account with. Bank names typed differently ("UBA", "GTB", "FIRST BANK") are matched to the right bank automatically.
+3. Click **Bank Upload → Cash Pay List** for the staff paid in cash.
+4. Once the bank has paid, click **Make Bank Entry** (Dr 6207, Cr 1408).
+
+Head of Finance and Accounts Manager can now open the payroll and salary slips to do this.

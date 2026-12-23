@@ -157,16 +157,11 @@ def _get_payroll_rows(payroll_entry_name: str, include_draft: bool = False) -> l
         if emp.bank_name:
             bank_names.add(emp.bank_name)
 
+    # Patch 0105: all banks, so typed variants ("UBA", "GTB", "FIRST BANK") resolve to the Bank record.
     bank_code_lookup: dict[str, str] = {}
-    if bank_names:
-        bank_rows = frappe.get_all(
-            "Bank",
-            filters=[["name", "in", list(bank_names)]],
-            fields=["name", bank_code_field],
-        )
-        for r in bank_rows:
-            code = r.get(bank_code_field) or ""
-            bank_code_lookup[r.name] = str(code).strip().zfill(6) if code else ""
+    for r in frappe.get_all("Bank", fields=["name", bank_code_field]):
+        code = r.get(bank_code_field) or ""
+        bank_code_lookup[r.name] = str(code).strip().zfill(6) if code else ""
 
     # ------------------------------------------------------------------
     # Compose rows with skipped-aggregate.
@@ -190,6 +185,7 @@ def _get_payroll_rows(payroll_entry_name: str, include_draft: bool = False) -> l
             skipped.append((s.employee_name, "missing bank details"))
             continue
 
+        bank_name = canonical_bank(bank_name, bank_code_lookup) or bank_name
         nibss_code = bank_code_lookup.get(bank_name, "")
         if not nibss_code:
             skipped.append((s.employee_name, f"no NIBSS code for bank '{bank_name}'"))
@@ -213,6 +209,32 @@ def _get_payroll_rows(payroll_entry_name: str, include_draft: bool = False) -> l
         )
 
     return rows
+
+
+BANK_ALIASES = {"uba": "United Bank for Africa", "united bank": "United Bank for Africa", "gtb": "GTBank Plc",
+                "guaranty": "GTBank Plc", "first bank": "First Bank of Nigeria", "firstbank": "First Bank of Nigeria",
+                "zenith": "Zenith Bank Plc", "stanbic": "StanbicIBTC Bank", "access": "Access Bank",
+                "sterling": "Sterling Bank", "wema": "Wema Bank", "polaris": "Polaris Bank", "fidelity": "Fidelity Bank",
+                "ecobank": "Ecobank Bank", "keystone": "Keystone Bank", "opay": "OPAY", "union": "Union Bank",
+                "unity": "Unity Bank", "fcmb": "FCMB", "first city": "FCMB", "moniepoint": "Moniepoint Microfinance Bank",
+                "palmpay": "PalmPay Limited", "kuda": "Kuda Microfinance Bank", "providus": "Providus Bank",
+                "heritage": "Heritage Bank", "jaiz": "JAIZ Bank", "globus": "Globus Bank", "titan": "Titan Trust Bank"}
+
+
+def canonical_bank(name, known) -> str:
+    """Patch 0105: map a typed bank name to its Bank record (exact, then case-insensitive, then alias)."""
+    if not name:
+        return ""
+    if name in known:
+        return name
+    low = " ".join(name.lower().replace(".", " ").split())
+    for k in known:
+        if k.lower() == low:
+            return k
+    for alias, bank in sorted(BANK_ALIASES.items(), key=lambda kv: -len(kv[0])):
+        if (low == alias or low.startswith(alias + " ") or low.startswith(alias)) and bank in known:
+            return bank
+    return ""
 
 
 def _filter_rows_for_bank(rows: list[dict], bank_filter_key: str) -> list[dict]:
@@ -406,13 +428,13 @@ def generate_bank_upload(
     include_draft = bool(int(include_draft or 0))
 
     all_rows = _get_payroll_rows(payroll_entry, include_draft=include_draft)
-    bank_rows = _filter_rows_for_bank(all_rows, bank_key)
+    # Patch 0105: the chosen bank is the PAYING bank (its file layout); every bank-paid staff member goes in it,
+    # whatever bank they hold their own account with (the bank routes inter-bank transfers by NIBSS code).
+    bank_rows = all_rows
 
     if not bank_rows:
-        frappe.throw(_(
-            "No Salary Slips with bank matching '{0}' found on Payroll Entry {1}. "
-            "Check the Employee bank_name field for each affected employee."
-        ).format(bank_key, payroll_entry))
+        frappe.throw(_("No submitted salary slips with bank details on Payroll Entry {0}. On an approved payroll, "
+                       "click Submit Salary Slip first.").format(payroll_entry))
 
     # Default narration
     pe_meta = frappe.db.get_value(
