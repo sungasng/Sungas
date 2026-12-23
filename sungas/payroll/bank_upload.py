@@ -125,6 +125,10 @@ def _get_payroll_rows(payroll_entry_name: str, include_draft: bool = False) -> l
     if not slips:
         return []
 
+    # Patch 0103: staff paid in cash are not on the bank file (they are on the cash pay list).
+    cash = cash_paid_employees([s.employee for s in slips])
+    slips = [s for s in slips if s.employee not in cash]
+
     bank_code_field = _resolve_bank_code_field()
 
     # ------------------------------------------------------------------
@@ -447,3 +451,43 @@ def generate_bank_upload(
         "bank": spec["label"],
         "narration": narration,
     }
+
+
+def cash_paid_employees(employees) -> set:
+    return set(frappe.get_all("Employee", filters={"name": ["in", list(employees) or [""]], "salary_mode": "Cash"},
+                              pluck="name"))
+
+
+@frappe.whitelist()
+def generate_cash_pay_list(payroll_entry: str) -> dict:
+    """Patch 0103: signed list for staff paid in cash. Same guard as the bank upload (Finance, after COO approval).
+    The cash is withdrawn from the salary bank account, so the bank entry (Dr 6207, Cr 1408) covers it."""
+    if not set(frappe.get_roles()) & set(BANK_UPLOAD_ROLES):
+        frappe.throw(_("Only Finance (Head of Finance / Accounts Manager) can generate the cash pay list."),
+                     frappe.PermissionError)
+    if frappe.db.get_value("Payroll Entry", payroll_entry, "docstatus") != 1:
+        frappe.throw(_("Payroll {0} is not approved yet.").format(payroll_entry))
+    slips = frappe.get_all("Salary Slip", filters={"payroll_entry": payroll_entry, "docstatus": 1},
+                           fields=["employee", "employee_name", "branch", "designation", "net_pay"],
+                           order_by="branch asc, employee_name asc")
+    cash = cash_paid_employees([s.employee for s in slips])
+    rows = [s for s in slips if s.employee in cash and flt(s.net_pay) > 0]
+    if not rows:
+        frappe.throw(_("No staff on this payroll are paid in cash (Employee > Salary Mode = Cash)."))
+    wb = Workbook(); ws = wb.active; ws.title = "Cash salaries"
+    ws.append([f"CASH SALARY PAY LIST - {payroll_entry}"]); ws["A1"].font = Font(bold=True)
+    ws.append(["#", "Employee", "Name", "Plant", "Designation", "Net pay (NGN)", "Signature", "Date paid", "Paid by"])
+    for c in ws[2]:
+        c.font = Font(bold=True)
+    for i, s in enumerate(rows, 1):
+        ws.append([i, s.employee, s.employee_name, s.branch, s.designation, flt(s.net_pay), "", "", ""])
+    ws.append(["", "", "TOTAL", "", "", sum(flt(s.net_pay) for s in rows)])
+    for col, w in zip("ABCDEFGHI", (5, 15, 30, 16, 22, 15, 22, 12, 18)):
+        ws.column_dimensions[col].width = w
+    buf = io.BytesIO(); wb.save(buf)
+    file_doc = frappe.get_doc({"doctype": "File", "file_name": f"Cash_Pay_List_{payroll_entry}.xlsx",
+                               "content": buf.getvalue(), "is_private": 1, "attached_to_doctype": "Payroll Entry",
+                               "attached_to_name": payroll_entry})
+    file_doc.flags.ignore_permissions = True
+    file_doc.save()
+    return {"file_url": file_doc.file_url, "row_count": len(rows), "total": sum(flt(s.net_pay) for s in rows)}

@@ -96,6 +96,13 @@ frappe.ui.form.on("Payroll Entry", {
             frm.add_custom_button(__("Generate Bank Upload"), function () {
                 show_bank_upload_dialog(frm);
             }, __("Bank Upload"));
+            // Patch 0103: staff with Salary Mode = Cash are left off the bank file; Finance pays them from this list.
+            frm.add_custom_button(__("Cash Pay List"), () => {
+                frappe.call({ method: "sungas.payroll.bank_upload.generate_cash_pay_list", args: { payroll_entry: frm.doc.name },
+                              freeze: true })
+                    .then((r) => { if (r.message) { window.open(r.message.file_url, "_blank");
+                        frappe.show_alert({ message: __("{0} staff, total {1}", [r.message.row_count, format_currency(r.message.total, "NGN")]), indicator: "green" }); } });
+            }, __("Bank Upload"));
         }
     },
 });

@@ -1115,3 +1115,12 @@ HR enters these each month as **Additional Salary** (*Payroll → Additional Sal
 | **Unearned Pay Recovery** | pay received for days not worked | Cr 9101 Salaries at the person's plant, which reduces that plant's salary cost |
 
 Internal Control sees every amount as its own column on the **Review Sheet** (§12.32) before the COO approves. Every Additional Salary needs the HR approver's submit, and each record shows who entered it.
+
+## 12.41 Staff paid in cash (patch 0103)
+- **HR:** set *Employee → Salary → Salary Mode* to **Cash**. Bank details are not needed for these staff.
+- **Accuracy check:** cash staff show as a *note* ("Paid in cash"), not a missing-bank error.
+- **Finance, after COO approval:**
+  - **Bank Upload → Generate Bank Upload** leaves cash staff out.
+  - **Bank Upload → Cash Pay List** gives a sheet with each cash staff member's net pay, plus columns for signature, date paid and paid by. Pay against it and keep the signed copy.
+- **Accounts:** the cash is withdrawn from the salary account (1408 Fidelity). So the normal **Make Bank Entry** (Dr 6207, Cr 1408) covers bank-paid and cash-paid staff together. The bank statement shows the transfers plus one cash withdrawal for the cash list total.
+- **Moving someone from cash to bank:** enter their bank details, set Salary Mode to **Bank**, then click **Rebuild Salary Slips**.
