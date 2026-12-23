@@ -165,6 +165,7 @@ has_permission = {
     "Inter-Outlet Variance Case": "sungas.overrides.case_scope.iovc_has_permission",
     "Transit Loss Variance Case": "sungas.overrides.case_scope.tlvc_has_permission",
     "Employee": "sungas.overrides.employee_scope.employee_has_permission",
+    "File": "sungas.lms_access.file_has_permission",
     "Sungas Reconciliation Case": "sungas.overrides.case_scope.recon_case_has_permission",
     "Sungas Plant Day Close": "sungas.overrides.case_scope.day_close_has_permission",
 }
