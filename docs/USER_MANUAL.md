@@ -1136,3 +1136,9 @@ Internal Control sees every amount as its own column on the **Review Sheet** (§
 Head of Finance and Accounts Manager can now open the payroll and salary slips to do this.
 
 **One bank entry per payroll (patch 0106).** **Make Bank Entry** is for Finance only. If a bank entry for the payroll already exists, even as a draft, the system refuses to make another and names the existing one. Finance submits that one, with the bank's real transfer reference and date. A *Release Withheld Salaries* entry is still allowed separately.
+
+**PAYE and pension schedules (patch 0107).** Once the slips are submitted, Finance opens the payroll and clicks **Statutory**:
+- **PAYE Schedule:** one sheet per state tax office (Lagos, Edo, Delta, Rivers, Ogun, Oyo, Other), each listing S/N, TIN, Staff ID, Name, Gross pay and PAYE deducted. The Summary sheet's state totals equal the PAYE Payable (6212) credits in the payroll journal for each Tax State.
+- **Pension Schedule:** one sheet per Pension Fund Administrator, each listing RSA PIN, names, Staff ID, and the employee, employer and total contribution. The grand total equals the Pension Payable (6211) credit. Staff with no PFA on record get their own sheet.
+- Staff with no TIN or RSA PIN are still included, and are also listed on a **Missing details** sheet. HR completes them on the Employee record, using the import file *staff-tin-pension-import.csv* (Data Import > Employee > Update Existing Records).
+- The pension layout is the standard PenCom schedule until each PFA's own template is set up.

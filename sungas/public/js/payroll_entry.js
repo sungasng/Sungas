@@ -103,6 +103,17 @@ frappe.ui.form.on("Payroll Entry", {
                     .then((r) => { if (r.message) { window.open(r.message.file_url, "_blank");
                         frappe.show_alert({ message: __("{0} staff, total {1}", [r.message.row_count, format_currency(r.message.total, "NGN")]), indicator: "green" }); } });
             }, __("Bank Upload"));
+            // Patch 0107: PAYE per state tax office and pension per PFA.
+            [["PAYE Schedule", "generate_paye_schedule"], ["Pension Schedule", "generate_pension_schedule"]].forEach(([label, fn]) => {
+                frm.add_custom_button(__(label), () => {
+                    frappe.call({ method: `sungas.payroll.statutory_schedules.${fn}`, args: { payroll_entry: frm.doc.name }, freeze: true })
+                        .then((r) => { if (!r.message) return; window.open(r.message.file_url, "_blank");
+                            const m = r.message;
+                            frappe.show_alert({ message: __("{0} staff, total {1}", [m.row_count, format_currency(m.total, "NGN")]), indicator: "green" });
+                            if (m.missing || m.no_pfa) frappe.msgprint(__("{0} staff are missing a {1}{2}. See the Missing details sheet; HR should complete them on the Employee record.",
+                                [m.missing, fn.includes("paye") ? "TIN" : "RSA PIN", m.no_pfa ? __(" and {0} have no PFA", [m.no_pfa]) : ""])); });
+                }, __("Statutory"));
+            });
         }
     },
 });
