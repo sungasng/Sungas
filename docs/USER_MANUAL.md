@@ -1134,3 +1134,5 @@ Internal Control sees every amount as its own column on the **Review Sheet** (§
 4. Once the bank has paid, click **Make Bank Entry** (Dr 6207, Cr 1408).
 
 Head of Finance and Accounts Manager can now open the payroll and salary slips to do this.
+
+**One bank entry per payroll (patch 0106).** **Make Bank Entry** is for Finance only. If a bank entry for the payroll already exists, even as a draft, the system refuses to make another and names the existing one. Finance submits that one, with the bank's real transfer reference and date. A *Release Withheld Salaries* entry is still allowed separately.

@@ -19,6 +19,21 @@ class PayrollEntryOverride(PayrollEntry):
                          .format(frappe.format_value(self.start_date, "Date"), frappe.format_value(self.end_date, "Date")),
                          title=_("Posting Date outside the payroll month"))
 
+    @frappe.whitelist(methods=["POST"])
+    def make_bank_entry(self, for_withheld_salaries=False):
+        """Patch 0106: one bank entry per payroll, made by Finance. Each click used to create another draft."""
+        from sungas.payroll.bank_upload import BANK_UPLOAD_ROLES
+        if not set(frappe.get_roles()) & set(BANK_UPLOAD_ROLES):
+            frappe.throw(_("Only Finance (Head of Finance / Accounts Manager) can make the salary bank entry."),
+                         frappe.PermissionError)
+        if not int(for_withheld_salaries or 0):
+            existing = existing_bank_entries(self.name)
+            if existing:
+                frappe.throw(_("A bank entry already exists for this payroll: {0}. Open it (submit it, or delete it "
+                               "if it is a duplicate) instead of making another.").format(", ".join(existing)),
+                             title=_("Bank entry already made"))
+        return super().make_bank_entry(for_withheld_salaries=for_withheld_salaries)
+
     def make_accrual_jv_entry(self, submitted_salary_slips):
         """Patch 0097: one journal per run as in the Requirements Brief 7.4A (see sungas.payroll.posting)."""
         from sungas.payroll.posting import accrual_lines, build_rows, tax_state_field
@@ -111,3 +126,10 @@ def employee_coverage(payroll_entry: str):
                             fields=["employee", "from_date"], order_by="from_date asc", limit_page_length=0):
         ssa_from.setdefault(a.employee, a.from_date)
     return classify_coverage({r.employee for r in pe.employees}, active, ssa_from, pe.start_date, pe.end_date)
+
+
+def existing_bank_entries(payroll_entry):
+    parents = frappe.get_all("Journal Entry Account", filters={"reference_type": "Payroll Entry",
+                                                               "reference_name": payroll_entry}, pluck="parent")
+    return frappe.get_all("Journal Entry", filters={"name": ["in", list(set(parents)) or [""]],
+                                                    "voucher_type": "Bank Entry", "docstatus": ["<", 2]}, pluck="name")
