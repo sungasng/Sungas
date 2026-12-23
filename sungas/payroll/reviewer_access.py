@@ -55,3 +55,16 @@ def unrestrict_reviewers():
                                                          "apply_to_all_doctypes": 1}, pluck="name"):
         frappe.db.set_value("User Permission", up, {"apply_to_all_doctypes": 0, "applicable_for": "Employee"})
     frappe.clear_cache()
+
+
+def ensure_resubmit_transition():
+    """Patch 0104: after a rejection and Rebuild Salary Slips, HR forwards the payroll to Internal Control again."""
+    wf = "Sungas Payroll Approval"
+    if not frappe.db.exists("Workflow", wf) or frappe.db.exists(
+            "Workflow Transition", {"parent": wf, "state": "Rejected", "next_state": "Internal Control Review"}):
+        return
+    doc = frappe.get_doc("Workflow", wf)
+    doc.append("transitions", {"state": "Rejected", "action": "Forward to Internal Control",
+                               "next_state": "Internal Control Review", "allowed": "HR Manager",
+                               "allow_self_approval": 1})
+    doc.save(ignore_permissions=True)

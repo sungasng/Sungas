@@ -116,6 +116,7 @@ after_migrate = [
     "sungas.overrides.price_edit_lock.ensure_no_auto_price_insert",
     # Patch 0096: Internal Control and the COO can read the payroll and draft slips they approve.
     "sungas.payroll.reviewer_access.ensure",
+    "sungas.payroll.reviewer_access.ensure_resubmit_transition",
     # Patch 0097: payroll accounts untyped, 13th month -> 9107, loans -> 2605; cost centre follows Branch.
     "sungas.payroll.posting.ensure_tax_state_dimension",
     "sungas.payroll.posting.ensure_accounts",
