@@ -1143,5 +1143,10 @@ Head of Finance and Accounts Manager can now open the payroll and salary slips t
 - Staff with no TIN or RSA PIN are still included, and are also listed on a **Missing details** sheet. HR completes them on the Employee record, using the import file *staff-tin-pension-import.csv* (Data Import > Employee > Update Existing Records).
 - The pension layout is the standard PenCom schedule until each PFA's own template is set up.
 
-**Training videos and manuals in the LMS (patch 0108).** When you upload a video (MP4) or a manual (PDF) into a lesson, it is saved as a private file. Before 0108, only the person who uploaded it could open it, and everyone else saw a black player stuck at 0:00. Now any signed-in staff member can open a private MP4, WebM, MOV or PDF that is used in a Course Lesson. The file stays hidden from anyone not signed in, and other private files (payroll, bank) are not affected.
-To add a manual to a lesson: open the lesson in the LMS and click **Edit**. In the body, click **+** and choose **Upload**, then pick the PDF and click **Save**. The lesson then shows the manual inline.
+**Training videos and manuals in the LMS (patches 0108 / 0108a).** When you upload a video (MP4) or a manual (PDF) to a lesson, it is saved as a private file. Before this fix, only the person who uploaded it could open it: everyone else saw "Forbidden" or a black player stuck at 0:00. Now any signed-in staff member can open a private MP4, WebM, MOV or PDF that is used in a Course Lesson. Anyone who is not signed in still cannot, and other private files (payroll, bank) are not affected.
+To add a manual to a lesson:
+1. Open the lesson in Desk (LMS > Course Lesson).
+2. Click **+** next to **Attachments** in the left sidebar and upload the PDF.
+3. Click the attachment and copy its File URL.
+4. Add this line to **Body**: `**HR Manual** {{ PDF("/private/files/Sungas_HR_Manual_v2.pdf") }}`, using the URL you copied.
+5. Click **Save**. Videos work the same way with `{{ Video("...") }}`.

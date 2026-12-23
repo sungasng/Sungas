@@ -1,21 +1,24 @@
-"""Patch 0108: staff can watch private training videos / read private manuals placed in an LMS lesson.
+"""Patch 0108a: staff can watch private training videos / read private manuals placed in an LMS lesson.
 
-Frappe lets only the uploader open a private, unattached file, so every other learner got a blank player.
-Returns None (Frappe decides) for anything that is not a private media/PDF file used in a Course Lesson."""
+Frappe serves /private/files/... only if File.is_downloadable() (uploader, or read access to the document
+it is attached to), and that check skips has_permission hooks, so learners got "Forbidden" / a 0:00 player.
+A private MP4/WebM/MOV/PDF used in a Course Lesson body is now downloadable by any signed-in user."""
 import frappe
+from frappe.core.doctype.file.file import File
 
 LESSON_MEDIA = (".mp4", ".webm", ".m4v", ".mov", ".pdf")
 
 
-def file_has_permission(doc, ptype=None, user=None, debug=False):
-    user = user or frappe.session.user
-    url = doc.file_url or ""
-    if user == "Guest" or ptype not in ("read", "select") or not doc.is_private:
-        return None
-    if not url.lower().endswith(LESSON_MEDIA):
-        return None
-    pattern = f"%{url.replace('%', '!%').replace('_', '!_')}%"
-    used = frappe.db.sql("""select name from `tabCourse Lesson`
-                            where body like %(p)s escape '!' limit 1""",
-                         {"p": pattern})
-    return True if used else None
+def used_in_lesson(file_url):
+    if not (file_url or "").lower().endswith(LESSON_MEDIA):
+        return False
+    pattern = f"%{file_url.replace('%', '!%').replace('_', '!_')}%"
+    return bool(frappe.db.sql("select name from `tabCourse Lesson` where body like %(p)s escape '!' limit 1",
+                              {"p": pattern}))
+
+
+class SungasFile(File):
+    def is_downloadable(self):
+        if super().is_downloadable():
+            return True
+        return frappe.session.user != "Guest" and bool(self.is_private) and used_in_lesson(self.file_url)
