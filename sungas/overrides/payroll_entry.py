@@ -61,6 +61,13 @@ class PayrollEntryOverride(PayrollEntry):
                 comma_and([frappe.bold(d.employee) for d in other])) + "<br><br>" + _("Reference: {0}").format(
                 comma_and([get_link_to_form("Salary Slip", d.name) for d in other])), title=_("Duplicate Entry"))
 
+    def on_cancel(self):
+        frappe.flags.sungas_payroll_cancel = True
+        try:
+            super().on_cancel()
+        finally:
+            frappe.flags.sungas_payroll_cancel = False
+
     def on_submit(self):
         own = set(frappe.get_all("Salary Slip", filters={"payroll_entry": self.name, "docstatus": ["!=", 2]},
                                  pluck="employee"))

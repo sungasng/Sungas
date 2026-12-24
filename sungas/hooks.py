@@ -194,6 +194,15 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
+    # Patch 0109 -- slips only via the approved payroll; COO cancels slips and approves pay changes.
+    "Salary Slip": {
+        "before_submit": "sungas.payroll.controls.slip_before_submit",
+        "before_cancel": "sungas.payroll.controls.slip_before_cancel",
+    },
+    "Salary Structure Assignment": {
+        "before_submit": "sungas.payroll.controls.ssa_guard",
+        "before_cancel": "sungas.payroll.controls.ssa_guard",
+    },
     # Patch 0080 -- warn Finance when staff in a payroll share a mobile, NIN, BVN or bank account.
     "Payroll Entry": {
         "on_update": "sungas.payroll.duplicate_check.warn",

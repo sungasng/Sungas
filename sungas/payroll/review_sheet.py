@@ -146,6 +146,19 @@ def _build(pe) -> bytes:
     sm.column_dimensions["A"].width = 34
     for col in "BCD":
         sm.column_dimensions[col].width = 18
+    from sungas.payroll.controls import changes_since, last_payroll_cutoff
+    ch = wb.create_sheet("Changes")
+    since = last_payroll_cutoff(pe)
+    ch.append([f"Changes to pay, bank details, PIN/TIN and status since {since} -- Internal Control signs off"])
+    ch["A1"].font = Font(bold=True)
+    _header_row = ["When", "Employee", "Name", "What changed", "Before", "After", "Changed by"]
+    ch.append(_header_row)
+    for c in ch[2]:
+        c.font = Font(bold=True)
+    for r in changes_since(since):
+        ch.append(r)
+    for col, w in zip("ABCDEFG", [20, 14, 30, 24, 26, 34, 30]):
+        ch.column_dimensions[col].width = w
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

@@ -1156,3 +1156,10 @@ To add a manual to a lesson:
 - Rows are grouped under a title row for each PFA. The PFA code comes from the PenCom PFA code list.
 - Staff with no RSA PIN or PFA are left out of the upload sheet and listed on **Missing details**. The **Summary** sheet still adds them back, so its total equals Pension Payable (6211).
 - RSA PINs and PFAs come from the Employee record. Load them with *staff-rsa-pin-pfa-import.xlsx* (Data Import > Employee > Update Existing Records).
+
+**Payroll change controls (patch 0109).**
+- **Salary slips:** a slip can only be submitted through its approved payroll (**Submit Salary Slip**), and only for staff who were on that payroll when the COO approved it. A slip created by hand from the Employee or Salary Structure page can be saved, but it cannot be submitted.
+- **Cancelling slips:** only the COO can cancel an approved slip. Corrections and arrears go into the next payroll as Additional Salary. Cancelling a whole payroll still cancels its slips.
+- **Pay changes:** HR saves a new Salary Structure Assignment as a **draft** and attaches the approval memo. The **COO submits it** (one at a time, or from the list: tick them and use Actions > Submit). It does not count for payroll until submitted. HR cannot submit or cancel one.
+- **Changes sheet:** the payroll review sheet has a **Changes** tab listing every change since the last payroll, with who made it and when. It covers bank, account number, salary mode, RSA PIN, PFA, TIN, status, joining and relieving dates, branch, designation, name, and submitted or cancelled pay assignments. Account numbers, PINs and TINs show only their last 4 digits. Internal Control signs off this tab before forwarding to the COO.
+- **Bank-detail changes:** these are accepted only on a form signed by the staff member. Internal Control confirms each one by phone, on the number already on file, before the payroll is forwarded.
