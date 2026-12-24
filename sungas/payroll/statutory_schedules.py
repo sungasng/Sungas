@@ -3,7 +3,7 @@
 Totals tie to the posted payroll journal: PAYE per state = 6212 credit for that Tax State; pension = 6211 credit
 (Pension Employee on the slip + Pension Employer worked out with the slip's own formula).
 Staff missing a TIN / RSA PIN / PFA are listed on a "Missing details" sheet, never silently dropped.
-The pension layout is the standard PenCom schedule until each PFA's own template is received.
+The pension file follows Sungas' PenCom schedule layout (one sheet, grouped by PFA, with PFA codes).
 """
 from __future__ import annotations
 
@@ -22,6 +22,28 @@ PAYE = "PAYE"
 PENSION_EMPLOYEE = "Pension Employee"
 PENSION_EMPLOYER = "Pension Employer"
 UNASSIGNED_PFA = "No PFA on record"
+PENCOM_EMPLOYER_CODE = "PR0008880900"
+# PenCom PFA codes (from Sungas' PenCom schedule "PFA Codes" sheet); key = name as stored in Employee.custom_pfa
+PFA_CODES = {
+    "Tangerine(APT Pensions and AXA Mansard)": "037", "CrusaderSterling Pensions": "032",
+    "FCMB Pensions (FCMB and AIICO Pensions)": "030", "Fidelity Pensions": "043",
+    "Norrenberger(IEI-Anchor Pensions)": "036", "GTPensions(Investment One Pensions)": "040",
+    "Leadway Pensure PFA": "023", "NLPC Pensions": "031", "NPF Pensions": "047", "OAK Pensions": "034",
+    "Pensions Alliance (PAL Pensions)": "025", "Premium Pensions": "022", "CardinalStone Pensions": "046",
+    "Access Pensions(Sigma Pensions and First Guarantee Pensions, ARM)": "024", "Stanbic IBTC Pensions": "021",
+    "Trustfund Pensions": "028", "Veritas Glanvills Pensions": "042",
+    "Nigerian University Pension Management Company (NUPEMCO)": "049", "CITIZENS PENSIONS": "050",
+    "Parthian Pensions Limited": "051",
+}
+PENCOM_HEADER = ["Employer Code", "For The month Of", "Year Of Contribution", "Staff ID", "RSA PIN",
+                 "Name of Employee", "Normal contribution for employee", "Normal contribution for employer",
+                 "Voluntary contribution by employee", "Voluntary contribution by employer", "Other Contribution",
+                 "TOTAL AMT.(Naira)", "PFA Code"]
+
+
+def pfa_code(pfa):
+    code = PFA_CODES.get(pfa) or next((c for n, c in PFA_CODES.items() if n.lower() == (pfa or "").lower()), "")
+    return code.zfill(4) if code else ""
 
 
 def _guard(payroll_entry):
@@ -154,20 +176,36 @@ def generate_pension_schedule(payroll_entry: str) -> dict:
         return employer_costs(s, st).get(PENSION_EMPLOYER, 0)
 
     rows = pension_rows(slips, emps, employer_of)
+    end = getdate(pe.end_date)
+    month, year = end.strftime("%B").upper(), end.year
     wb = Workbook(); wb.remove(wb.active)
+    ws = wb.create_sheet(end.strftime("%b %Y").upper())
+    ws.append(PENCOM_HEADER)
+    for c in ws[1]:
+        c.font = Font(bold=True)
+    ready = [r for r in rows if r["pin"] and r["pfa"] != UNASSIGNED_PFA]
+    held = [r for r in rows if r not in ready]
     by_pfa = {}
-    for r in rows:
+    for r in ready:
         by_pfa.setdefault(r["pfa"], []).append(r)
     summary = []
     for pfa in sorted(by_pfa):
-        body = [[i, r["pin"], r["surname"], r["first"], r["middle"], r["employee"], r["employee_amt"],
-                 r["employer_amt"], r["total"]] for i, r in enumerate(by_pfa[pfa], 1)]
-        _sheet(wb, pfa, ["S/N", "RSA PIN", "Surname", "First name", "Other names", "Staff ID",
-                         "Employee contribution", "Employer contribution", "Total"], body, [7, 8, 9])
-        summary.append([pfa, len(body), flt(sum(r["total"] for r in by_pfa[pfa]), 2)])
-    _sheet(wb, "Summary", ["PFA", "Staff", "Total pension (ties to 6211)"], summary, [2, 3])
-    wb.move_sheet("Summary", offset=-(len(wb.sheetnames) - 1))
-    missing = _missing(wb, rows, "pin", "RSA PIN")
+        ws.append([None, None, pfa.upper()])
+        ws.cell(ws.max_row, 3).font = Font(bold=True)
+        for r in by_pfa[pfa]:
+            ws.append([PENCOM_EMPLOYER_CODE, month, year, r["employee"].replace("-", "/"), r["pin"],
+                       " ".join(x for x in (r["surname"].upper(), r["first"].upper(), r["middle"].upper()) if x)
+                       or r["name"].upper(), r["employee_amt"], r["employer_amt"], None, None, None, r["total"],
+                       pfa_code(pfa)])
+        summary.append([pfa, pfa_code(pfa), len(by_pfa[pfa]), flt(sum(r["total"] for r in by_pfa[pfa]), 2)])
+    for i, w in enumerate([16, 16, 12, 16, 20, 34, 14, 14, 12, 12, 12, 16, 10], 1):
+        ws.column_dimensions[ws.cell(1, i).column_letter].width = w
+    if held:
+        summary.append(["Not in upload: missing RSA PIN or PFA", "", len(held), flt(sum(r["total"] for r in held), 2)])
+        _sheet(wb, "Missing details", ["Employee", "Name", "Missing", "Pension total"],
+               [[r["employee"], r["name"], ", ".join(m for m, ok in (("RSA PIN", r["pin"]),
+                 ("PFA", r["pfa"] != UNASSIGNED_PFA)) if not ok), r["total"]] for r in held], [4])
+    _sheet(wb, "Summary", ["PFA", "PFA Code", "Staff", "Pension (all rows tie to 6211)"], summary, [3, 4])
     url = _save(pe, f"Pension_Schedule_{pe.name}.xlsx", wb)
-    return {"file_url": url, "row_count": len(rows), "total": flt(sum(r["total"] for r in rows), 2),
-            "missing": missing, "no_pfa": len(by_pfa.get(UNASSIGNED_PFA, []))}
+    return {"file_url": url, "row_count": len(ready), "total": flt(sum(r["total"] for r in ready), 2),
+            "missing": len(held), "no_pfa": sum(1 for r in held if r["pfa"] == UNASSIGNED_PFA)}

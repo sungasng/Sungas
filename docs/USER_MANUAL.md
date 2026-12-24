@@ -1150,3 +1150,9 @@ To add a manual to a lesson:
 3. Click the attachment and copy its File URL.
 4. Add this line to **Body**: `**HR Manual** {{ PDF("/private/files/Sungas_HR_Manual_v2.pdf") }}`, using the URL you copied.
 5. Click **Save**. Videos work the same way with `{{ Video("...") }}`.
+
+**Pension schedule in the Sungas PenCom layout (patch 0107a).** The **Statutory > Pension Schedule** file now matches Sungas' PenCom schedule:
+- The first sheet is named after the month (e.g. *DEC 2026*) and carries the 13 PenCom columns: Employer Code PR0008880900, month, year, Staff ID (HR/EMP/00002), RSA PIN, name, employee and employer contributions, voluntary and other contributions, total, and PFA Code.
+- Rows are grouped under a title row for each PFA. The PFA code comes from the PenCom PFA code list.
+- Staff with no RSA PIN or PFA are left out of the upload sheet and listed on **Missing details**. The **Summary** sheet still adds them back, so its total equals Pension Payable (6211).
+- RSA PINs and PFAs come from the Employee record. Load them with *staff-rsa-pin-pfa-import.xlsx* (Data Import > Employee > Update Existing Records).
