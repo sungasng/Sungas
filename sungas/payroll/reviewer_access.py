@@ -24,6 +24,10 @@ PERMS = {
     ("Bank Account", "COO"): dict(select=1),
     # Patch 0109: the COO approves pay changes by submitting the Salary Structure Assignment HR drafted.
     ("Salary Structure Assignment", "COO"): dict(read=1, write=1, submit=1, cancel=1, print=1, export=1, report=1),
+    # Patch 0111: HR bulk-loads overtime and deductions (Additional Salary) through Data Import -- own imports only.
+    ("Data Import", "HR User"): dict(read=1, write=1, create=1, if_owner=1),
+    ("Data Import", "HR Manager"): dict(read=1, write=1, create=1, if_owner=1),
+    ("Additional Salary", "HR User"): {"import": 1},
 }
 # Patch 0102: Employee bank fields were moved to permission level 1 (privacy) but no role was given level 1, so
 # nobody could see or enter bank details and imports silently dropped them. HR gets level 1 on Employee.

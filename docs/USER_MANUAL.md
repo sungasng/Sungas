@@ -1169,3 +1169,12 @@ To add a manual to a lesson:
 - **Evidence received:** HR enters **Annual Rent Paid** and ticks the box. Relief is then 20% of that rent, capped at ₦500,000.
 - Staff are responsible for updating HR when their rent position changes; this is covered by the declaration they sign.
 - There is no minimum tax: staff whose taxable income is at or below ₦800,000 a year pay no PAYE (Nigeria Tax Act 2025).
+
+**Bulk overtime and deductions (patch 0111).** HR can load many Additional Salary lines in one go:
+1. Go to **Data Import > New**.
+2. Set Document Type to **Additional Salary** and Import Type to **Insert New Records**, then tick **Submit After Import**.
+3. Upload the template *additional-salary-import-template.xlsx*, which has columns for Employee, Salary Component, Amount, Payroll Date, Company, Is Recurring, From Date and To Date.
+4. Delete the example rows before importing. Use **Is Recurring = 1** with From and To dates for monthly co-op or loan deductions.
+5. Run the import **before** building the month's slips. Internal Control sees every line on the review sheet.
+
+HR can only import into Additional Salary, not into Employee or salary records, and sees only its own imports.
