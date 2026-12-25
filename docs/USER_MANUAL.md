@@ -1178,3 +1178,11 @@ To add a manual to a lesson:
 5. Run the import **before** building the month's slips. Internal Control sees every line on the review sheet.
 
 HR can only import into Additional Salary, not into Employee or salary records, and sees only its own imports.
+
+**Clearing a test payroll (patch 0112, System Manager only).** Use this during testing only.
+1. Open the payroll and click **Test > Clear Test Payroll**.
+2. Type the payroll number exactly, for example HR-PRUN-2026-00002, and click **Clear**.
+3. The system works in the background. It cancels and deletes the bank entry first, then the payroll journal, then every salary slip, then the payroll itself.
+4. A message appears when it is done. If any step fails, nothing is changed and the reason is written to the Error Log.
+
+Additional Salary, salary assignments and employee records are kept, so the month can be rerun straight away.

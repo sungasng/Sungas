@@ -19,6 +19,18 @@ const SUPPORTED_BANKS = [
 
 frappe.ui.form.on("Payroll Entry", {
     refresh: function (frm) {
+        // Patch 0112: System Manager clears a TEST payroll (journals, slips and the payroll) so it can be rerun.
+        if (!frm.is_new() && frappe.user.has_role("System Manager")) {
+            frm.add_custom_button(__("Clear Test Payroll"), () => {
+                frappe.prompt({ fieldname: "confirm", fieldtype: "Data", reqd: 1,
+                    label: __("Type {0} to confirm", [frm.doc.name]),
+                    description: __("Cancels and deletes this payroll's bank entry, payroll journal and all salary slips, then the payroll itself. This cannot be undone. Additional Salary, salary assignments and employee records are kept.") },
+                (v) => frappe.call({ method: "sungas.payroll.clear_test.clear_test_payroll",
+                    args: { payroll_entry: frm.doc.name, confirm: v.confirm }, freeze: true })
+                    .then((r) => r.message && frappe.msgprint(r.message)),
+                __("Clear test payroll {0}?", [frm.doc.name]), __("Clear"));
+            }, __("Test"));
+        }
         // Patch 0100: say plainly whether every qualifying staff member is on this payroll.
         if (!frm.is_new() && (frm.doc.employees || []).length) {
             frappe.call({ method: "sungas.overrides.payroll_entry.employee_coverage", args: { payroll_entry: frm.doc.name },
