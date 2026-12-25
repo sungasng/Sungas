@@ -605,6 +605,7 @@ fixtures = [
                     "Employee-hmo_section_break",
                     "Employee-lmd_role_section",
                     "Employee-rent_paid_annually",
+                    "Employee-custom_rent_evidence_received",
                     "Employee-state_of_residence",
                     "Leave Application-workflow_state",
                     "Payroll Entry-workflow_state",

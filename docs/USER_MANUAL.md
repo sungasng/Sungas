@@ -1163,3 +1163,9 @@ To add a manual to a lesson:
 - **Pay changes:** HR saves a new Salary Structure Assignment as a **draft** and attaches the approval memo. The **COO submits it** (one at a time, or from the list: tick them and use Actions > Submit). It does not count for payroll until submitted. HR cannot submit or cancel one.
 - **Changes sheet:** the payroll review sheet has a **Changes** tab listing every change since the last payroll, with who made it and when. It covers bank, account number, salary mode, RSA PIN, PFA, TIN, status, joining and relieving dates, branch, designation, name, and submitted or cancelled pay assignments. Account numbers, PINs and TINs show only their last 4 digits. Internal Control signs off this tab before forwarding to the COO.
 - **Bank-detail changes:** these are accepted only on a form signed by the staff member. Internal Control confirms each one by phone, on the number already on file, before the payroll is forwarded.
+
+**PAYE rent relief presumed at ₦500,000 (patch 0110).** Sungas policy: every staff member gets the maximum ₦500,000 rent relief unless they have given the company evidence of rent paid.
+- **No evidence (default):** relief is ₦500,000, and the **Rent evidence received** box on the Employee record stays unticked.
+- **Evidence received:** HR enters **Annual Rent Paid** and ticks the box. Relief is then 20% of that rent, capped at ₦500,000.
+- Staff are responsible for updating HR when their rent position changes; this is covered by the declaration they sign.
+- There is no minimum tax: staff whose taxable income is at or below ₦800,000 a year pay no PAYE (Nigeria Tax Act 2025).
