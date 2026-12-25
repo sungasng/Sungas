@@ -31,3 +31,4 @@ sungas.patches.v2.leave_allowance_on_basic
 sungas.patches.v2.accuracy_check_leavers
 sungas.patches.v2.accuracy_check_cash
 sungas.patches.v2.paye_presumed_rent_relief
+sungas.patches.v2.accuracy_check_presumed_rent
