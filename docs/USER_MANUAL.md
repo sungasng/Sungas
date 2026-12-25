@@ -1111,7 +1111,7 @@ HR enters these each month as **Additional Salary** (*Payroll → Additional Sal
 |---|---|---|
 | **Overtime Allowance** | overtime worked | Dr 9101 Salaries, at the person's plant. It is part of gross pay, so PAYE and ITF apply. |
 | **Shortage Recovery** | cash or stock shortage the person must repay | Cr 2610 Staff Variance Recovery **against that person**, clearing what the reconciliation recorded as owed |
-| **Disciplinary Fine** | a penalty under the handbook | Cr 7207 Staff Fines and Penalties (other income) |
+| **Other Deductions** | a penalty under the handbook | Cr 7207 Staff Fines and Penalties (other income) |
 | **Unearned Pay Recovery** | pay received for days not worked | Cr 9101 Salaries at the person's plant, which reduces that plant's salary cost |
 
 Internal Control sees every amount as its own column on the **Review Sheet** (§12.32) before the COO approves. Every Additional Salary needs the HR approver's submit, and each record shows who entered it.
@@ -1186,3 +1186,5 @@ HR can only import into Additional Salary, not into Employee or salary records, 
 4. A message appears when it is done. If any step fails, nothing is changed and the reason is written to the Error Log.
 
 Additional Salary, salary assignments and employee records are kept, so the month can be rerun straight away.
+
+**"Other Deductions" (patch 0113).** The payroll deduction formerly named *Disciplinary Fine* is now **Other Deductions** on payslips, the import template and reports. It still posts to *7207 Staff Fines and Penalties*. Existing entries, including December's, were renamed automatically.

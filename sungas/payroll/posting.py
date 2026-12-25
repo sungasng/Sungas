@@ -141,7 +141,7 @@ def rollup_states(state_by_emp, minimum):
 VARIABLE_COMPONENTS = {
     "Overtime Allowance": ("Earning", "OT", "9101", 1),
     "Shortage Recovery": ("Deduction", "SHR", "2610", 0),
-    "Disciplinary Fine": ("Deduction", "FINE", "7207", 0),
+    "Other Deductions": ("Deduction", "OTHD", "7207", 0),
     "Unearned Pay Recovery": ("Deduction", "UPR", "9101", 0),
 }
 FINES_ACCOUNT = ("7207", "Staff Fines and Penalties", "7200 - Other Income")
