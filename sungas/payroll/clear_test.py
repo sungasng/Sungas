@@ -23,7 +23,7 @@ def _remove(doctype, name):
     doc = frappe.get_doc(doctype, name)
     if doc.docstatus == 1:
         doc.flags.ignore_permissions = True
-        doc.cancel()
+        doc._cancel()  # not cancel(): ERPNext queues a >100-line journal's cancel in the background
     for ledger in LEDGERS:
         if frappe.db.table_exists(ledger):
             frappe.db.delete(ledger, {"voucher_type": doctype, "voucher_no": name})
