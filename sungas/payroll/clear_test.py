@@ -7,6 +7,8 @@ import frappe
 from frappe import _
 
 ROLE = "System Manager"
+# A cancelled voucher keeps its (cancelled) ledger rows, which block deletion -- remove them for test vouchers.
+LEDGERS = ("GL Entry", "Payment Ledger Entry", "Advance Payment Ledger Entry")
 
 
 def _journals(payroll_entry):
@@ -22,6 +24,9 @@ def _remove(doctype, name):
     if doc.docstatus == 1:
         doc.flags.ignore_permissions = True
         doc.cancel()
+    for ledger in LEDGERS:
+        if frappe.db.table_exists(ledger):
+            frappe.db.delete(ledger, {"voucher_type": doctype, "voucher_no": name})
     frappe.delete_doc(doctype, name, ignore_permissions=True, delete_permanently=True)
 
 
